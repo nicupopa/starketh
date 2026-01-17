@@ -14,7 +14,7 @@ const GameRenderer = {
                 caseElement.dataset.x = x;
                 caseElement.dataset.y = y;
 
-                // check for a piece
+                // Check for a piece
                 const cellData = grid[y][x];
                 if (cellData.piece) {
                     const pieceElement = document.createElement('div');

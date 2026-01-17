@@ -1,6 +1,96 @@
 .menu-content {
-    text-align: center;
-    background: rgba(0,0,0,0.2);
-    padding: 40px;
-    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+.game-title {
+    font-size: 100px;
+    font-family: "Impact", "Arial Black", sans-serif;
+    text-transform: uppercase;
+    color: #FFE81F;
+    
+    transform: perspective(300px) rotateX(25deg); 
+    letter-spacing: 5px;
+    margin-bottom: 50px;
+    
+    text-shadow: 0 0 10px rgba(255, 232, 31, 0.6);
+}
+
+.button-group {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.menu-btn {
+    background-color: transparent;
+    color: #FFE81F;
+    border: 2px solid #FFE81F;
+    border-radius: 5px;
+    padding: 15px 40px;
+    font-size: 18px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    cursor: pointer;
+    width: 300px;
+    transition: all 0.3s ease;
+    
+    box-shadow: 0 0 10px rgba(255, 232, 31, 0.2), inset 0 0 10px rgba(255, 232, 31, 0.1);
+    
+    text-shadow: 0 0 5px rgba(0,0,0,0.8);
+}
+
+.menu-btn:hover {
+    background-color: #FFE81F;
+    color: black;
+    
+    box-shadow: 0 0 20px rgba(255, 232, 31, 0.8), 0 0 40px rgba(255, 232, 31, 0.4);
+    transform: scale(1.05);
+}
+
+#btn-online {
+    color: #00e5ff;
+    border-color: #00e5ff;
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.2), inset 0 0 10px rgba(0, 229, 255, 0.1);
+}
+
+#btn-online:hover {
+    background-color: #00e5ff;
+    color: black;
+    box-shadow: 0 0 20px rgba(0, 229, 255, 0.8), 0 0 40px rgba(0, 229, 255, 0.4);
+}
+
+.settings-icon {
+    position: absolute;
+    bottom: 40px;
+    left: 40px;
+    width: 50px;
+    height: 50px;
+    
+    color: #FFE81F; 
+    
+    cursor: pointer;
+    transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    
+    filter: drop-shadow(0 0 5px rgba(255, 232, 31, 0.4));
+    
+    z-index: 10;
+}
+
+.settings-icon svg {
+    width: 100%;
+    height: 100%;
+}
+
+.settings-icon:hover {
+    transform: rotate(90deg) scale(1.1);
+    color: #fff;
+    filter: drop-shadow(0 0 15px rgba(255, 232, 31, 1));
+}
+
+.settings-icon:active {
+    transform: rotate(180deg) scale(0.9);
 }
