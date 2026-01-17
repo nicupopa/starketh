@@ -67,30 +67,30 @@ class Game {
     }
 
     initAnubis(idColonePharaoh1, idColoneSphinx1){
-        var anubis = new Anubis("Anubis1", this.player1.id, this.board.getCases(idColonePharaoh1, 4), "N");
+        var anubis = new Anubis("Anubis1", this.player1.id, "N");
         this.pieces.push(anubis);
-        this.board.getCases(this.board.getLengthBoard()-1-idColonePharaoh1, 4).setPiece(anubis);
-        var anubis2 = new Anubis("Anubis2", this.player2.id, this.board.getCases(this.board.getLengthBoard()-1-idColoneSphinx1, 2), "S");
+        this.board.getCases(idColonePharaoh1, 4).setPiece(anubis);
+        var anubis2 = new Anubis("Anubis2", this.player1.id, "S");
         this.pieces.push(anubis2);
         this.board.getCases(this.board.getLengthBoard()-1-idColoneSphinx1, 2).setPiece(anubis2);
         
 
-        anubis = new Anubis("Anubis1", this.player2.id, this.board.getCases(idColonePharaoh1, 4), "N");
+        anubis = new Anubis("Anubis1", this.player2.id,  "N");
         this.pieces.push(anubis);
-        this.board.getCases(this.board.getLengthBoard()-1-idColonePharaoh1, 4).setPiece(anubis);
-        anubis2 = new Anubis("Anubis2", this.player2.id, this.board.getCases(this.board.getLengthBoard()-1-idColoneSphinx1, 2), "S");
+        this.board.getCases(this.board.getLengthBoard()-1-idColonePharaoh1, 5).setPiece(anubis);
+        anubis2 = new Anubis("Anubis2", this.player2.id, "S");
         this.pieces.push(anubis2);
-        this.board.getCases(this.board.getLengthBoard()-1-idColoneSphinx1, 2).setPiece(anubis2);
+        this.board.getCases(idColoneSphinx1, 7).setPiece(anubis2);
 
     }
 
 
     initScrabs(){
         const idColone = this.randint(0,9);
-        var scarab = new Scarab("Scarab1", this.player1.id, this.board.getCases(idColone, 3), "N");
+        var scarab = new Scarab("Scarab1", this.player1.id, "N");
         this.pieces.push(scarab);
         this.board.getCases(idColone, 3).setPiece(scarab);
-        scarab = new Scarab("Scarab2", this.player2.id, this.board.getCases(this.board.getLengthBoard()-1-idColone, 6), "S");
+        scarab = new Scarab("Scarab2", this.player2.id, "S");
         this.pieces.push(scarab);
         this.board.getCases(this.board.getLengthBoard()-1-idColone, 6).setPiece(scarab);
     }

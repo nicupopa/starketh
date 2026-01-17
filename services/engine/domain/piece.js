@@ -31,8 +31,8 @@ class Sphinx extends Piece {
     posssibleMoves = [];
 
 
-    constructor(name, ownerId, currentCase, orientation){
-        super(name, ownerId, currentCase, orientation);
+    constructor(name, ownerId,  orientation){
+        super(name, ownerId, orientation);
 
     }
 }
@@ -40,8 +40,8 @@ class Sphinx extends Piece {
 class Pharaoh extends Piece {
     
     posssibleMoves = [];
-    constructor(name, ownerId, currentCase, orientation){
-        super(name, ownerId, currentCase, orientation);
+    constructor(name, ownerId, orientation){
+        super(name, ownerId, orientation);
     }
 }
 
@@ -52,8 +52,8 @@ class Pyramid extends Piece {
     posssibleMoves = [];
 
 
-    constructor(name, ownerId, currentCase, orientation){
-        super(name, ownerId, currentCase, orientation, false);
+    constructor(name, ownerId, orientation){
+        super(name, ownerId, orientation, false);
     }
 }
 
@@ -62,8 +62,8 @@ class Scarab extends Piece {
 
     posssibleMoves = [];
 
-    constructor(name, ownerId, currentCase, orientation){
-        super(name, ownerId, currentCase, orientation);
+    constructor(name, ownerId, orientation){
+        super(name, ownerId, orientation);
     }
 }
 
@@ -71,8 +71,8 @@ class Anubis extends Piece {
     
     posssibleMoves = [];
 
-    constructor(name, ownerId, currentCase, orientation){
-        super(name, ownerId, currentCase, orientation);
+    constructor(name, ownerId, orientation){
+        super(name, ownerId, orientation);
     }
 }
 
