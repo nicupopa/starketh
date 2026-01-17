@@ -1,0 +1,64 @@
+// url will be used to parse the url (captain obvious at your service).
+const url = require('url');
+// fs stands for FileSystem, it's the module to use to manipulate files on the disk.
+const fs = require('fs');
+// path is used only for its parse method, which creates an object containing useful information about the path.
+const path = require('path');
+
+// We will limit the search of files in the front folder (../../front from here).
+// Note that fs methods consider the current folder to be the one where the app is run, that's why we don't need the "../.." before front.
+const baseFrontPath = '/api/game';
+// If the user requests a directory, a file can be returned by default.
+const defaultFileIfFolder = "index.html";
+
+const GameControler = require('./gameControler.js');
+const gameControler = new GameControler();
+/* Dict associating files' extension to a MIME type browsers understand. The reason why this is needed is that only
+** the file's content is sent to the browser, so it cannot know for sure what kind of file it was to begin with,
+** and so how to interpret it. To help, we will send the type of file in addition to its content.
+** Note that the list is not exhaustive, you may need it to add some other MIME types (google is your friend). */
+const mimeTypes = {
+    '.ico': 'image/x-icon',
+    '.html': 'text/html',
+    '.js': 'text/javascript',
+    '.json': 'application/json',
+    '.css': 'text/css',
+    '.png': 'image/png',
+    '.jpg': 'image/jpeg',
+    '.wav': 'audio/wav',
+    '.mp3': 'audio/mpeg',
+    '.svg': 'image/svg+xml',
+    '.pdf': 'application/pdf',
+    '.doc': 'application/msword',
+    '.md': 'text/plain',
+    'default': 'application/octet-stream'
+};
+
+// Main method, exported at the end of the file. It's the one that will be called when a file is requested.
+function manageRequest(request, response) {
+    console.log(`Managing request ${request.url}`);
+    // First let's parse the URL, extract the path, and parse it into an easy-to-use object.
+    // We add the baseFrontPath at the beginning to limit the places to search for files.
+    const parsedUrl = url.parse(request.url);
+    let pathName = `.${parsedUrl.pathname}`;
+    //let extension = path.parse(pathName).ext;
+    // Uncomment the line below if you want to check in the console what url.parse() and path.parse() create.
+    console.log(parsedUrl, pathName, path.parse(pathName));
+    console.log("test"+parsedUrl.pathname);
+    if(parsedUrl.pathname.endsWith('/createGame')) {
+        gameControler.createGame();
+        response.statusCode = 200;
+        response.setHeader('Content-Type', 'application/json');
+        response.end(JSON.stringify(gameControler.getCurrentGameState()));
+    }
+       
+    
+}
+
+function send404(path, response) {
+    // Note that you can create a beautiful html page and return that page instead of the simple message below.
+    response.statusCode = 404;
+    response.end(`File ${path} not found!`);
+}
+
+exports.manage = manageRequest;
