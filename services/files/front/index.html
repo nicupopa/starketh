@@ -2,9 +2,41 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>TEST</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StarKeth</title>
+    
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/menu.css">
+    <link rel="stylesheet" href="css/game.css">
 </head>
 <body>
-    TEST
+
+    <div id="main-menu" class="screen">
+        <div class="menu-content">
+            <h1>StarKeth</h1>
+            <button id="btn-start" class="primary-btn">Start</button>
+            <button id="btn-friends" class="secondary-btn">Add Friend</button>
+        </div>
+    </div>
+
+    <div id="game-window" class="screen hidden">
+        <div class="game-header">
+            <button id="btn-quit" class="danger-btn">Quit Game</button>
+            <span id="player-turn">Please wait...</span>
+        </div>
+        
+        <div id="board-container">
+            </div>
+    </div>
+
+    <div id="friend-window" class="screen hidden">
+        <h2>Friends List</h2>
+        <p>Friend functionality coming soon...</p>
+        <button id="btn-back-menu" class="secondary-btn">Back to Menu</button>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/main.js"></script>
 </body>
 </html>
