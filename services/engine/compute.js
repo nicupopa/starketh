@@ -130,11 +130,15 @@ class Compute {
 
                 break;
             case "ROTATE_LEFT":
-                console.log("Rotate LEFT applied");
+                const newOrientation = this.findOrientation(piece, "LEFT");
+                piece.setOrientation(newOrientation);
+                console.log("Rotate LEFT applied new orientation: "+newOrientation);
                 return true;
 
             case "ROTATE_RIGHT":
-                console.log("Rotate RIGHT applied");
+                const newOrientationR = this.findOrientation(piece, "RIGHT");
+                piece.setOrientation(newOrientationR);
+                console.log("Rotate RIGHT applied new orientation: "+newOrientationR);
                 return true;
 
             case "SWAP_WITH_SCARAB":
@@ -184,6 +188,17 @@ class Compute {
         }
     }
 
+
+    findOrientation(piece, direction){
+        const orientations = ["N","E","S","W"];
+        let index = orientations.indexOf(piece.orientation);
+        if(direction == "LEFT"){
+            index = (index - 1 + orientations.length) % orientations.length;
+        }else if(direction == "RIGHT"){
+            index = (index + 1) % orientations.length;
+        }
+        return orientations[index];
+    }
 
     validateMove(piece, moove){
         const posssibleMoves = piece.getPossibleMoves();
