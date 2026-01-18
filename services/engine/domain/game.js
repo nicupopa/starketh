@@ -10,6 +10,7 @@ class Game {
     player2;
     board;
     pieces;
+    currentPieceId;
 
 
     constructor(id, player1id, player1name, player2id, player2name){
@@ -22,6 +23,7 @@ class Game {
 
 
     initialize(){
+        this.currentPieceId = 0;
         this.board = new Board();
         this.pieces = [];
         const idColoneSphinx1 = this.initSphinxs();
@@ -40,10 +42,10 @@ class Game {
 
     initSphinxs(){
         const idColone = this.randint(0,9);
-        var sphinx = new Sphinx("Sphinx1", this.player1.id, this.board.getCases(idColone, 0), "N");
+        var sphinx = new Sphinx(this.currentPieceId++,"Sphinx1", this.player1.id, "N");
         this.pieces.push(sphinx);
         this.board.getCases(idColone, 0).setPiece(sphinx);
-        sphinx = new Sphinx("Sphinx2", this.player2.id, this.board.getCases(this.board.getLengthBoard()-1-idColone, 9), "S");
+        sphinx = new Sphinx(this.currentPieceId++,"Sphinx2", this.player2.id, "S");
         this.pieces.push(sphinx);
         this.board.getCases(this.board.getLengthBoard()-1-idColone, 9).setPiece(sphinx);
         return idColone;
@@ -53,10 +55,10 @@ class Game {
     initPharaohs(idColoneSphinx1){
         const idColone = this.randint(0,9);
         if(idColone !=idColoneSphinx1 && idColone != this.board.getLengthBoard()-1-idColoneSphinx1){
-            var pharaoh = new Pharaoh("Pharaoh1", this.player1.id, this.board.getCases(idColone, 3), "N");
+            var pharaoh = new Pharaoh(this.currentPieceId++,"Pharaoh1", this.player1.id, "N");
             this.pieces.push(pharaoh);
             this.board.getCases(idColone, 2).setPiece(pharaoh);
-            pharaoh = new Pharaoh("Pharaoh2", this.player2.id, this.board.getCases(this.board.getLengthBoard()-1-idColone, 6), "S");
+            pharaoh = new Pharaoh(this.currentPieceId++,"Pharaoh2", this.player2.id, "S");
             this.pieces.push(pharaoh);
             this.board.getCases(this.board.getLengthBoard()-1-idColone, 7).setPiece(pharaoh);
             return idColone;
@@ -67,18 +69,18 @@ class Game {
     }
 
     initAnubis(idColonePharaoh1, idColoneSphinx1){
-        var anubis = new Anubis("Anubis1", this.player1.id, "N");
+        var anubis = new Anubis(this.currentPieceId++,"Anubis1", this.player1.id, "N");
         this.pieces.push(anubis);
         this.board.getCases(idColonePharaoh1, 4).setPiece(anubis);
-        var anubis2 = new Anubis("Anubis2", this.player1.id, "S");
+        var anubis2 = new Anubis(this.currentPieceId++,"Anubis2", this.player1.id, "S");
         this.pieces.push(anubis2);
         this.board.getCases(this.board.getLengthBoard()-1-idColoneSphinx1, 2).setPiece(anubis2);
         
 
-        anubis = new Anubis("Anubis1", this.player2.id,  "N");
+        anubis = new Anubis(this.currentPieceId++,"Anubis1", this.player2.id,  "N");
         this.pieces.push(anubis);
         this.board.getCases(this.board.getLengthBoard()-1-idColonePharaoh1, 5).setPiece(anubis);
-        anubis2 = new Anubis("Anubis2", this.player2.id, "S");
+        anubis2 = new Anubis(this.currentPieceId++,"Anubis2", this.player2.id, "S");
         this.pieces.push(anubis2);
         this.board.getCases(idColoneSphinx1, 7).setPiece(anubis2);
 
@@ -87,10 +89,10 @@ class Game {
 
     initScrabs(){
         const idColone = this.randint(0,9);
-        var scarab = new Scarab("Scarab1", this.player1.id, "N");
+        var scarab = new Scarab(this.currentPieceId++,"Scarab", this.player1.id, "N");
         this.pieces.push(scarab);
         this.board.getCases(idColone, 3).setPiece(scarab);
-        scarab = new Scarab("Scarab2", this.player2.id, "S");
+        scarab = new Scarab(this.currentPieceId++,"Scarab", this.player2.id, "S");
         this.pieces.push(scarab);
         this.board.getCases(this.board.getLengthBoard()-1-idColone, 6).setPiece(scarab);
     }
@@ -98,10 +100,22 @@ class Game {
     initPyramids(){
         for(let i = 0; i < 2; i++){    
             for(let j = 0; j < 7; j++){
-                var pyramid = new Pyramid("Pyramid"+(j+1), this["player"+(i+1)].id, null, "N");
+                var pyramid = new Pyramid(this.currentPieceId++,"Pyramid"+(j+1), this["player"+(i+1)].id, null, "N");
                 this.pieces.push(pyramid);
             }
         }
+    }
+
+
+
+    getPieceById(id){
+        for(let piece of this.pieces){
+            if(piece.id == id){
+                return piece;
+            }
+        }
+        console.log("No piece with this id");
+        return null;
     }
 }
 

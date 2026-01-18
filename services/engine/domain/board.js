@@ -24,6 +24,19 @@ class Board {
     getLengthBoard(){
         return this.board.length;
     }
+
+
+
+    getCaseOfPiece(piece){
+        for(let y=0; y<this.height; y++){
+            for(let x=0; x<this.width; x++){
+                if(this.board[y][x].getPiece() == piece){
+                    return this.board[y][x];
+                }
+            }
+        }
+        return null;
+    }
 }
 
 module.exports = Board;

@@ -23,6 +23,20 @@ class GameControler{
         return this.currentGameState;
     }
 
+    makeMove(piece, moove) {
+        const Compute = require("./compute.js");
+        const compute = new Compute();
+        const newGameState = compute.computeMove(this.currentGameState, piece, moove);
+        if(newGameState){
+            console.log("Game state updated");
+            this.currentGameState = newGameState;
+            return true;
+        }else{
+            return false;
+        }
+
+    }
+
 
 
 
