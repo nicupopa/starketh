@@ -31,7 +31,9 @@ function addListener(id, action) {
 
 addListener('btn-local', async () => {
     console.log("Local Game Clicked");
-    const gameState = await API.createGame();
+
+    const gameState = await API.send('createGame');
+    
     if (gameState) {
         GameRenderer.render(gameState);
         showScreen('game');
@@ -42,9 +44,9 @@ addListener('btn-online', () => {
     alert("Online mode coming soon!");
 });
 
-addListener('btn-friends', () => {
-    showScreen('friends');
-});
+// addListener('btn-friends', () => {
+//     showScreen('friends');
+// });
 
 addListener('btn-settings', () => {
     alert("Settings menu opening...");

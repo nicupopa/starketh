@@ -1,11 +1,17 @@
 const API = {
-    // asks the server to create a new game
-    createGame: async function() {
+    send: async function(action, params = {}) {
         try {
-            const response = await fetch('/api/game/createGame');
+            const queryString = new URLSearchParams(params).toString();
+            
+            const url = `/api/game/${action}?${queryString}`;
+            
+            console.log(`API: Sending Command -> ${url}`);
+            
+            const response = await fetch(url);
+            
             return await response.json();
         } catch (error) {
-            console.error("Failed to create game:", error);
+            console.error(`API Error (${action}):`, error);
             return null;
         }
     }
