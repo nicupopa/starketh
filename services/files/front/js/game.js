@@ -74,10 +74,13 @@ const GameRenderer = {
             
             if (pieceElement) {
                 this.selected = { x, y, name: pieceElement.dataset.name };
+                console.log("Selected:", this.selected);
+                
                 document.querySelectorAll('.case').forEach(c => c.classList.remove('selected'));
                 clickedCase.classList.add('selected');
             }
-        } else {
+        } 
+        else {
             const fromX = this.selected.x;
             const fromY = this.selected.y;
             const pieceName = this.selected.name;
@@ -88,9 +91,26 @@ const GameRenderer = {
                 return;
             }
 
+            let moveCommand = "";
+            const dx = x - fromX;
+            const dy = y - fromY;
+
+            if (dx === 0 && dy === -1) moveCommand = "UP";      // Y decreases -> UP
+            else if (dx === 0 && dy === 1) moveCommand = "DOWN"; // Y increases -> DOWN
+            else if (dx === -1 && dy === 0) moveCommand = "LEFT"; // X decreases -> LEFT
+            else if (dx === 1 && dy === 0) moveCommand = "RIGHT"; // X increases -> RIGHT
+            else {
+                console.warn("Invalid move: You can only move 1 square orthogonally.");
+                this.selected = null;
+                document.querySelectorAll('.case').forEach(c => c.classList.remove('selected'));
+                return; 
+            }
+
+            console.log(`Sending Move Command: ${moveCommand}`);
+
             const result = await API.send('makeMoove', { 
                 piece: pieceName, 
-                moove: `${x},${y}` 
+                moove: moveCommand
             });
             
             if (result) {
