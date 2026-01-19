@@ -4,8 +4,8 @@ const GameRenderer = {
     render: function(data) {
         let gameState = data.gameState ? data.gameState : data;
         
+        // debug
         if (data.removedPiece) console.log("Removed:", data.removedPiece);
-        if (data.laserPath) console.log("Laser Path:", data.laserPath);
 
         if (!gameState || !gameState.game) return;
 
@@ -28,20 +28,39 @@ const GameRenderer = {
                     const pieceElement = document.createElement('div');
                     pieceElement.classList.add('piece');
                     pieceElement.classList.add(cellData.piece.ownerId === 1 ? 'player-1' : 'player-2');
+                    
                     pieceElement.innerText = cellData.piece.name.substring(0, 2);
-                    pieceElement.dataset.name = cellData.piece.name;
+                    pieceElement.dataset.id = cellData.piece.id; 
+
+                    const orientation = cellData.piece.orientation || "N";
+                    
+                    // debug
+                    if(cellData.piece.name.includes("Sphinx")) {
+                        console.log(`Rendering Sphinx at (${x},${y}) with Orientation: ${orientation}`);
+                    }
+
+                    let rotation = 0;
+                    if (orientation === "E") rotation = 90;
+                    else if (orientation === "S") rotation = 180;
+                    else if (orientation === "W") rotation = 270;
+                    
+                    pieceElement.style.transform = `rotate(${rotation}deg)`;
+
                     caseElement.appendChild(pieceElement);
                 }
 
                 if (this.selected && this.selected.x === x && this.selected.y === y) {
                     caseElement.classList.add('selected');
                 }
+                
                 boardContainer.appendChild(caseElement);
             }
         }
         
         const turnText = document.getElementById('player-turn');
-        if(turnText) turnText.innerText = `Turn: ${gameState.currentPlayer.name}`;
+        if(turnText && gameState.currentPlayer) {
+            turnText.innerText = `Turn: ${gameState.currentPlayer.name}`;
+        }
         
         this.setupEndTurnButton();
     },
@@ -73,8 +92,8 @@ const GameRenderer = {
             const pieceElement = clickedCase.querySelector('.piece');
             
             if (pieceElement) {
-                this.selected = { x, y, name: pieceElement.dataset.name };
-                console.log("Selected:", this.selected);
+                this.selected = { x, y, id: pieceElement.dataset.id };
+                console.log("Selected Piece ID:", this.selected.id);
                 
                 document.querySelectorAll('.case').forEach(c => c.classList.remove('selected'));
                 clickedCase.classList.add('selected');
@@ -83,11 +102,19 @@ const GameRenderer = {
         else {
             const fromX = this.selected.x;
             const fromY = this.selected.y;
-            const pieceName = this.selected.name;
+            const pieceId = this.selected.id;
 
             if (fromX === x && fromY === y) {
-                this.selected = null;
-                document.querySelectorAll('.case').forEach(c => c.classList.remove('selected'));
+                console.log("Clicked self -> Rotating Right");
+                
+                const result = await API.send('makeMoove', { 
+                    piece: pieceId, 
+                    moove: "ROTATE_RIGHT" 
+                });
+                
+                if (result) {
+                    this.render(result);
+                }
                 return;
             }
 
@@ -95,22 +122,22 @@ const GameRenderer = {
             const dx = x - fromX;
             const dy = y - fromY;
 
-            if (dx === 0 && dy === -1) moveCommand = "UP";      // Y decreases -> UP
-            else if (dx === 0 && dy === 1) moveCommand = "DOWN"; // Y increases -> DOWN
-            else if (dx === -1 && dy === 0) moveCommand = "LEFT"; // X decreases -> LEFT
-            else if (dx === 1 && dy === 0) moveCommand = "RIGHT"; // X increases -> RIGHT
+            if (dx === 0 && dy === -1) moveCommand = "UP";
+            else if (dx === 0 && dy === 1) moveCommand = "DOWN";
+            else if (dx === -1 && dy === 0) moveCommand = "LEFT";
+            else if (dx === 1 && dy === 0) moveCommand = "RIGHT";
             else {
-                console.warn("Invalid move: You can only move 1 square orthogonally.");
+                console.warn("Invalid move: 1 step orthogonal only.");
                 this.selected = null;
                 document.querySelectorAll('.case').forEach(c => c.classList.remove('selected'));
                 return; 
             }
 
-            console.log(`Sending Move Command: ${moveCommand}`);
+            console.log(`Sending Move: ${moveCommand}`);
 
             const result = await API.send('makeMoove', { 
-                piece: pieceName, 
-                moove: moveCommand
+                piece: pieceId, 
+                moove: moveCommand 
             });
             
             if (result) {

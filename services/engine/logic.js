@@ -59,11 +59,11 @@ function manageRequest(request, response) {
         console.log("query"+parsedUrl.query);
         console.log("la piece :"+piece, "want to do this :"+moove);
 
-        gameControler.makeMove(piece, moove);
+        const newState = gameControler.makeMove(piece, moove);
 
         response.statusCode = 200;
         response.setHeader('Content-Type', 'application/json');
-        response.end(JSON.stringify(gameControler.makeMove(piece, moove)));
+        response.end(JSON.stringify(newState));
     }
     if(parsedUrl.pathname.endsWith('/getGameState')) {
         response.statusCode = 200;
