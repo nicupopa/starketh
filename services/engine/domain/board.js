@@ -24,6 +24,32 @@ class Board {
     getLengthBoard(){
         return this.board.length;
     }
+
+
+
+    getCaseOfPiece(piece){
+        for(let y=0; y<this.height; y++){
+            for(let x=0; x<this.width; x++){
+                if(this.board[y][x].getPiece() == piece){
+                    return this.board[y][x];
+                }
+            }
+        }
+        return null;
+    }
+
+    destroyPieceOfTheBoard(piece){
+        const caseOfPiece = this.getCaseOfPiece(piece);
+        console.log("Destroy piece ", piece.getName(), " at case ", caseOfPiece.getX(), ",", caseOfPiece.getY());
+        if(piece.getType() == "Pyramid"){
+            //la faire respawne dans le camp adverse mais pas la sup de la partie
+        }else{
+            caseOfPiece.setPiece(null);
+        }
+
+
+    }
+
 }
 
 module.exports = Board;

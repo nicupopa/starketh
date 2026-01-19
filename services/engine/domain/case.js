@@ -16,6 +16,22 @@ class Case {
         this.piece = piece;
     }
 
+    getX(){
+        return this.x;
+    }
+    
+    getY(){
+        return this.y;
+    }
+
+    setX(x){
+        this.x = x;
+    }
+    
+    setY(y){
+        this.y = y;
+    }
+
     getPiece(){
         return this.piece;
     }

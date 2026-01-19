@@ -45,20 +45,39 @@ function manageRequest(request, response) {
     // Uncomment the line below if you want to check in the console what url.parse() and path.parse() create.
     console.log(parsedUrl, pathName, path.parse(pathName));
     console.log("test"+parsedUrl.pathname);
+    console.log("end with"+parsedUrl.pathname.endsWith('/makeMoove'));
     if(parsedUrl.pathname.endsWith('/createGame')) {
         gameControler.createGame();
         response.statusCode = 200;
         response.setHeader('Content-Type', 'application/json');
         response.end(JSON.stringify(gameControler.getCurrentGameState()));
     }
-       
+    if(parsedUrl.pathname.endsWith('/makeMoove')) {
+        const params = new URLSearchParams(parsedUrl.query);
+        const piece = params.get('piece');
+        const moove = params.get('moove');
+        console.log("query"+parsedUrl.query);
+        console.log("la piece :"+piece, "want to do this :"+moove);
+
+        gameControler.makeMove(piece, moove);
+
+        response.statusCode = 200;
+        response.setHeader('Content-Type', 'application/json');
+        response.end(JSON.stringify(gameControler.makeMove(piece, moove)));
+    }
+    if(parsedUrl.pathname.endsWith('/getGameState')) {
+        response.statusCode = 200;
+        response.setHeader('Content-Type', 'application/json');
+        response.end(JSON.stringify(gameControler.getCurrentGameState()));
+    }
+    if(parsedUrl.pathname.endsWith('/endTurn')) {
+        const result = gameControler.endTurn();
+        response.statusCode = 200;
+        response.setHeader('Content-Type', 'application/json');
+        response.end(JSON.stringify(result));
+    }
     
 }
 
-function send404(path, response) {
-    // Note that you can create a beautiful html page and return that page instead of the simple message below.
-    response.statusCode = 404;
-    response.end(`File ${path} not found!`);
-}
 
 exports.manage = manageRequest;
