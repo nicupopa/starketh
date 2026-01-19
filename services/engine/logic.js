@@ -63,15 +63,21 @@ function manageRequest(request, response) {
 
         response.statusCode = 200;
         response.setHeader('Content-Type', 'application/json');
+        response.end(JSON.stringify(gameControler.makeMove(piece, moove)));
+    }
+    if(parsedUrl.pathname.endsWith('/getGameState')) {
+        response.statusCode = 200;
+        response.setHeader('Content-Type', 'application/json');
         response.end(JSON.stringify(gameControler.getCurrentGameState()));
+    }
+    if(parsedUrl.pathname.endsWith('/endTurn')) {
+        const result = gameControler.endTurn();
+        response.statusCode = 200;
+        response.setHeader('Content-Type', 'application/json');
+        response.end(JSON.stringify(result));
     }
     
 }
 
-function send404(path, response) {
-    // Note that you can create a beautiful html page and return that page instead of the simple message below.
-    response.statusCode = 404;
-    response.end(`File ${path} not found!`);
-}
 
 exports.manage = manageRequest;

@@ -21,6 +21,9 @@ class Game {
     }
 
 
+    getBoard(){
+        return this.board;
+    }
 
     initialize(){
         this.currentPieceId = 0;
@@ -116,6 +119,19 @@ class Game {
         }
         console.log("No piece with this id");
         return null;
+    }
+
+    getOppenentPlayer(playerId){
+        if(this.player1.id == playerId){
+            return this.player2;
+        }else{
+            return this.player1;
+        }
+    }
+
+    removePiece(piece){
+        this.getBoard().destroyPieceOfTheBoard(piece);
+        this.pieces = this.pieces.filter(p => p.id !== piece.id);
     }
 }
 

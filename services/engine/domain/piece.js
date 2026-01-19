@@ -7,8 +7,9 @@ class Piece {
     onBoard;
 
     posssibleMoves = [];
+    type;
 
-    constructor(id, name, ownerId, orientation,posssibleMoves,onBoard=true) {
+    constructor(id, name, ownerId, orientation,posssibleMoves,type,onBoard=true) {
         this.id = id;
         this.name = name;
         this.ownerId = ownerId;
@@ -16,6 +17,7 @@ class Piece {
         this.orientation = orientation;
         this.onBoard = onBoard;
         this.posssibleMoves = posssibleMoves;
+        this.type = type;
     }
 
 
@@ -37,6 +39,21 @@ class Piece {
         return this.name;
     }
 
+    getId(){
+        return this.id;
+    }
+
+    getType(){
+        return this.type;
+    }
+
+    getOwnerId(){
+        return this.ownerId;
+    }
+
+    getOrientation(){
+        return this.orientation;
+    }
 }
 
 
@@ -47,9 +64,11 @@ class Piece {
 class Sphinx extends Piece {
 
     constructor(id, name, ownerId,  orientation){
-        super(id, name, ownerId, orientation,["ROTATE_LEFT","ROTATE_RIGHT","SWAP_WITH_SCARAB"]);
+        super(id, name, ownerId, orientation,["ROTATE_LEFT","ROTATE_RIGHT","SWAP_WITH_SCARAB"],"Sphinx");
 
     }
+
+    
 
 
 
@@ -58,7 +77,7 @@ class Sphinx extends Piece {
 class Pharaoh extends Piece {
 
     constructor(id, name, ownerId, orientation){
-        super(id, name, ownerId, orientation,["SWAP_WITH_SCARAB"]);
+        super(id, name, ownerId, orientation,["SWAP_WITH_SCARAB"],"Pharaoh");
     }
 }
 
@@ -66,19 +85,89 @@ class Pharaoh extends Piece {
 
 class Pyramid extends Piece {
 
-
+    reflectDirections = []
 
     constructor(id, name, ownerId, orientation){
-        super(id, name, ownerId, orientation,["UP","DOWN","LEFT","RIGHT","ROTATE_LEFT","ROTATE_RIGHT"], false );
+        super(id, name, ownerId, orientation,["UP","DOWN","LEFT","RIGHT","ROTATE_LEFT","ROTATE_RIGHT"],"Pyramid", false );
+        this.updateReflectDirections();
+    }
+
+    setOrientation(newOrientation){
+        this.orientation = newOrientation;
+        this.updateReflectDirections();
+    }
+
+    updateReflectDirections(){
+        switch(this.orientation){
+            case "N":
+                this.reflectDirections = ["N","E"];
+                break;
+            case "E":
+                this.reflectDirections = ["E","S"];
+                break;
+            case "S":
+                this.reflectDirections = ["S","W"];
+                break;
+            case "W":
+                this.reflectDirections = ["W","N"];
+                break;
+        }
+    }
+
+    getOtherOrientation(laserOrientation){
+        if(this.reflectDirections.includes(laserOrientation)){
+            return this.reflectDirections.find(dir => dir !== laserOrientation);
+        }else{
+            return null;
+        }
     }
 }
 
 
 class Scarab extends Piece {
-
+    reflectDirections1 = []
+    reflectDirections2 = []
 
     constructor(id, name, ownerId, orientation){
-        super(id, name, ownerId, orientation,["UP","DOWN","LEFT","RIGHT","ROTATE_LEFT","ROTATE_RIGHT","SWAP_WITH_SPHINX","SWAP_WITH_PHARAOH"]);
+        super(id, name, ownerId, orientation,["UP","DOWN","LEFT","RIGHT","ROTATE_LEFT","ROTATE_RIGHT","SWAP_WITH_SPHINX","SWAP_WITH_PHARAOH"],"Scarab");
+        this.updateReflectDirections();
+    }
+
+
+    setOrientation(newOrientation){
+        this.orientation = newOrientation;
+        this.updateReflectDirections();
+    }
+
+    updateReflectDirections(){
+        switch(this.orientation){
+            case "N":
+                this.reflectDirections1 = ["N","E"];
+                this.reflectDirections2 = ["S","W"];
+                break;
+            case "E":
+                this.reflectDirections1 = ["E","S"];
+                this.reflectDirections2 = ["W","N"];
+                break;
+            case "S":
+                this.reflectDirections1 = ["S","W"];
+                this.reflectDirections2 = ["N","E"];
+                break;
+            case "W":
+                this.reflectDirections1 = ["W","N"];
+                this.reflectDirections2 = ["E","S"];
+                break;
+        }
+    }
+
+    getOtherOrientation(laserOrientation){
+        if(this.reflectDirections1.includes(laserOrientation)){
+            return this.reflectDirections1.find(dir => dir !== laserOrientation);
+        }else if(this.reflectDirections2.includes(laserOrientation)){
+            return this.reflectDirections2.find(dir => dir !== laserOrientation);
+        }else{
+            return null;
+        }
     }
 }
 
@@ -87,9 +176,17 @@ class Anubis extends Piece {
     posssibleMoves = [];
 
     constructor(id, name, ownerId, orientation){
-        super(id, name, ownerId, orientation,["UP","DOWN","LEFT","RIGHT","ROTATE_LEFT","ROTATE_RIGHT","PLACE_FROM_RESERVE"] );
+        super(id, name, ownerId, orientation,["UP","DOWN","LEFT","RIGHT","ROTATE_LEFT","ROTATE_RIGHT","PLACE_FROM_RESERVE"],"Anubis");
     }
 }
 
+
+
+class Laser extends Piece {
+    constructor(id, name, ownerId, orientation){
+        super(id, name, ownerId, orientation,["UP","DOWN","LEFT","RIGHT"],"Laser");
+        
+    }
+}
 
 module.exports = {Piece, Sphinx, Pharaoh, Pyramid, Scarab, Anubis};

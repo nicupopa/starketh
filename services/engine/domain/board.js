@@ -37,6 +37,18 @@ class Board {
         }
         return null;
     }
+
+    destroyPieceOfTheBoard(piece){
+        const caseOfPiece = this.getCaseOfPiece(piece);
+        if(piece.getType() == "Pyramid"){
+            //la faire respawne dans le camp adverse mais pas la sup de la partie
+        }else{
+            caseOfPiece.setPiece(null);
+        }
+
+
+    }
+
 }
 
 module.exports = Board;

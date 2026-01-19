@@ -4,7 +4,7 @@ class GameStates{
     turnNumber;
     end;
     cooldowns;
-    
+    winner = null;
 
 
     constructor(game, currentPlayer){
@@ -20,11 +20,14 @@ class GameStates{
     }
 
     getCooldowns(piece){
-        return this.cooldowns.includes(piece.id);
+        return this.cooldowns.hasOwnProperty(piece.id);
     }
 
-    setCooldowns(newCooldowns){
-        this.cooldowns = newCooldowns;
+
+ 
+
+    setCooldowns(pieceId, nbTurns){
+        this.cooldowns[pieceId] = nbTurns;
     }
 
     getGame(){
@@ -35,6 +38,29 @@ class GameStates{
         return this.currentPlayer;
     }
 
+    isEnd(){
+        return this.end;
+    }
+
+    setEnd(end){
+        this.end = end;
+    }
+
+    incrementTurn(){
+        this.turnNumber += 1;
+    }
+
+    getTurnNumber(){
+        return this.turnNumber;
+    }
+
+    getWinner(){
+        return this.winner;
+    }
+    
+    setWinner(winner){
+        this.winner = winner;
+    }
 }
 
 module.exports = GameStates;
