@@ -47,7 +47,6 @@ class GameControler{
             gameState: this.currentGameState,
             laserPath: [],
             removedPiece: null,
-            laserOrientation: null
         };
 
         //find current player sphinx to shoot laser
@@ -61,7 +60,10 @@ class GameControler{
 
         //shoot laser only if no cooldown
         if(!this.currentGameState.getCooldowns(currentShpinx.getId())){
-            result = this.compute.computeLaser(this.currentGameState,currentShpinx);
+            const r = this.compute.computeLaser(this.currentGameState,currentShpinx);
+            result.removedPiece = r.removedPieces;
+            result.laserPath = r.route;
+            result.gameState = r.gameState;
         }
 
         //increment turn and change current player

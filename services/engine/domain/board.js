@@ -40,6 +40,7 @@ class Board {
 
     destroyPieceOfTheBoard(piece){
         const caseOfPiece = this.getCaseOfPiece(piece);
+        console.log("Destroy piece ", piece.getName(), " at case ", caseOfPiece.getX(), ",", caseOfPiece.getY());
         if(piece.getType() == "Pyramid"){
             //la faire respawne dans le camp adverse mais pas la sup de la partie
         }else{

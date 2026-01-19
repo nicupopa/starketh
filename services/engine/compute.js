@@ -212,7 +212,7 @@ class Compute {
     computeLaser(currentGameState,sphinx){
         var currentLaserOrientation = sphinx.getOrientation();
         //laser init at the next case in front of the sphinx
-        const startCase = this.computeNextCase(currentGameState.game.board.getCaseOfPiece(sphinx), currentLaserOrientation);
+        const startCase = this.computeNextCase(currentGameState.game.board.getCaseOfPiece(sphinx), currentLaserOrientation, currentGameState);
         var currentCase = startCase;
         var route = [];
         var computeGameState = currentGameState;
@@ -223,13 +223,15 @@ class Compute {
         var removedPieces = [];
         //to do: implement laser path computation
         while(currentCase != null && !laserIsStop && computeGameState.isEnd() == false){
-            route.push(currentCase);
             if(currentCase.getPiece() != null){
                 const facePiece = currentCase.getPiece();
                 console.log("Laser hit piece: "+currentCase.getPiece().getName());
                 //to do: handle piece interaction with laser
-                computeGameState,laserIsStop,removePiece = this.computeInteractionWithLaser(computeGameState, facePiece, currentOrientation);
-
+                const result = this.computeInteractionWithLaser(computeGameState, facePiece, currentLaserOrientation);
+                computeGameState = result.gameState;
+                laserIsStop = result.laserIsStop;
+                currentLaserOrientation = result.laserOrientation;
+                removePiece = result.removedPiece;
             }
             //no if because with that we have a link between route and if a piece has been removed at the same index
             removedPieces.push(removePiece);
@@ -238,10 +240,11 @@ class Compute {
             route.push(currentCase);
             //compoute next laser case
             if(!laserIsStop){
-                currentCase = this.computeNextCase(currentCase, currentLaserOrientation);
+                currentCase = this.computeNextCase(currentCase, currentLaserOrientation,computeGameState);
+            }else{
+                currentCase = null;
             }
         }
-
         return {
             gameState: computeGameState,
             route: route,
@@ -257,10 +260,12 @@ class Compute {
     
 
 
-    computeNextCase(currentCase, laserOrientation){
+    computeNextCase(currentCase, laserOrientation, currentGameState){
         let laserCase = currentCase;
         switch(laserOrientation){
             case "N":
+                console.log("Compute next case with N, current case: "+laserCase.getX()+","+laserCase.getY());
+        
                 if(laserCase.getY() > 0 && laserCase.getY() < currentGameState.game.board.getLengthBoard() ){
                     return currentGameState.game.board.getCases(laserCase.getX(), laserCase.getY() - 1);
                 }else{
@@ -303,41 +308,41 @@ class Compute {
                 currentGameState.setWinner(winner);
                 console.log("Pharaoh " + piece.getName() + " hit by laser! Game over. Winner is Player " + winner.getName());
 
-                return currentGameState,false, null,laserOrientation;
+                return {gameState: currentGameState, laserIsStop: false, removedPiece: null, laserOrientation: laserOrientation};
 
                 break;
             case "Anubis":
                 if(this.oppositeOrientation(piece.getOrientation()) == laserOrientation){
                     //hit shielded face
                     console.log("laser hit shield face of Anubis")
-                    return currentGameState,true, null, laserOrientation;
+                    return {gameState: currentGameState, laserIsStop: true, removedPiece: null, laserOrientation: laserOrientation};
                 }else{
                     //not a shield part has been hit so we remove the piece
                     console.log("laser hit unshielded face of Anubis");
                     currentGameState.getGame().removePiece(piece);
-                    return currentGameState,false, piece,laserOrientation;
+                    return {gameState: currentGameState, laserIsStop: false, removedPiece: piece, laserOrientation: laserOrientation};
                 }
             case "Scarab":
 
-                newlaserOrientation = piece.getOtherOrientation(laserOrientation);
+                const newlaserOrientation = piece.getOtherOrientation(laserOrientation);
                 console.log("Scarab hit by laser reflecting laser to "+newlaserOrientation);
-                return currentGameState,false, null,newlaserOrientation;
+                return {gameState: currentGameState, laserIsStop: false, removedPiece: null, laserOrientation: newlaserOrientation};
                 break;
             case "Pyramid":
                 newlaserOrientation = piece.getOtherOrientation(laserOrientation);
                 if(newlaserOrientation != null){
                     console.log("Pyramid hit by laser reflecting laser to "+newlaserOrientation);
-                    return currentGameState,false, null,newlaserOrientation;
+                    return {gameState: currentGameState, laserIsStop: false, removedPiece: null, laserOrientation: newlaserOrientation};
                 }else{
                     console.log("Pyramid  has been hit on non reflective side so laser destroys it");
                     currentGameState.getGame().removePiece(piece);
-                    return currentGameState,false, piece,laserOrientation;
+                    return {gameState: currentGameState, laserIsStop: false, removedPiece: piece, laserOrientation: laserOrientation};
                 }
                 break;
             case "Sphinx":
 
                 console.log("Laser hit Sphinx so laser is stop.");
-                return currentGameState,true, null, laserOrientation;
+                return {gameState: currentGameState, laserIsStop: true, removedPiece: null, laserOrientation: laserOrientation};
             default:
                 console.log("Unknown piece type hit by laser.");
         }
