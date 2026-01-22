@@ -93,45 +93,74 @@ const GameRenderer = {
     },
 
     handleSquareClick: async function(x, y) {
+        // first click
         if (!this.selected) {
             const clickedCase = document.querySelector(`.case[data-x="${x}"][data-y="${y}"]`);
             const pieceElement = clickedCase.querySelector('.piece');
             
             if (pieceElement) {
-                // check if it's players turn
                 const pieceOwner = parseInt(pieceElement.dataset.owner);
                 if (this.currentPlayerId && pieceOwner !== this.currentPlayerId) {
-                    // debug
                     console.log(`Action Blocked: It is Player ${this.currentPlayerId}'s turn.`);
-                    return;
+                    return; 
                 }
 
-                this.selected = { x, y, id: pieceElement.dataset.id };
+                // capture name 
+                const pieceName = pieceElement.innerText;
+
+                this.selected = { x, y, id: pieceElement.dataset.id, name: pieceName };
                 console.log("Selected Piece ID:", this.selected.id);
                 
                 document.querySelectorAll('.case').forEach(c => c.classList.remove('selected'));
                 clickedCase.classList.add('selected');
             }
         } 
+        // second click
         else {
             const fromX = this.selected.x;
             const fromY = this.selected.y;
             const pieceId = this.selected.id;
 
+            // check what was clicked
+            const clickedCase = document.querySelector(`.case[data-x="${x}"][data-y="${y}"]`);
+            const targetPieceElement = clickedCase.querySelector('.piece');
+
+            // rotation
             if (fromX === x && fromY === y) {
                 console.log("Clicked self -> Rotating Right");
-                
                 const result = await API.send('makeMoove', { 
                     piece: pieceId, 
                     moove: "ROTATE_RIGHT" 
                 });
-                
-                if (result) {
-                    this.render(result);
-                }
+                if (result) this.render(result);
                 return;
             }
 
+            // swap
+            if (targetPieceElement) {
+                const targetOwner = parseInt(targetPieceElement.dataset.owner);
+                if (targetOwner === this.currentPlayerId) {
+                    console.log("Clicked friendly piece -> Attempting Swap");
+
+                    const result = await API.send('makeMoove', { 
+                        piece: pieceId, 
+                        moove: "SWAP_WITH_SCARAB" 
+                    });
+
+                    if (result) {
+                        this.selected = null;
+                        this.render(result);
+                    } else {
+                        console.log("Swap invalid or rejected. Changing selection.");
+                        this.selected = { x, y, id: targetPieceElement.dataset.id };
+                        document.querySelectorAll('.case').forEach(c => c.classList.remove('selected'));
+                        clickedCase.classList.add('selected');
+                    }
+                    return;
+                }
+            }
+
+            // movement
             let moveCommand = "";
             const dx = x - fromX;
             const dy = y - fromY;
