@@ -173,9 +173,10 @@ class Scarab extends Piece {
 
 class Anubis extends Piece {
     
-    posssibleMoves = [];
+    
 
     constructor(id, name, ownerId, orientation){
+        
         super(id, name, ownerId, orientation,["UP","DOWN","LEFT","RIGHT","ROTATE_LEFT","ROTATE_RIGHT","PLACE_FROM_RESERVE"],"Anubis");
     }
 }

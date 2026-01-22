@@ -87,6 +87,8 @@ class Game {
         this.pieces.push(anubis2);
         this.board.getCases(idColoneSphinx1, 7).setPiece(anubis2);
 
+        console.log("Anubis initialized with moove : ", anubis2.getPossibleMoves());
+
     }
 
 
