@@ -68,28 +68,42 @@ const GameRenderer = {
             turnText.innerText = `Turn: ${gameState.currentPlayer.name}`;
         }
         
-        this.setupEndTurnButton();
+        this.setupButtons();
     },
 
-    setupEndTurnButton: function() {
-        let btn = document.getElementById('btn-end-turn');
-        if (!btn) {
-            const header = document.querySelector('.game-header');
-            if (header) {
-                btn = document.createElement('button');
-                btn.id = 'btn-end-turn';
-                btn.innerText = "FIRE LASER (End Turn)";
-                btn.className = "primary-btn";
-                btn.style.marginLeft = "20px";
-                header.appendChild(btn);
-            }
+    setupButtons: function() {
+        const header = document.querySelector('.game-header');
+        if (!header) return;
+
+        let btnEnd = document.getElementById('btn-end-turn');
+        if (!btnEnd) {
+            btnEnd = document.createElement('button');
+            btnEnd.id = 'btn-end-turn';
+            btnEnd.innerText = "FIRE LASER (End Turn)";
+            btnEnd.className = "primary-btn";
+            btnEnd.style.marginLeft = "20px";
+            header.appendChild(btnEnd);
         }
-        if (btn) {
-            btn.onclick = async () => {
-                const result = await API.send('endTurn');
-                if (result) this.render(result);
-            };
+        btnEnd.onclick = async () => {
+            const result = await API.send('endTurn');
+            if (result) this.render(result);
+        };
+
+        let btnUndo = document.getElementById('btn-undo');
+        if (!btnUndo) {
+            btnUndo = document.createElement('button');
+            btnUndo.id = 'btn-undo';
+            btnUndo.innerText = "UNDO MOVE";
+            btnUndo.className = "secondary-btn"; 
+            btnUndo.style.marginLeft = "10px";
+            btnUndo.style.backgroundColor = "#ff9800";
+            header.appendChild(btnUndo);
         }
+        btnUndo.onclick = async () => {
+            console.log("Undoing last move...");
+            const result = await API.send('undo'); 
+            if (result) this.render(result);
+        };
     },
 
     handleSquareClick: async function(x, y) {
