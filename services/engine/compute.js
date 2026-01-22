@@ -11,7 +11,7 @@ class Compute {
 
 
     //compute move return new game state if move is valid else return the same game state
-    computeMove(gameState, pId, moove) {
+    computeMove(gameState, pId, moove,x,y) {
         var copie = gameState;
         if(pId == null || moove == null){
             console.log("Piece or move is null");
@@ -34,7 +34,7 @@ class Compute {
 
         console.log("piece found: "+piece.getName());
         if(this.validateMove(piece, moove)){
-            if(this.appliedMove(piece, moove, copie)){
+            if(this.appliedMove(piece, moove, copie,x,y)){
                 copie.mooveForTheTurn();
 
                 console.log("Move applied");
@@ -54,7 +54,7 @@ class Compute {
 
 
 
-    appliedMove(piece, moove, gameState){
+    appliedMove(piece, moove, gameState,x,y){
         const pieceCase = gameState.game.board.getCaseOfPiece(piece);
         if(pieceCase == null){
             console.log("Piece not on board");
@@ -180,11 +180,22 @@ class Compute {
                     return false;
                 }
 
-                case "SHOOT":
-                    if(GameState.getCooldowns(piece)){
-                        console.log("Piece on cooldown");
+                case "PUT":
+                    if(gameState.onBoard(piece)){
+                        console.log("Piece already on board");
                         return false;
+                    }else{
+                        const targetCase = gameState.getGame().board.getCases(x, y);
+                        if(targetCase.getPiece() == null){
+                            targetCase.setPiece(piece);
+                            console.log("Piece placed on board at x:"+x+" y:"+y);
+                            return true;
+                        }else{
+                            console.log("Case occupied");
+                            return false;
+                        }
                     }
+
 
             default:
                 console.log("Invalid move");
@@ -274,7 +285,7 @@ class Compute {
         let laserCase = currentCase;
         switch(laserOrientation){
             case "N":
-                console.log("Compute next case with N, current case: "+laserCase.getX()+","+laserCase.getY());
+                console.log("Compute next case with S, current case: "+laserCase.getX()+","+laserCase.getY());
         
                 if(laserCase.getY() > 0 && laserCase.getY() < currentGameState.game.board.getLengthBoard() ){
                     return currentGameState.game.board.getCases(laserCase.getX(), laserCase.getY() - 1);
@@ -283,6 +294,7 @@ class Compute {
                     return null;
                 }
             case "S":
+                console.log("Compute next case with S, current case: "+laserCase.getX()+","+laserCase.getY());
                 if(laserCase.getY() >= 0 && laserCase.getY() < currentGameState.game.board.getLengthBoard() - 1){
                     return currentGameState.game.board.getCases(laserCase.getX(), laserCase.getY() + 1);
                 }else{

@@ -54,7 +54,17 @@ class Piece {
     getOrientation(){
         return this.orientation;
     }
+
+    getOwner(){
+        return this.ownerId;
+    }
+
+    getOrientation(){
+        return this.orientation;
+    }
 }
+
+
 
 
 

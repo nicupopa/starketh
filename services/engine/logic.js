@@ -46,30 +46,40 @@ function manageRequest(request, response) {
     console.log(parsedUrl, pathName, path.parse(pathName));
     console.log("test"+parsedUrl.pathname);
     console.log("end with"+parsedUrl.pathname.endsWith('/makeMoove'));
+
     if(parsedUrl.pathname.endsWith('/createGame')) {
         gameControler.createGame();
         response.statusCode = 200;
         response.setHeader('Content-Type', 'application/json');
         response.end(JSON.stringify(gameControler.getCurrentGameState()));
     }
+
+
     if(parsedUrl.pathname.endsWith('/makeMoove')) {
         const params = new URLSearchParams(parsedUrl.query);
         const piece = params.get('piece');
         const moove = params.get('moove');
+        const x = params.get('x') ? parseInt(params.get('x')) : null;
+        const y = params.get('y') ? parseInt(params.get('y')) : null;
         console.log("query"+parsedUrl.query);
         console.log("la piece :"+piece, "want to do this :"+moove);
-
-        const newState = gameControler.makeMove(piece, moove);
-
+        if(x !== null && y !== null){
+            console.log("at position x:"+x+" y:"+y);
+        }
+        const newState = gameControler.makeMove(piece, moove, x, y);
         response.statusCode = 200;
         response.setHeader('Content-Type', 'application/json');
         response.end(JSON.stringify(newState));
     }
+
+
     if(parsedUrl.pathname.endsWith('/getGameState')) {
         response.statusCode = 200;
         response.setHeader('Content-Type', 'application/json');
         response.end(JSON.stringify(gameControler.getCurrentGameState()));
     }
+
+
     if(parsedUrl.pathname.endsWith('/endTurn')) {
         const result = gameControler.endTurn();
         response.statusCode = 200;

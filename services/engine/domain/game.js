@@ -75,15 +75,15 @@ class Game {
         var anubis = new Anubis(this.currentPieceId++,"Anubis1", this.player1.id, "S");
         this.pieces.push(anubis);
         this.board.getCases(idColonePharaoh1, 4).setPiece(anubis);
-        var anubis2 = new Anubis(this.currentPieceId++,"Anubis2", this.player1.id, "N");
+        var anubis2 = new Anubis(this.currentPieceId++,"Anubis2", this.player1.id, "S");
         this.pieces.push(anubis2);
         this.board.getCases(this.board.getLengthBoard()-1-idColoneSphinx1, 2).setPiece(anubis2);
         
 
-        anubis = new Anubis(this.currentPieceId++,"Anubis1", this.player2.id,  "S");
+        anubis = new Anubis(this.currentPieceId++,"Anubis1", this.player2.id,  "N");
         this.pieces.push(anubis);
         this.board.getCases(this.board.getLengthBoard()-1-idColonePharaoh1, 5).setPiece(anubis);
-        anubis2 = new Anubis(this.currentPieceId++,"Anubis2", this.player2.id, "W");
+        anubis2 = new Anubis(this.currentPieceId++,"Anubis2", this.player2.id, "N");
         this.pieces.push(anubis2);
         this.board.getCases(idColoneSphinx1, 7).setPiece(anubis2);
 

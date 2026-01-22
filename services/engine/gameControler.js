@@ -29,8 +29,8 @@ class GameControler{
         return this.currentGameState;
     }
 
-    makeMove(piece, moove) {
-        this.computeGameState = this.compute.computeMove(this.currentGameState, piece, moove);
+    makeMove(piece, moove,x,y) {
+        this.computeGameState = this.compute.computeMove(this.currentGameState, piece, moove,x,y);
         return this.computeGameState;
 
     }
@@ -56,10 +56,12 @@ class GameControler{
                 currentShpinx = piece;
             }
         });
+        
+        console.log("Current player sphinx: "+currentShpinx.getOwner()+" orientation: "+currentShpinx.getOrientation());
 
 
         //shoot laser only if no cooldown
-        if(!this.currentGameState.getCooldowns(currentShpinx.getId())){
+        if(!this.currentGameState.getCooldowns(currentShpinx.getId())){ 
             const r = this.compute.computeLaser(this.currentGameState,currentShpinx);
             result.removedPiece = r.removedPieces;
             result.laserPath = r.route;
