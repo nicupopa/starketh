@@ -1,5 +1,6 @@
 const GameRenderer = {
     selected: null,
+    currentPlayerId: null,
 
     render: function(data) {
         let gameState = data.gameState ? data.gameState : data;
@@ -8,6 +9,9 @@ const GameRenderer = {
         if (data.removedPiece) console.log("Removed:", data.removedPiece);
 
         if (!gameState || !gameState.game) return;
+
+        // update player id
+        this.currentPlayerId = gameState.currentPlayer.id;
 
         const boardContainer = document.getElementById('board-container');
         boardContainer.innerHTML = ''; 
@@ -31,6 +35,8 @@ const GameRenderer = {
                     
                     pieceElement.innerText = cellData.piece.name.substring(0, 2);
                     pieceElement.dataset.id = cellData.piece.id; 
+                    
+                    pieceElement.dataset.owner = cellData.piece.ownerId;
 
                     const orientation = cellData.piece.orientation || "N";
                     
@@ -92,6 +98,14 @@ const GameRenderer = {
             const pieceElement = clickedCase.querySelector('.piece');
             
             if (pieceElement) {
+                // check if it's players turn
+                const pieceOwner = parseInt(pieceElement.dataset.owner);
+                if (this.currentPlayerId && pieceOwner !== this.currentPlayerId) {
+                    // debug
+                    console.log(`Action Blocked: It is Player ${this.currentPlayerId}'s turn.`);
+                    return;
+                }
+
                 this.selected = { x, y, id: pieceElement.dataset.id };
                 console.log("Selected Piece ID:", this.selected.id);
                 
