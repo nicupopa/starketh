@@ -5,6 +5,7 @@ class GameStates{
     end;
     cooldowns;
     winner = null;
+    moovedone = false;
 
 
     constructor(game, currentPlayer){
@@ -64,6 +65,15 @@ class GameStates{
 
     getGame(){
         return this.game;
+    }
+
+
+    mooveForTheTurn(){
+        this.moovedone = true;
+    }
+
+    resetMoove(){  
+        this.moovedone = false;
     }
 }
 

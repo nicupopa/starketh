@@ -35,6 +35,8 @@ class Compute {
         console.log("piece found: "+piece.getName());
         if(this.validateMove(piece, moove)){
             if(this.appliedMove(piece, moove, copie)){
+                copie.mooveForTheTurn();
+
                 console.log("Move applied");
                 return copie;
             }
@@ -56,6 +58,14 @@ class Compute {
         const pieceCase = gameState.game.board.getCaseOfPiece(piece);
         if(pieceCase == null){
             console.log("Piece not on board");
+            return false;
+        }
+        if(gameState.moovedone){
+            console.log("Player already moved this turn");
+            return false;
+        }
+        if(gameState.currentPlayer.id != piece.ownerId){
+            console.log("Not this player's turn");
             return false;
         }
         switch(moove){

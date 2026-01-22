@@ -73,8 +73,8 @@ class GameControler{
             this.currentGameState.currentPlayer = this.currentGameState.getGame().player1;
         }
         this.currentGameState.incrementTurn();
+        this.getCurrentGameState().resetMoove();
         return result;
-
     }
 
 
