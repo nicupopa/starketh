@@ -95,7 +95,7 @@ class Compute {
 
                 break;
             case "LEFT":
-                if(pieceCase.getX() > 0 && pieceCase.getX() < gameState.game.board.getLengthBoard() - 1){
+                if(pieceCase.getX() > 0 && pieceCase.getX() < gameState.game.board.getLengthBoard() ){
                     const targetCase = gameState.game.board.getCases(pieceCase.getX() - 1, pieceCase.getY());
                     if(targetCase.getPiece() == null){
                         targetCase.setPiece(piece);
@@ -112,7 +112,7 @@ class Compute {
                 }
                 break;
             case "RIGHT":
-                if(pieceCase.getX() >= 1 && pieceCase.getX() < gameState.game.board.getLengthBoard() ){
+                if(pieceCase.getX() >= 0 && pieceCase.getX() < gameState.game.board.getLengthBoard()-1){
                     const targetCase = gameState.game.board.getCases(pieceCase.getX() + 1, pieceCase.getY());
                     if(targetCase.getPiece() == null){
                         targetCase.setPiece(piece);

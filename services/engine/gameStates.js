@@ -61,6 +61,10 @@ class GameStates{
     setWinner(winner){
         this.winner = winner;
     }
+
+    getGame(){
+        return this.game;
+    }
 }
 
 module.exports = GameStates;
