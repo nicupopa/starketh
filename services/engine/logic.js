@@ -65,6 +65,15 @@ function manageRequest(request, response) {
         response.setHeader('Content-Type', 'application/json');
         response.end(JSON.stringify(newState));
     }
+    else if(parsedUrl.pathname.endsWith('/undo')) {
+        console.log("Received UNDO request");
+        
+        const previousState = gameControler.undoLastMove();
+
+        response.statusCode = 200;
+        response.setHeader('Content-Type', 'application/json');
+        response.end(JSON.stringify(previousState));
+    }
     if(parsedUrl.pathname.endsWith('/getGameState')) {
         response.statusCode = 200;
         response.setHeader('Content-Type', 'application/json');
