@@ -12,7 +12,7 @@ class Compute {
 
     //compute move return new game state if move is valid else return the same game state
     computeMove(gameState, pId, moove,x,y) {
-        var copie = gameState;
+        const copie = gameState;
         if(pId == null || moove == null){
             console.log("Piece or move is null");
             return gameState;
@@ -24,7 +24,7 @@ class Compute {
         }
 
 
-        const piece = gameState.getGame().getPieceById(pId);
+        const piece = copie.getGame().getPieceById(pId);
 
         if(piece == null){
             console.log("Piece not found on board");
@@ -35,9 +35,9 @@ class Compute {
         console.log("piece found: "+piece.getName());
         if(this.validateMove(piece, moove)){
             if(this.appliedMove(piece, moove, copie,x,y)){
-                copie.mooveForTheTurn();
 
                 console.log("Move applied");
+                copie.addHistory({pieceId: pId, move: moove, currentPlayer: gameState.getCurrentPlayer()});
                 return copie;
             }
         }else{
@@ -384,6 +384,51 @@ class Compute {
             default:
                 return null;
         }
+    }
+
+
+
+
+    oppositeMove(move){
+        let inverseMove = null;
+        switch (move) {
+            case "UP": inverseMove = "DOWN"; break;
+            case "DOWN": inverseMove = "UP"; break;undoLastMove
+            case "LEFT": inverseMove = "RIGHT"; break;
+            case "RIGHT": inverseMove = "LEFT"; break;
+            case "ROTATE_LEFT": inverseMove = "ROTATE_RIGHT"; break;
+            case "ROTATE_RIGHT": inverseMove = "ROTATE_LEFT"; break;
+            default : console.log("No inverse move for: "+move);break;
+            //needd to do other things ofr swap cause of cooldown and orther stuff
+            //case "SWAP_WITH_SCARAB": inverseMove = "SWAP_UNDO"; break;
+        }
+
+        return inverseMove;
+    }
+
+    undoLastMove(gameState){
+        const history = gameState.getHistory();
+        if(history.length == 0){
+            console.log("No move to undo");
+            return gameState;
+        }
+        const lastAction = gameState.undoLastMove();
+        console.log("Last action to undo: ", lastAction);
+        const lastMove = lastAction.move.move;
+        const pieceId = lastAction.move.pieceId;
+        const inverseMove = this.oppositeMove(lastMove);
+        console.log("Inverse move to apply: "+inverseMove);
+        console.log("Piece to move back: "+pieceId);
+        if(inverseMove){
+            this.computeMove(gameState, pieceId, inverseMove);
+            console.log("inverse move for:"+gameState.getCurrentPlayer().name+" piece:"+pieceId+" inverseMove:"+inverseMove+" applied:"+inverseMove);
+            gameState.undoLastMove(); //remove the inverse move from history
+            return gameState;
+        }else{
+            console.log("Cannot undo move: " + lastMove);
+            return gameState;
+        }
+
     }
 }
 

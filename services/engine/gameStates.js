@@ -6,6 +6,7 @@ class GameStates{
     cooldowns;
     winner = null;
     moovedone = false;
+    history = [];
 
 
     constructor(game, currentPlayer){
@@ -14,7 +15,27 @@ class GameStates{
         this.turnNumber = 0;
         this.end = false;
         this.cooldowns = {};
+        this.history = [];
     }   
+
+    addHistory(move, player){
+        this.history.push({move: move, player: player});
+    }
+
+    getHistory(){
+        return this.history;
+    }
+
+
+    getLastMove(){
+        return this.history.length > 0 ? this.history[this.history.length - 1] : null;
+    }
+
+    undoLastMove(){
+        if(this.history.length > 0){
+            return this.history.pop();
+        }
+    }
 
     includes(piece){
         return this.cooldowns.hasOwnProperty(piece.id);

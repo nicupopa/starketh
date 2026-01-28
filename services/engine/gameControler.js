@@ -28,58 +28,58 @@ class GameControler{
 
 
     getCurrentGameState(){
+        console.log(this.currentGameState == this.computeGameState);
         return this.currentGameState;
     }
 
-<<<<<<< HEAD
     makeMove(piece, moove,x,y) {
         this.computeGameState = this.compute.computeMove(this.currentGameState, piece, moove,x,y);
-=======
-    makeMove(piece, moove) {
-        // save move to history
-        this.history.push({ pieceId: piece, move: moove });
-
-        this.computeGameState = this.compute.computeMove(this.currentGameState, piece, moove);
->>>>>>> 407881a8f9a8b0484708db0eddeb4c4e7e15bee6
         return this.computeGameState;
 
     }
 
-    undoLastMove() {
-        if (this.history.length === 0) {
-            console.log("No moves to undo");
-            return this.currentGameState;
-        }
 
-        const lastAction = this.history.pop();
-        const pieceId = lastAction.pieceId;
-        const move = lastAction.move;
-
-        console.log(`Undoing move: ${move} for piece ${pieceId}`);
-
-        // compute inverse move
-        let inverseMove = null;
-        switch (move) {
-            case "UP": inverseMove = "DOWN"; break;
-            case "DOWN": inverseMove = "UP"; break;
-            case "LEFT": inverseMove = "RIGHT"; break;
-            case "RIGHT": inverseMove = "LEFT"; break;
-            case "ROTATE_LEFT": inverseMove = "ROTATE_RIGHT"; break;
-            case "ROTATE_RIGHT": inverseMove = "ROTATE_LEFT"; break;
-            case "SWAP_WITH_SCARAB": inverseMove = "SWAP_UNDO"; break;
-        }
-
-        if (inverseMove === "SWAP_UNDO") {
-            this.resetPlayerCooldowns();
-            this.compute.computeMove(this.currentGameState, pieceId, "SWAP_WITH_SCARAB");
-            this.resetPlayerCooldowns();
-        } 
-        else if (inverseMove) {
-            this.compute.computeMove(this.currentGameState, pieceId, inverseMove);
-        }
-
+    undoLastMove(){
+        this.currentGameState = this.compute.undoLastMove(this.currentGameState);
         return this.currentGameState;
     }
+
+
+    //undoLastMove() {
+    //    if (this.history.length === 0) {
+    //        console.log("No moves to undo");
+    //        return this.currentGameState;
+    //    }
+//
+    //    const lastAction = this.history.pop();
+    //    const pieceId = lastAction.pieceId;
+    //    const move = lastAction.move;
+//
+    //    console.log(`Undoing move: ${move} for piece ${pieceId}`);
+//
+    //    // compute inverse move
+    //    let inverseMove = null;
+    //    switch (move) {
+    //        case "UP": inverseMove = "DOWN"; break;
+    //        case "DOWN": inverseMove = "UP"; break;
+    //        case "LEFT": inverseMove = "RIGHT"; break;
+    //        case "RIGHT": inverseMove = "LEFT"; break;
+    //        case "ROTATE_LEFT": inverseMove = "ROTATE_RIGHT"; break;
+    //        case "ROTATE_RIGHT": inverseMove = "ROTATE_LEFT"; break;
+    //        case "SWAP_WITH_SCARAB": inverseMove = "SWAP_UNDO"; break;
+    //    }
+//
+    //    if (inverseMove === "SWAP_UNDO") {
+    //        this.resetPlayerCooldowns();
+    //        this.compute.computeMove(this.currentGameState, pieceId, "SWAP_WITH_SCARAB");
+    //        this.resetPlayerCooldowns();
+    //    } 
+    //    else if (inverseMove) {
+    //        this.compute.computeMove(this.currentGameState, pieceId, inverseMove);
+    //    }
+//
+    //    return this.currentGameState;
+    //}
 
     resetPlayerCooldowns() {
         const currentPlayerId = this.currentGameState.currentPlayer.id;
@@ -132,14 +132,11 @@ class GameControler{
             this.currentGameState.currentPlayer = this.currentGameState.getGame().player1;
         }
         this.currentGameState.incrementTurn();
-<<<<<<< HEAD
         this.getCurrentGameState().resetMoove();
-=======
-
-        this.history = [];
->>>>>>> 407881a8f9a8b0484708db0eddeb4c4e7e15bee6
         return result;
     }
+
+
 
 
 }
