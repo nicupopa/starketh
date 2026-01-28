@@ -70,7 +70,7 @@ class Compute {
         }
         switch(moove){
             case "UP":
-                if(pieceCase.getY() > 0 && pieceCase.getY() < gameState.game.board.getLengthBoard() - 1){
+                if(pieceCase.getY() > 0 && pieceCase.getY() < gameState.game.board.getLengthBoard() ){
                     const targetCase = gameState.game.board.getCases(pieceCase.getX(), pieceCase.getY() - 1);
                     if(targetCase.getPiece() == null){
                         targetCase.setPiece(piece);
@@ -82,12 +82,12 @@ class Compute {
                         return false;
                     }
                 }else{
-                    console.log("Out of board with LEFT");
+                    console.log("Out of board with UP");
                     return false;
                 }
                 break;
             case "DOWN":
-                if(pieceCase.getY() >= 1 && pieceCase.getY() < gameState.game.board.getLengthBoard() ){
+                if(pieceCase.getY() >= 1 && pieceCase.getY() < gameState.game.board.getLengthBoard() - 1){
                     const targetCase = gameState.game.board.getCases(pieceCase.getX(), pieceCase.getY() + 1);
                     if(targetCase.getPiece() == null){
                         targetCase.setPiece(piece);
@@ -325,7 +325,7 @@ class Compute {
     computeInteractionWithLaser(currentGameState,piece, laserOrientation){
         switch(piece.getType()){
             case "Pharaoh":
-                winner = currentGameState.getGame().getOpponentPlayer(piece.getOwnerId());
+                const winner = currentGameState.getOpponentPlayer(piece.getOwnerId());
                 currentGameState.setEnd(true);
                 currentGameState.setWinner(winner);
                 console.log("Pharaoh " + piece.getName() + " hit by laser! Game over. Winner is Player " + winner.getName());

@@ -25,6 +25,11 @@ class Game {
         return this.board;
     }
 
+
+    getPlayers(){
+        return [this.player1, this.player2];
+    }
+
     initialize(){
         this.currentPieceId = 0;
         this.board = new Board();

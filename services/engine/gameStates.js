@@ -45,6 +45,10 @@ class GameStates{
         return this.cooldowns.hasOwnProperty(piece.id);
     }
 
+    getOpponentPlayer(ownerId){
+        const players = this.game.getPlayers();
+        return players.find(player => player.id !== ownerId);
+    }
 
  
 
