@@ -62,7 +62,27 @@ const GameRenderer = {
                 boardContainer.appendChild(caseElement);
             }
         }
-        
+        const laserPaths = data.laserPath || null ;
+        if(laserPaths){
+            for(const element of data.laserPath){
+                const currentCase = element ;
+                const caseElement = document.querySelector(`.case[data-x="${currentCase.x}"][data-y="${currentCase.y}"]`);
+                if(caseElement){
+                    caseElement.classList.add("laser-path");
+
+                }
+                
+            }
+            setTimeout(() => {
+                for(const element of data.laserPath){
+                    const currentCase = element ;
+                    const caseElement = document.querySelector(`.case[data-x="${currentCase.x}"][data-y="${currentCase.y}"]`);
+                    if(caseElement){
+                        caseElement.classList.remove("laser-path");
+                    }     
+                }
+            },300);
+        }
         const turnText = document.getElementById('player-turn');
         if(turnText && gameState.currentPlayer) {
             turnText.innerText = `Turn: ${gameState.currentPlayer.name}`;

@@ -37,7 +37,7 @@ class Compute {
             if(this.appliedMove(piece, moove, copie,x,y)){
 
                 console.log("Move applied");
-                copie.addHistory({pieceId: pId, move: moove, currentPlayer: gameState.getCurrentPlayer()});
+                copie.addHistory({pieceId: pId, move: moove, player: gameState.getCurrentPlayer()});
                 return copie;
             }
         }else{
@@ -410,6 +410,10 @@ class Compute {
         const history = gameState.getHistory();
         if(history.length == 0){
             console.log("No move to undo");
+            return gameState;
+        }
+        if(gameState.getCurrentPlayer() != gameState.getLastMove().move.player){
+            console.log("connot undo move of other player");
             return gameState;
         }
         const lastAction = gameState.undoLastMove();

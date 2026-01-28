@@ -34,6 +34,7 @@ class GameControler{
 
     makeMove(piece, moove,x,y) {
         this.computeGameState = this.compute.computeMove(this.currentGameState, piece, moove,x,y);
+        console.log("Move computed: ", this.computeGameState);
         return this.computeGameState;
 
     }
