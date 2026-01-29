@@ -38,6 +38,7 @@ class Compute {
 
                 console.log("Move applied");
                 copie.addHistory({pieceId: pId, move: moove, player: gameState.getCurrentPlayer()});
+                copie.moovedone = true;
                 return copie;
             }
         }else{
@@ -56,11 +57,12 @@ class Compute {
 
     appliedMove(piece, moove, gameState,x,y){
         const pieceCase = gameState.game.board.getCaseOfPiece(piece);
-        if(pieceCase == null){
+        if(pieceCase == null && (moove != "PUT" && moove != "ROTATE_RIGHT" && moove != "ROTATE_LEFT")){
             console.log("Piece not on board");
             return false;
         }
-        if(gameState.moovedone){
+        console.log("last move in game state: ", gameState.getLastMove());
+        if(gameState.moovedone && piece.onBoard == true){
             console.log("Player already moved this turn");
             return false;
         }
@@ -189,6 +191,7 @@ class Compute {
                         if(targetCase.getPiece() == null){
                             targetCase.setPiece(piece);
                             console.log("Piece placed on board at x:"+x+" y:"+y);
+                            gameState.getGame().pieces.find(p => p.id === piece.id).onBoard = true;
                             return true;
                         }else{
                             console.log("Case occupied");
@@ -323,6 +326,7 @@ class Compute {
 
 
     computeInteractionWithLaser(currentGameState,piece, laserOrientation){
+        let newlaserOrientation = laserOrientation;
         switch(piece.getType()){
             case "Pharaoh":
                 const winner = currentGameState.getOpponentPlayer(piece.getOwnerId());
@@ -346,7 +350,7 @@ class Compute {
                 }
             case "Scarab":
 
-                const newlaserOrientation = piece.getOtherOrientation(laserOrientation);
+                newlaserOrientation = piece.getOtherOrientation(laserOrientation);
                 console.log("Scarab hit by laser reflecting laser to "+newlaserOrientation);
                 return {gameState: currentGameState, laserIsStop: false, removedPiece: null, laserOrientation: newlaserOrientation};
                 break;

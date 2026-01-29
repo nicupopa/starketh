@@ -62,6 +62,14 @@ class Piece {
     getOrientation(){
         return this.orientation;
     }
+
+    setOwnerId(newOwnerId){
+        this.ownerId = newOwnerId;
+    }
+
+    setOnBoard(onBoard){
+        this.onBoard = onBoard;
+    }
 }
 
 
@@ -98,7 +106,7 @@ class Pyramid extends Piece {
     reflectDirections = []
 
     constructor(id, name, ownerId, orientation){
-        super(id, name, ownerId, orientation,["UP","DOWN","LEFT","RIGHT","ROTATE_LEFT","ROTATE_RIGHT"],"Pyramid", false );
+        super(id, name, ownerId, orientation,["UP","DOWN","LEFT","RIGHT","ROTATE_LEFT","ROTATE_RIGHT","PUT"],"Pyramid", false );
         this.updateReflectDirections();
     }
 

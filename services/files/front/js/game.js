@@ -1,6 +1,7 @@
 const GameRenderer = {
     selected: null,
     currentPlayerId: null,
+    selectedReservePiece: null,
 
     render: function(data) {
         let gameState = data.gameState ? data.gameState : data;
@@ -89,6 +90,97 @@ const GameRenderer = {
         }
         
         this.setupButtons();
+        const pieceOnReservePlayer1 = gameState.game.pieces.filter(p => p.onBoard == false && p.ownerId == 1);
+        const pieceOnReservePlayer2 = gameState.game.pieces.filter(p => p.onBoard == false && p.ownerId == 2);
+        const reserveLeft = document.getElementById('reserve-left');
+        const slotLeft = reserveLeft.querySelectorAll('.slot');
+        const reserveRight = document.getElementById('reserve-right');
+        const slotRight = reserveRight.querySelectorAll('.slot');
+        console.log("iiiiiiiiiiciiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii");
+        for(let i = 0; i < slotLeft.length; i++){
+            slotLeft[i].innerHTML = '';
+            if(pieceOnReservePlayer1[i]){
+                const pieceElement = document.createElement('div');
+                pieceElement.classList.add('piece');
+                pieceElement.classList.add('player-1');
+                pieceElement.innerText = pieceOnReservePlayer1[i].name.substring(0, 2);
+                pieceElement.dataset.id = pieceOnReservePlayer1[i].id;
+                const orientation = pieceOnReservePlayer1[i].orientation || "N";
+                let rotation = 0;
+                if (orientation === "E") rotation = 90;
+                else if (orientation === "S") rotation = 180;
+                else if (orientation === "W") rotation = 270;
+                pieceElement.style.transform = `rotate(${rotation}deg)`;
+                slotLeft[i].appendChild(pieceElement);
+                pieceElement.addEventListener('click', () => {
+                    if(pieceOnReservePlayer1[i].ownerId == this.currentPlayerId){
+                        this.selectedReservePiece = pieceOnReservePlayer1[i];
+                        console.log("Selected reserve piece ID:", this.selectedReservePiece.id);
+                        this.selected = null;
+                        pieceElement.classList.add('selected-piece');
+                        
+                    }
+                });
+                pieceElement.addEventListener('dblclick', async () => {
+                    if(pieceOnReservePlayer1[i].ownerId == this.currentPlayerId){
+                        this.selectedReservePiece = pieceOnReservePlayer1[i];
+                        console.log("Selected reserve piece ID:", this.selectedReservePiece.id);
+                        this.selected = null;
+                        pieceElement.classList.add('selected-piece');
+                        const  result = await API.send('makeMoove', {
+                            piece: this.selectedReservePiece.id,
+                            moove: "ROTATE_RIGHT",
+                            x: null,
+                            y: null
+                        }
+                    );
+                    if (result) this.render(result);
+                    }
+                });
+            }
+        }
+
+        for(let i = 0; i < slotRight.length; i++){
+            slotRight[i].innerHTML = '';
+            if(pieceOnReservePlayer2[i]){
+                const pieceElement = document.createElement('div');
+                pieceElement.classList.add('piece');
+                pieceElement.classList.add('player-2');
+                pieceElement.innerText = pieceOnReservePlayer2[i].name.substring(0, 2);
+                pieceElement.dataset.id = pieceOnReservePlayer2[i].id;
+                const orientation = pieceOnReservePlayer2[i].orientation || "N";
+                let rotation = 0;
+                if (orientation === "E") rotation = 90;
+                else if (orientation === "S") rotation = 180;
+                else if (orientation === "W") rotation = 270;
+                pieceElement.style.transform = `rotate(${rotation}deg)`;
+                slotRight[i].appendChild(pieceElement);
+                pieceElement.addEventListener('click', () => {
+                    if(pieceOnReservePlayer2[i].ownerId == this.currentPlayerId){
+                        this.selectedReservePiece = pieceOnReservePlayer2[i];
+                        console.log("Selected reserve piece ID:", this.selectedReservePiece.id);
+                        this.selected = null;
+                        pieceElement.classList.add('selected-piece');
+                    }
+                });
+                pieceElement.addEventListener('dblclick', async () => {
+                    if(pieceOnReservePlayer2[i].ownerId == this.currentPlayerId){
+                        this.selectedReservePiece = pieceOnReservePlayer2[i];
+                        console.log("Selected reserve piece ID:", this.selectedReservePiece.id);
+                        this.selected = null;
+                        pieceElement.classList.add('selected-piece');
+                        const result = await API.send('makeMoove', {
+                            piece: this.selectedReservePiece.id,
+                            moove: "ROTATE_RIGHT",
+                            x: null,
+                            y: null
+                        }
+                    );
+                    if (result) this.render(result);
+                    }
+                });
+            }
+        }
     },
 
     setupButtons: function() {
@@ -127,8 +219,22 @@ const GameRenderer = {
     },
 
     handleSquareClick: async function(x, y) {
+        // reserve piece placement
+        if(this.selectedReservePiece){
+
+            console.log(`Placing reserve piece ID: ${this.selectedReservePiece.id} at (${x},${y})`);
+            const result = await API.send('makeMoove', {
+                piece: this.selectedReservePiece.id,
+                moove: "PUT",
+                x: x,
+                y: y
+            });
+            if (result) this.render(result);
+            this.selectedReservePiece = null;
+        }
         // first click
         if (!this.selected) {
+
             const clickedCase = document.querySelector(`.case[data-x="${x}"][data-y="${y}"]`);
             const pieceElement = clickedCase.querySelector('.piece');
             
