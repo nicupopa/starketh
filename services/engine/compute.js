@@ -1,0 +1,439 @@
+const GameStates = require("./gameStates");
+
+class Compute {
+
+
+    
+
+    constructor() {
+        
+    }
+
+
+    //compute move return new game state if move is valid else return the same game state
+    computeMove(gameState, pId, moove,x,y) {
+        const copie = gameState;
+        if(pId == null || moove == null){
+            console.log("Piece or move is null");
+            return gameState;
+        }
+
+        if(gameState == null){
+            console.log("Game state is null pls initialize a game first");
+            return gameState;
+        }
+
+
+        const piece = copie.getGame().getPieceById(pId);
+
+        if(piece == null){
+            console.log("Piece not found on board");
+            return gameState;
+        }
+
+
+        console.log("piece found: "+piece.getName());
+        if(this.validateMove(piece, moove)){
+            if(this.appliedMove(piece, moove, copie,x,y)){
+
+                console.log("Move applied");
+                copie.addHistory({pieceId: pId, move: moove, player: gameState.getCurrentPlayer()});
+                return copie;
+            }
+        }else{
+            console.log("Invalid move for this piece");
+            return gameState;
+        }
+
+    }
+
+
+    getComputeGameState(){
+        return this.computeGameState;
+    }
+
+
+
+    appliedMove(piece, moove, gameState,x,y){
+        const pieceCase = gameState.game.board.getCaseOfPiece(piece);
+        if(pieceCase == null){
+            console.log("Piece not on board");
+            return false;
+        }
+        if(gameState.moovedone){
+            console.log("Player already moved this turn");
+            return false;
+        }
+        if(gameState.currentPlayer.id != piece.ownerId){
+            console.log("Not this player's turn");
+            return false;
+        }
+        switch(moove){
+            case "UP":
+                if(pieceCase.getY() > 0 && pieceCase.getY() < gameState.game.board.getLengthBoard() ){
+                    const targetCase = gameState.game.board.getCases(pieceCase.getX(), pieceCase.getY() - 1);
+                    if(targetCase.getPiece() == null){
+                        targetCase.setPiece(piece);
+                        pieceCase.setPiece(null);
+                        console.log("Move UP applied");
+                        return true;
+                    }else{
+                        console.log("Case occupied");
+                        return false;
+                    }
+                }else{
+                    console.log("Out of board with UP");
+                    return false;
+                }
+                break;
+            case "DOWN":
+                if(pieceCase.getY() >= 1 && pieceCase.getY() < gameState.game.board.getLengthBoard() - 1){
+                    const targetCase = gameState.game.board.getCases(pieceCase.getX(), pieceCase.getY() + 1);
+                    if(targetCase.getPiece() == null){
+                        targetCase.setPiece(piece);
+                        pieceCase.setPiece(null);
+                        console.log("Move DOWN applied");
+                        return true;
+                    }else{
+                        console.log("Case occupied");
+                        return false;
+                    }
+                }else{
+                    console.log("Out of board with DOWN");
+                    return false;
+                }
+
+                break;
+            case "LEFT":
+                if(pieceCase.getX() > 0 && pieceCase.getX() < gameState.game.board.getLengthBoard() ){
+                    const targetCase = gameState.game.board.getCases(pieceCase.getX() - 1, pieceCase.getY());
+                    if(targetCase.getPiece() == null){
+                        targetCase.setPiece(piece);
+                        pieceCase.setPiece(null);
+                        console.log("Move LEFT applied");
+                        return true;
+                    }else{
+                        console.log("Case occupied");
+                        return false;
+                    }
+                }else{
+                    console.log("Out of board with LEFT");
+                    return false;
+                }
+                break;
+            case "RIGHT":
+                if(pieceCase.getX() >= 0 && pieceCase.getX() < gameState.game.board.getLengthBoard()-1){
+                    const targetCase = gameState.game.board.getCases(pieceCase.getX() + 1, pieceCase.getY());
+                    if(targetCase.getPiece() == null){
+                        targetCase.setPiece(piece);
+                        pieceCase.setPiece(null);
+                        console.log("Move RIGHT applied");
+                        return true;
+                    }else{
+                        console.log("Case occupied");
+                        return false;
+                    }
+                }else{
+                    console.log("Out of board with RIGHT");
+                    return false;
+                }
+
+                break;
+            case "ROTATE_LEFT":
+                const newOrientation = this.findOrientation(piece, "LEFT");
+                piece.setOrientation(newOrientation);
+                console.log("Rotate LEFT applied new orientation: "+newOrientation);
+                return true;
+
+            case "ROTATE_RIGHT":
+                const newOrientationR = this.findOrientation(piece, "RIGHT");
+                piece.setOrientation(newOrientationR);
+                console.log("Rotate RIGHT applied new orientation: "+newOrientationR);
+                return true;
+
+            case "SWAP_WITH_SCARAB":
+                if(gameState.getCooldowns(piece)){
+                    console.log("Piece on cooldown");
+                    return false;
+                }else{
+                    for(let y=0; y<gameState.game.board.height; y++){
+                        for(let x=0; x<gameState.game.board.width; x++){
+                            const targetCase = gameState.game.board.getCases(x, y);
+                            const targetPiece = targetCase.getPiece();
+                            if(targetPiece != null && targetPiece.name.includes("Scarab") && targetPiece.ownerId == piece.ownerId){
+                                //swap
+                                targetCase.setPiece(piece);
+                                pieceCase.setPiece(targetPiece);
+                                //set cooldown
+                                gameState.setCooldowns(piece.getId(), 4);
+                                gameState.setCooldowns(targetPiece.getId(), 4);
+                                if(piece.name.includes("Sphinx")){
+                                    console.log("Sphinx swapped with Scarab");
+                                    gameState.setCooldowns(piece.getId(),1);
+                                }
+                                console.log("Swap with Scarab applied");
+                                return true;
+                            }
+                        }
+                    }
+                    console.log("No scarab to swap with");
+                    return false;
+                }
+
+                case "PUT":
+                    if(gameState.onBoard(piece)){
+                        console.log("Piece already on board");
+                        return false;
+                    }else{
+                        const targetCase = gameState.getGame().board.getCases(x, y);
+                        if(targetCase.getPiece() == null){
+                            targetCase.setPiece(piece);
+                            console.log("Piece placed on board at x:"+x+" y:"+y);
+                            return true;
+                        }else{
+                            console.log("Case occupied");
+                            return false;
+                        }
+                    }
+
+
+            default:
+                console.log("Invalid move");
+                return false;
+
+
+
+
+
+
+        }
+    }
+
+
+    findOrientation(piece, direction){
+        const orientations = ["N","E","S","W"];
+        let index = orientations.indexOf(piece.orientation);
+        if(direction == "LEFT"){
+            index = (index - 1 + orientations.length) % orientations.length;
+        }else if(direction == "RIGHT"){
+            index = (index + 1) % orientations.length;
+        }
+        return orientations[index];
+    }
+
+    validateMove(piece, moove){
+        const posssibleMoves = piece.getPossibleMoves();
+        console.log("Possible moves for this piece: "+posssibleMoves);
+        if(posssibleMoves.includes(moove)){
+            return true;
+        }
+        return false;
+    }
+
+    computeLaser(currentGameState,sphinx){
+        var currentLaserOrientation = sphinx.getOrientation();
+        //laser init at the next case in front of the sphinx
+        const startCase = this.computeNextCase(currentGameState.game.board.getCaseOfPiece(sphinx), currentLaserOrientation, currentGameState);
+        var currentCase = startCase;
+        var route = [];
+        var computeGameState = currentGameState;
+        //to know if the laser is stop by shield
+        var laserIsStop = false;
+        //at index i or removedPieces[i] is the piece removed at route[i] null if no piece removed
+        var removePiece = null;
+        var removedPieces = [];
+        //to do: implement laser path computation
+        while(currentCase != null && !laserIsStop && computeGameState.isEnd() == false){
+            if(currentCase.getPiece() != null){
+                const facePiece = currentCase.getPiece();
+                console.log("Laser hit piece: "+currentCase.getPiece().getName());
+                //to do: handle piece interaction with laser
+                const result = this.computeInteractionWithLaser(computeGameState, facePiece, currentLaserOrientation);
+                computeGameState = result.gameState;
+                laserIsStop = result.laserIsStop;
+                currentLaserOrientation = result.laserOrientation;
+                removePiece = result.removedPiece;
+            }
+            //no if because with that we have a link between route and if a piece has been removed at the same index
+            removedPieces.push(removePiece);
+            removePiece = null;
+            //add current case to route
+            route.push(currentCase);
+            //compoute next laser case
+            if(!laserIsStop){
+                currentCase = this.computeNextCase(currentCase, currentLaserOrientation,computeGameState);
+            }else{
+                currentCase = null;
+            }
+        }
+        return {
+            gameState: computeGameState,
+            route: route,
+            removedPieces: removedPieces
+        }
+
+
+
+
+
+    }
+
+    
+
+
+    computeNextCase(currentCase, laserOrientation, currentGameState){
+        let laserCase = currentCase;
+        switch(laserOrientation){
+            case "N":
+                console.log("Compute next case with S, current case: "+laserCase.getX()+","+laserCase.getY());
+        
+                if(laserCase.getY() > 0 && laserCase.getY() < currentGameState.game.board.getLengthBoard() ){
+                    return currentGameState.game.board.getCases(laserCase.getX(), laserCase.getY() - 1);
+                }else{
+                    console.log("laser out of board with N");
+                    return null;
+                }
+            case "S":
+                console.log("Compute next case with S, current case: "+laserCase.getX()+","+laserCase.getY());
+                if(laserCase.getY() >= 0 && laserCase.getY() < currentGameState.game.board.getLengthBoard() - 1){
+                    return currentGameState.game.board.getCases(laserCase.getX(), laserCase.getY() + 1);
+                }else{
+                    console.log("laser out of board with S");
+                    return null;
+                }
+            case "E":
+                if(laserCase.getX() >= 0 && laserCase.getX() < currentGameState.game.board.getLengthBoard() - 1){
+                    return currentGameState.game.board.getCases(laserCase.getX() + 1, laserCase.getY());
+                }else{
+                    console.log("laser out of board with E");
+                    return null;
+                }
+            case "W":
+                if(laserCase.getX() > 0 && laserCase.getX() < currentGameState.game.board.getLengthBoard() ){
+                    return currentGameState.game.board.getCases(laserCase.getX() - 1, laserCase.getY());
+                }else{
+                    console.log("laser out of board with W");
+                    return null;
+                }
+            default:
+                console.log("Invalid orientation for sphinx");
+                return null;
+        }
+    }
+
+
+    computeInteractionWithLaser(currentGameState,piece, laserOrientation){
+        switch(piece.getType()){
+            case "Pharaoh":
+                const winner = currentGameState.getOpponentPlayer(piece.getOwnerId());
+                currentGameState.setEnd(true);
+                currentGameState.setWinner(winner);
+                console.log("Pharaoh " + piece.getName() + " hit by laser! Game over. Winner is Player " + winner.getName());
+
+                return {gameState: currentGameState, laserIsStop: false, removedPiece: null, laserOrientation: laserOrientation};
+
+                break;
+            case "Anubis":
+                if(this.oppositeOrientation(piece.getOrientation()) == laserOrientation){
+                    //hit shielded face
+                    console.log("laser hit shield face of Anubis")
+                    return {gameState: currentGameState, laserIsStop: true, removedPiece: null, laserOrientation: laserOrientation};
+                }else{
+                    //not a shield part has been hit so we remove the piece
+                    console.log("laser hit unshielded face of Anubis");
+                    currentGameState.getGame().removePiece(piece);
+                    return {gameState: currentGameState, laserIsStop: false, removedPiece: piece, laserOrientation: laserOrientation};
+                }
+            case "Scarab":
+
+                const newlaserOrientation = piece.getOtherOrientation(laserOrientation);
+                console.log("Scarab hit by laser reflecting laser to "+newlaserOrientation);
+                return {gameState: currentGameState, laserIsStop: false, removedPiece: null, laserOrientation: newlaserOrientation};
+                break;
+            case "Pyramid":
+                newlaserOrientation = piece.getOtherOrientation(laserOrientation);
+                if(newlaserOrientation != null){
+                    console.log("Pyramid hit by laser reflecting laser to "+newlaserOrientation);
+                    return {gameState: currentGameState, laserIsStop: false, removedPiece: null, laserOrientation: newlaserOrientation};
+                }else{
+                    console.log("Pyramid  has been hit on non reflective side so laser destroys it");
+                    currentGameState.getGame().removePiece(piece);
+                    return {gameState: currentGameState, laserIsStop: false, removedPiece: piece, laserOrientation: laserOrientation};
+                }
+                break;
+            case "Sphinx":
+
+                console.log("Laser hit Sphinx so laser is stop.");
+                return {gameState: currentGameState, laserIsStop: true, removedPiece: null, laserOrientation: laserOrientation};
+            default:
+                console.log("Unknown piece type hit by laser.");
+        }
+    }
+
+
+    oppositeOrientation(orientation){
+        switch(orientation){
+            case "N":
+                return "S";
+            case "S":
+                return "N";
+            case "E":
+                return "W";
+            case "W":
+                return "E";
+            default:
+                return null;
+        }
+    }
+
+
+
+
+    oppositeMove(move){
+        let inverseMove = null;
+        switch (move) {
+            case "UP": inverseMove = "DOWN"; break;
+            case "DOWN": inverseMove = "UP"; break;undoLastMove
+            case "LEFT": inverseMove = "RIGHT"; break;
+            case "RIGHT": inverseMove = "LEFT"; break;
+            case "ROTATE_LEFT": inverseMove = "ROTATE_RIGHT"; break;
+            case "ROTATE_RIGHT": inverseMove = "ROTATE_LEFT"; break;
+            default : console.log("No inverse move for: "+move);break;
+            //needd to do other things ofr swap cause of cooldown and orther stuff
+            //case "SWAP_WITH_SCARAB": inverseMove = "SWAP_UNDO"; break;
+        }
+
+        return inverseMove;
+    }
+
+    undoLastMove(gameState){
+        const history = gameState.getHistory();
+        if(history.length == 0){
+            console.log("No move to undo");
+            return gameState;
+        }
+        if(gameState.getCurrentPlayer() != gameState.getLastMove().move.player){
+            console.log("connot undo move of other player");
+            return gameState;
+        }
+        const lastAction = gameState.undoLastMove();
+        console.log("Last action to undo: ", lastAction);
+        const lastMove = lastAction.move.move;
+        const pieceId = lastAction.move.pieceId;
+        const inverseMove = this.oppositeMove(lastMove);
+        console.log("Inverse move to apply: "+inverseMove);
+        console.log("Piece to move back: "+pieceId);
+        if(inverseMove){
+            this.computeMove(gameState, pieceId, inverseMove);
+            console.log("inverse move for:"+gameState.getCurrentPlayer().name+" piece:"+pieceId+" inverseMove:"+inverseMove+" applied:"+inverseMove);
+            gameState.undoLastMove(); //remove the inverse move from history
+            return gameState;
+        }else{
+            console.log("Cannot undo move: " + lastMove);
+            return gameState;
+        }
+
+    }
+}
+
+module.exports = Compute;

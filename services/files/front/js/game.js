@@ -1,0 +1,226 @@
+const GameRenderer = {
+    selected: null,
+    currentPlayerId: null,
+
+    render: function(data) {
+        let gameState = data.gameState ? data.gameState : data;
+        
+        // debug
+        if (data.removedPiece) console.log("Removed:", data.removedPiece);
+
+        if (!gameState || !gameState.game) return;
+
+        // update player id
+        this.currentPlayerId = gameState.currentPlayer.id;
+
+        const boardContainer = document.getElementById('board-container');
+        boardContainer.innerHTML = ''; 
+
+        const grid = gameState.game.board.board;
+
+        for (let y = 0; y < grid.length; y++) {
+            for (let x = 0; x < grid[y].length; x++) {
+                const caseElement = document.createElement('div');
+                caseElement.classList.add('case');
+                caseElement.dataset.x = x;
+                caseElement.dataset.y = y;
+                
+                caseElement.onclick = () => this.handleSquareClick(x, y);
+
+                const cellData = grid[y][x];
+                if (cellData.piece) {
+                    const pieceElement = document.createElement('div');
+                    pieceElement.classList.add('piece');
+                    pieceElement.classList.add(cellData.piece.ownerId === 1 ? 'player-1' : 'player-2');
+                    
+                    pieceElement.innerText = cellData.piece.name.substring(0, 2);
+                    pieceElement.dataset.id = cellData.piece.id; 
+                    
+                    pieceElement.dataset.owner = cellData.piece.ownerId;
+
+                    const orientation = cellData.piece.orientation || "N";
+                    
+                    // debug
+                    if(cellData.piece.name.includes("Sphinx")) {
+                        console.log(`Rendering Sphinx at (${x},${y}) with Orientation: ${orientation}`);
+                    }
+
+                    let rotation = 0;
+                    if (orientation === "E") rotation = 90;
+                    else if (orientation === "S") rotation = 180;
+                    else if (orientation === "W") rotation = 270;
+                    
+                    pieceElement.style.transform = `rotate(${rotation}deg)`;
+
+                    caseElement.appendChild(pieceElement);
+                }
+
+                if (this.selected && this.selected.x === x && this.selected.y === y) {
+                    caseElement.classList.add('selected');
+                }
+                
+                boardContainer.appendChild(caseElement);
+            }
+        }
+        const laserPaths = data.laserPath || null ;
+        if(laserPaths){
+            for(const element of data.laserPath){
+                const currentCase = element ;
+                const caseElement = document.querySelector(`.case[data-x="${currentCase.x}"][data-y="${currentCase.y}"]`);
+                if(caseElement){
+                    caseElement.classList.add("laser-path");
+
+                }
+                
+            }
+            setTimeout(() => {
+                for(const element of data.laserPath){
+                    const currentCase = element ;
+                    const caseElement = document.querySelector(`.case[data-x="${currentCase.x}"][data-y="${currentCase.y}"]`);
+                    if(caseElement){
+                        caseElement.classList.remove("laser-path");
+                    }     
+                }
+            },300);
+        }
+        const turnText = document.getElementById('player-turn');
+        if(turnText && gameState.currentPlayer) {
+            turnText.innerText = `Turn: ${gameState.currentPlayer.name}`;
+        }
+        
+        this.setupButtons();
+    },
+
+    setupButtons: function() {
+        const header = document.querySelector('.game-header');
+        if (!header) return;
+
+        let btnEnd = document.getElementById('btn-end-turn');
+        if (!btnEnd) {
+            btnEnd = document.createElement('button');
+            btnEnd.id = 'btn-end-turn';
+            btnEnd.innerText = "FIRE LASER (End Turn)";
+            btnEnd.className = "primary-btn";
+            btnEnd.style.marginLeft = "20px";
+            header.appendChild(btnEnd);
+        }
+        btnEnd.onclick = async () => {
+            const result = await API.send('endTurn');
+            if (result) this.render(result);
+        };
+
+        let btnUndo = document.getElementById('btn-undo');
+        if (!btnUndo) {
+            btnUndo = document.createElement('button');
+            btnUndo.id = 'btn-undo';
+            btnUndo.innerText = "UNDO MOVE";
+            btnUndo.className = "secondary-btn"; 
+            btnUndo.style.marginLeft = "10px";
+            btnUndo.style.backgroundColor = "#ff9800";
+            header.appendChild(btnUndo);
+        }
+        btnUndo.onclick = async () => {
+            console.log("Undoing last move...");
+            const result = await API.send('undo'); 
+            if (result) this.render(result);
+        };
+    },
+
+    handleSquareClick: async function(x, y) {
+        // first click
+        if (!this.selected) {
+            const clickedCase = document.querySelector(`.case[data-x="${x}"][data-y="${y}"]`);
+            const pieceElement = clickedCase.querySelector('.piece');
+            
+            if (pieceElement) {
+                const pieceOwner = parseInt(pieceElement.dataset.owner);
+                if (this.currentPlayerId && pieceOwner !== this.currentPlayerId) {
+                    console.log(`Action Blocked: It is Player ${this.currentPlayerId}'s turn.`);
+                    return; 
+                }
+
+                // capture name 
+                const pieceName = pieceElement.innerText;
+
+                this.selected = { x, y, id: pieceElement.dataset.id, name: pieceName };
+                console.log("Selected Piece ID:", this.selected.id);
+                
+                document.querySelectorAll('.case').forEach(c => c.classList.remove('selected'));
+                clickedCase.classList.add('selected');
+            }
+        } 
+        // second click
+        else {
+            const fromX = this.selected.x;
+            const fromY = this.selected.y;
+            const pieceId = this.selected.id;
+
+            // check what was clicked
+            const clickedCase = document.querySelector(`.case[data-x="${x}"][data-y="${y}"]`);
+            const targetPieceElement = clickedCase.querySelector('.piece');
+
+            // rotation
+            if (fromX === x && fromY === y) {
+                console.log("Clicked self -> Rotating Right");
+                const result = await API.send('makeMoove', { 
+                    piece: pieceId, 
+                    moove: "ROTATE_RIGHT" 
+                });
+                if (result) this.render(result);
+                return;
+            }
+
+            // swap
+            if (targetPieceElement) {
+                const targetOwner = parseInt(targetPieceElement.dataset.owner);
+                if (targetOwner === this.currentPlayerId) {
+                    console.log("Clicked friendly piece -> Attempting Swap");
+
+                    const result = await API.send('makeMoove', { 
+                        piece: pieceId, 
+                        moove: "SWAP_WITH_SCARAB" 
+                    });
+
+                    if (result) {
+                        this.selected = null;
+                        this.render(result);
+                    } else {
+                        console.log("Swap invalid or rejected. Changing selection.");
+                        this.selected = { x, y, id: targetPieceElement.dataset.id };
+                        document.querySelectorAll('.case').forEach(c => c.classList.remove('selected'));
+                        clickedCase.classList.add('selected');
+                    }
+                    return;
+                }
+            }
+
+            // movement
+            let moveCommand = "";
+            const dx = x - fromX;
+            const dy = y - fromY;
+
+            if (dx === 0 && dy === -1) moveCommand = "UP";
+            else if (dx === 0 && dy === 1) moveCommand = "DOWN";
+            else if (dx === -1 && dy === 0) moveCommand = "LEFT";
+            else if (dx === 1 && dy === 0) moveCommand = "RIGHT";
+            else {
+                console.warn("Invalid move: 1 step orthogonal only.");
+                this.selected = null;
+                document.querySelectorAll('.case').forEach(c => c.classList.remove('selected'));
+                return; 
+            }
+
+            console.log(`Sending Move: ${moveCommand}`);
+
+            const result = await API.send('makeMoove', { 
+                piece: pieceId, 
+                moove: moveCommand 
+            });
+            
+            if (result) {
+                this.selected = null;
+                this.render(result);
+            }
+        }
+    }
+};

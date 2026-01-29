@@ -3,6 +3,10 @@ class GameStates{
     currentPlayer;
     turnNumber;
     end;
+    cooldowns;
+    winner = null;
+    moovedone = false;
+    history = [];
 
 
     constructor(game, currentPlayer){
@@ -10,7 +14,92 @@ class GameStates{
         this.currentPlayer = currentPlayer;
         this.turnNumber = 0;
         this.end = false;
+        this.cooldowns = {};
+        this.history = [];
     }   
+
+    addHistory(move, player){
+        this.history.push({move: move, player: player});
+    }
+
+    getHistory(){
+        return this.history;
+    }
+
+
+    getLastMove(){
+        return this.history.length > 0 ? this.history[this.history.length - 1] : null;
+    }
+
+    undoLastMove(){
+        if(this.history.length > 0){
+            return this.history.pop();
+        }
+    }
+
+    includes(piece){
+        return this.cooldowns.hasOwnProperty(piece.id);
+    }
+
+    getCooldowns(piece){
+        return this.cooldowns.hasOwnProperty(piece.id);
+    }
+
+    getOpponentPlayer(ownerId){
+        const players = this.game.getPlayers();
+        return players.find(player => player.id !== ownerId);
+    }
+
+ 
+
+    setCooldowns(pieceId, nbTurns){
+        this.cooldowns[pieceId] = nbTurns;
+    }
+
+    getGame(){
+        return this.game;
+    }
+
+    getCurrentPlayer(){
+        return this.currentPlayer;
+    }
+
+    isEnd(){
+        return this.end;
+    }
+
+    setEnd(end){
+        this.end = end;
+    }
+
+    incrementTurn(){
+        this.turnNumber += 1;
+    }
+
+    getTurnNumber(){
+        return this.turnNumber;
+    }
+
+    getWinner(){
+        return this.winner;
+    }
+    
+    setWinner(winner){
+        this.winner = winner;
+    }
+
+    getGame(){
+        return this.game;
+    }
+
+
+    mooveForTheTurn(){
+        this.moovedone = true;
+    }
+
+    resetMoove(){  
+        this.moovedone = false;
+    }
 }
 
 module.exports = GameStates;

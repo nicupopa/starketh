@@ -45,20 +45,56 @@ function manageRequest(request, response) {
     // Uncomment the line below if you want to check in the console what url.parse() and path.parse() create.
     console.log(parsedUrl, pathName, path.parse(pathName));
     console.log("test"+parsedUrl.pathname);
+    console.log("end with"+parsedUrl.pathname.endsWith('/makeMoove'));
+
     if(parsedUrl.pathname.endsWith('/createGame')) {
         gameControler.createGame();
         response.statusCode = 200;
         response.setHeader('Content-Type', 'application/json');
         response.end(JSON.stringify(gameControler.getCurrentGameState()));
     }
-       
+
+
+    if(parsedUrl.pathname.endsWith('/makeMoove')) {
+        const params = new URLSearchParams(parsedUrl.query);
+        const piece = params.get('piece');
+        const moove = params.get('moove');
+        const x = params.get('x') ? parseInt(params.get('x')) : null;
+        const y = params.get('y') ? parseInt(params.get('y')) : null;
+        console.log("query"+parsedUrl.query);
+        console.log("la piece :"+piece, "want to do this :"+moove);
+        if(x !== null && y !== null){
+            console.log("at position x:"+x+" y:"+y);
+        }
+        const newState = gameControler.makeMove(piece, moove, x, y);
+        response.statusCode = 200;
+        response.setHeader('Content-Type', 'application/json');
+        response.end(JSON.stringify(newState));
+    }
+    else if(parsedUrl.pathname.endsWith('/undo')) {
+        console.log("Received UNDO request");
+        
+        const previousState = gameControler.undoLastMove();
+        console.log(previousState)
+        response.statusCode = 200;
+        response.setHeader('Content-Type', 'application/json');
+        response.end(JSON.stringify(previousState));
+    }
+    if(parsedUrl.pathname.endsWith('/getGameState')) {
+        response.statusCode = 200;
+        response.setHeader('Content-Type', 'application/json');
+        response.end(JSON.stringify(gameControler.getCurrentGameState()));
+    }
+
+
+    if(parsedUrl.pathname.endsWith('/endTurn')) {
+        const result = gameControler.endTurn();
+        response.statusCode = 200;
+        response.setHeader('Content-Type', 'application/json');
+        response.end(JSON.stringify(result));
+    }
     
 }
 
-function send404(path, response) {
-    // Note that you can create a beautiful html page and return that page instead of the simple message below.
-    response.statusCode = 404;
-    response.end(`File ${path} not found!`);
-}
 
 exports.manage = manageRequest;
