@@ -5,7 +5,11 @@ const GameRenderer = {
 
     render: function(data) {
         let gameState = data.gameState ? data.gameState : data;
-        
+
+        const winner = gameState.winner ? gameState.winner : null;
+        const end = gameState.end ? gameState.end : false;
+
+
         // debug
         if (data.removedPiece) console.log("Removed:", data.removedPiece);
 
@@ -180,7 +184,33 @@ const GameRenderer = {
                     }
                 });
             }
+
         }
+
+        this.selectedReservePiece = null;
+        this.selected = null;
+        if (end && winner) {
+            const modal = document.getElementById('modal-game-over');
+            const message = document.getElementById('game-over-message');
+            const button  = document.getElementById('btn-back-to-menu');
+            button.onclick = () => {
+               showScreen('menu');
+                modal.classList.add('hidden');
+            };
+
+            const playAgainButton = document.getElementById('btn-play-again');
+            playAgainButton.onclick = async () => {
+                const newGameState = await API.send('createGame');
+                if (newGameState) {
+                    GameRenderer.render(newGameState);
+                    showScreen('game');
+                    modal.classList.add('hidden');
+                }
+            }
+            message.innerText = `${winner.name} has won the game!`;
+            modal.classList.remove('hidden');
+        }
+        
     },
 
     setupButtons: function() {
@@ -328,5 +358,6 @@ const GameRenderer = {
                 this.render(result);
             }
         }
-    }
+    },
+
 };
