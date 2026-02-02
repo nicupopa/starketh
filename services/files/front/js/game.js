@@ -246,6 +246,37 @@ const GameRenderer = {
             const result = await API.send('undo'); 
             if (result) this.render(result);
         };
+
+
+        let btnRotateLeft = document.getElementById('btn-rotate-left');
+        let btnRotateRight = document.getElementById('btn-rotate-right');
+
+        btnRotateLeft.onclick = async () => {
+            if(this.selectedReservePiece || this.selected){
+                const piece = this.selectedReservePiece || this.selected;
+                const result = await API.send('makeMoove', {
+                    piece: piece.id,
+                    moove: "ROTATE_LEFT",
+                    x: null,
+                    y: null
+                });
+                if (result) this.render(result);
+            }
+        };
+
+        btnRotateRight.onclick = async () => {
+            if(this.selectedReservePiece || this.selected){
+                const piece = this.selectedReservePiece || this.selected;
+                const result = await API.send('makeMoove', {
+                    piece: piece.id,
+                    moove: "ROTATE_RIGHT",
+                    x: null,
+                    y: null
+                });
+                if (result) this.render(result);
+            }
+        };
+
     },
 
     handleSquareClick: async function(x, y) {
