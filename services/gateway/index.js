@@ -15,17 +15,20 @@ http.createServer(function (request, response) {
         return elem !== "..";
     });
 
+    const ENGINE_URL = process.env.ENGINE_URL || "http://engine:8002";
+    const FILES_URL = process.env.FILES_URL || "http://files:8001";
+
     try {
         // If the URL starts by /api, then it's a REST request (you can change that if you want).
         if (filePath[1] === "api") {
             //TODO: Add middlewares and call microservices depending on the request.
             if(filePath[2] === "game") {
-                proxy.web(request, response, {target: "http://127.0.0.1:8002"});
+                proxy.web(request, response, {target: ENGINE_URL});
             }
         // If it doesn't start by /api, then it's a request for a file.
         } else {
             console.log("Request for a file received, transferring to the file service")
-            proxy.web(request, response, {target: "http://127.0.0.1:8001"});
+            proxy.web(request, response, {target: FILES_URL});
         }
     } catch(error) {
         console.log(`error while processing ${request.url}: ${error}`)
