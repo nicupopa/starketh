@@ -32,6 +32,7 @@ class Compute {
         }
 
 
+
         console.log("piece found: "+piece.getName());
         if(this.validateMove(piece, moove)){
             if(this.appliedMove(piece, moove, copie,x,y)){
@@ -39,6 +40,7 @@ class Compute {
                 console.log("Move applied");
                 copie.addHistory({pieceId: pId, move: moove, player: gameState.getCurrentPlayer()});
                 copie.moovedone = true;
+                console.log("Moove done ? "+copie.moovedone);
                 return copie;
             }
         }else{
@@ -62,7 +64,7 @@ class Compute {
             return false;
         }
         console.log("last move in game state: ", gameState.getLastMove());
-        if(gameState.moovedone && piece.onBoard == true){
+        if((gameState.moovedone  && piece.onBoard == true )|| (gameState.getLastMove()!= null &&gameState.getLastMove().move.move == "PUT"  )){
             console.log("Player already moved this turn");
             return false;
         }
@@ -411,6 +413,8 @@ class Compute {
         return inverseMove;
     }
 
+
+
     undoLastMove(gameState){
         const history = gameState.getHistory();
         if(history.length == 0){
@@ -437,7 +441,7 @@ class Compute {
         }
 
 
-
+        gameState.moovedone = false;
         const inverseMove = this.oppositeMove(lastMove);
         console.log("Inverse move to apply: "+inverseMove);
         console.log("Piece to move back: "+pieceId);
@@ -445,6 +449,7 @@ class Compute {
             this.computeMove(gameState, pieceId, inverseMove);
             console.log("inverse move for:"+gameState.getCurrentPlayer().name+" piece:"+pieceId+" inverseMove:"+inverseMove+" applied:"+inverseMove);
             gameState.undoLastMove(); //remove the inverse move from history
+            console.log("Move undone", gameState.moovedone);
             return gameState;
         }else{
             console.log("Cannot undo move: " + lastMove);

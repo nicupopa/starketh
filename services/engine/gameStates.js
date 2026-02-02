@@ -35,6 +35,7 @@ class GameStates{
         if(this.history.length > 0){
             return this.history.pop();
         }
+        this.moovedone = false;
     }
 
     includes(piece){
