@@ -437,18 +437,20 @@ class Compute {
             pieceCase.setPiece(null);
             gameState.getGame().pieces.find(p => p.id === piece.id).onBoard = false;
             console.log("Undo PUT move for piece id:"+pieceId);
+            gameState.moovedone = false;
             return gameState;
         }
 
 
-        gameState.moovedone = false;
         const inverseMove = this.oppositeMove(lastMove);
         console.log("Inverse move to apply: "+inverseMove);
         console.log("Piece to move back: "+pieceId);
         if(inverseMove){
+            gameState.moovedone = false ;
             this.computeMove(gameState, pieceId, inverseMove);
             console.log("inverse move for:"+gameState.getCurrentPlayer().name+" piece:"+pieceId+" inverseMove:"+inverseMove+" applied:"+inverseMove);
-            gameState.undoLastMove(); //remove the inverse move from history
+            gameState.undoLastMove(); //remove the original move from history
+            gameState.moovedone = false ;
             console.log("Move undone", gameState.moovedone);
             return gameState;
         }else{
