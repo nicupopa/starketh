@@ -402,6 +402,7 @@ class Compute {
             case "RIGHT": inverseMove = "LEFT"; break;
             case "ROTATE_LEFT": inverseMove = "ROTATE_RIGHT"; break;
             case "ROTATE_RIGHT": inverseMove = "ROTATE_LEFT"; break;
+            case "PUT": inverseMove = null; break;
             default : console.log("No inverse move for: "+move);break;
             //needd to do other things ofr swap cause of cooldown and orther stuff
             //case "SWAP_WITH_SCARAB": inverseMove = "SWAP_UNDO"; break;
@@ -423,7 +424,20 @@ class Compute {
         const lastAction = gameState.undoLastMove();
         console.log("Last action to undo: ", lastAction);
         const lastMove = lastAction.move.move;
-        const pieceId = lastAction.move.pieceId;
+         const pieceId = lastAction.move.pieceId;
+
+        if(lastMove == "PUT"){
+            const pieceId = lastAction.move.pieceId;
+            const piece = gameState.getGame().getPieceById(pieceId);
+            const pieceCase = gameState.getGame().board.getCaseOfPiece(piece);
+            pieceCase.setPiece(null);
+            gameState.getGame().pieces.find(p => p.id === piece.id).onBoard = false;
+            console.log("Undo PUT move for piece id:"+pieceId);
+            return gameState;
+        }
+
+
+
         const inverseMove = this.oppositeMove(lastMove);
         console.log("Inverse move to apply: "+inverseMove);
         console.log("Piece to move back: "+pieceId);
