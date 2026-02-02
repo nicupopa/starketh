@@ -64,7 +64,8 @@ class Compute {
             return false;
         }
         console.log("last move in game state: ", gameState.getLastMove());
-        if((gameState.moovedone  && piece.onBoard == true )|| (gameState.getLastMove()!= null &&gameState.getLastMove().move.move == "PUT"  )){
+        if((gameState.moovedone  && piece.onBoard == true )|| (gameState.getLastMove()!= null && gameState.getLastMove().move.move == "PUT" && gameState.getCurrentPlayer == gameState.getLastMove().move.player )){
+            console.log("current player ", gameState.getCurrentPlayer, "last moove player",gameState.getLastMove().move.player )
             console.log("Player already moved this turn");
             return false;
         }

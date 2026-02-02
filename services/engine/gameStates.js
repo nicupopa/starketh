@@ -75,6 +75,7 @@ class GameStates{
 
     incrementTurn(){
         this.turnNumber += 1;
+        this.moovedone = false ;
     }
 
     getTurnNumber(){
