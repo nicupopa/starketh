@@ -46,8 +46,37 @@
             <button id="btn-quit" class="danger-btn">Quit Game</button>
             <span id="player-turn">Please wait...</span>
         </div>
-        
-        <div id="board-container"></div>
+        <div id="game-layout">
+            <div id="reserve-left">
+                <img src="vaisseau_noir.png" alt="Left Ship" class="ship-image">
+                <div class="slot" data-slot="0"></div>
+                <div class="slot" data-slot="1"></div>
+                <div class="slot" data-slot="2"></div>
+                <div class="slot" data-slot="3"></div>
+                <div class="slot" data-slot="4"></div>
+                <div class="slot" data-slot="5"></div>
+                <div class="slot" data-slot="6"></div>
+                <div class="slot" data-slot="7"></div>
+                <div class="slot" data-slot="8"></div>
+            </div>
+            <div id="board-container"></div>
+            <div id="reserve-right">
+                <img src="vaisseau_blanc.png" alt="Right Ship" class="ship-image">
+                <div class="slot" data-slot="0"></div>
+                <div class="slot" data-slot="1"></div>
+                <div class="slot" data-slot="2"></div>
+                <div class="slot" data-slot="3"></div>
+                <div class="slot" data-slot="4"></div>
+                <div class="slot" data-slot="5"></div>
+                <div class="slot" data-slot="6"></div>
+                <div class="slot" data-slot="7"></div>
+                <div class="slot" data-slot="8"></div>
+            </div>
+        </div>
+        <div id="rotate_button">
+            <button id="btn-rotate-left" class="secondary-btn">⟲ Rotate Left</button>
+            <button id="btn-rotate-right" class="secondary-btn">⟳ Rotate Right</button>
+        </div>
     </div>
 
     <div id="friend-window" class="screen hidden">
@@ -66,6 +95,16 @@
         </div>
     </div>
 
+    <div id="modal-game-over" class="modal hidden">
+        <div class="modal-content">
+            <h2 class="warning-text">🏆 MISSION ACCOMPLISHED 🏆</h2>
+            <p id="game-over-message">Player X has won the game!</p>
+            <div class="modal-buttons">
+                <button id="btn-back-to-menu" class="primary-btn">RETURN TO BASE</button>
+                <button id="btn-play-again" class="primary-btn">DEPLOY AGAIN</button>
+            </div>
+        </div>
+    </div>
     <script src="js/api.js"></script>
     <script src="js/game.js"></script>
     <script src="js/main.js"></script>

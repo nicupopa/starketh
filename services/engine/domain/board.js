@@ -43,6 +43,9 @@ class Board {
         console.log("Destroy piece ", piece.getName(), " at case ", caseOfPiece.getX(), ",", caseOfPiece.getY());
         if(piece.getType() == "Pyramid"){
             //la faire respawne dans le camp adverse mais pas la sup de la partie
+            piece.setOnBoard(false);
+            piece.setOwnerId(piece.getOwnerId() == 1 ? 2 : 1);
+            caseOfPiece.setPiece(null);
         }else{
             caseOfPiece.setPiece(null);
         }

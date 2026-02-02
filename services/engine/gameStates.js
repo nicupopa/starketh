@@ -100,6 +100,15 @@ class GameStates{
     resetMoove(){  
         this.moovedone = false;
     }
+
+    onBoard(piece){
+        for(let p of this.game.pieces){
+            if(p.id == piece.id && p.onBoard){
+                return true;
+            }
+        }
+        return false;
+    }
 }
 
 module.exports = GameStates;
