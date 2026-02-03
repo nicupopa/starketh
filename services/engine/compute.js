@@ -64,7 +64,8 @@ class Compute {
             return false;
         }
         console.log("last move in game state: ", gameState.getLastMove());
-        if((gameState.moovedone  && piece.onBoard == true )|| (gameState.getLastMove()!= null && gameState.getLastMove().move.move == "PUT" && gameState.getCurrentPlayer == gameState.getLastMove().move.player )){
+        console.log("moovedone ?:",gameState.moovedone)
+        if( (gameState.getLastMove()!= null && gameState.getLastMove().move.move == "PUT" && gameState.getCurrentPlayer == gameState.getLastMove().move.player ) || (gameState.moovedone  && gameState.getGame().getPieceById(gameState.getLastMove().move.pieceId).onBoard == true )){
             console.log("current player ", gameState.getCurrentPlayer, "last moove player",gameState.getLastMove().move.player )
             console.log("Player already moved this turn");
             return false;
@@ -170,8 +171,8 @@ class Compute {
                                 targetCase.setPiece(piece);
                                 pieceCase.setPiece(targetPiece);
                                 //set cooldown
-                                gameState.setCooldowns(piece.getId(), 4);
-                                gameState.setCooldowns(targetPiece.getId(), 4);
+                                gameState.setCooldowns(piece.getId(), 8);
+                                gameState.setCooldowns(targetPiece.getId(), 8);
                                 if(piece.name.includes("Sphinx")){
                                     console.log("Sphinx swapped with Scarab");
                                     gameState.setCooldowns(piece.getId(),1);
@@ -185,22 +186,25 @@ class Compute {
                     return false;
                 }
 
-                case "PUT":
-                    if(gameState.onBoard(piece)){
-                        console.log("Piece already on board");
-                        return false;
+            case "SWAP_WITH_PHARAON" : 
+
+
+            case "PUT":
+                if(gameState.onBoard(piece)){
+                    console.log("Piece already on board");
+                    return false;
+                }else{
+                    const targetCase = gameState.getGame().board.getCases(x, y);
+                    if(targetCase.getPiece() == null){
+                        targetCase.setPiece(piece);
+                        console.log("Piece placed on board at x:"+x+" y:"+y);
+                        gameState.getGame().pieces.find(p => p.id === piece.id).onBoard = true;
+                        return true;
                     }else{
-                        const targetCase = gameState.getGame().board.getCases(x, y);
-                        if(targetCase.getPiece() == null){
-                            targetCase.setPiece(piece);
-                            console.log("Piece placed on board at x:"+x+" y:"+y);
-                            gameState.getGame().pieces.find(p => p.id === piece.id).onBoard = true;
-                            return true;
-                        }else{
-                            console.log("Case occupied");
-                            return false;
-                        }
+                        console.log("Case occupied");
+                        return false;
                     }
+                }
 
 
             default:

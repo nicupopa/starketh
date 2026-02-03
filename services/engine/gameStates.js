@@ -76,6 +76,14 @@ class GameStates{
     incrementTurn(){
         this.turnNumber += 1;
         this.moovedone = false ;
+        for(const key in this.cooldowns){
+            if(this.cooldowns[key] >= 1)
+                this.cooldowns[key] -= 1 ;
+            else{
+                delete this.cooldowns[key];
+            }
+        }
+        console.log("decrement cooldown element ");
     }
 
     getTurnNumber(){
@@ -111,6 +119,8 @@ class GameStates{
         }
         return false;
     }
+
+
 }
 
 module.exports = GameStates;

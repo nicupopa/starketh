@@ -118,10 +118,15 @@ const GameRenderer = {
                 slotLeft[i].appendChild(pieceElement);
                 pieceElement.addEventListener('click', () => {
                     if(pieceOnReservePlayer1[i].ownerId == this.currentPlayerId){
+                        if(this.selectedReservePiece == pieceOnReservePlayer1[i]){
+                            pieceElement.classList.remove('selected-piece')
+                            this.selectedReservePiece = null ;
+                        }else{
                         this.selectedReservePiece = pieceOnReservePlayer1[i];
                         console.log("Selected reserve piece ID:", this.selectedReservePiece.id);
                         this.selected = null;
                         pieceElement.classList.add('selected-piece');
+                        }
                         
                     }
                 });
@@ -161,10 +166,16 @@ const GameRenderer = {
                 slotRight[i].appendChild(pieceElement);
                 pieceElement.addEventListener('click', () => {
                     if(pieceOnReservePlayer2[i].ownerId == this.currentPlayerId){
-                        this.selectedReservePiece = pieceOnReservePlayer2[i];
-                        console.log("Selected reserve piece ID:", this.selectedReservePiece.id);
-                        this.selected = null;
-                        pieceElement.classList.add('selected-piece');
+                        if(this.selectedReservePiece == pieceOnReservePlayer2[i]){
+                            pieceElement.classList.remove('selected-piece')
+                            this.selectedReservePiece = null ;
+
+                        }else{
+                            this.selectedReservePiece = pieceOnReservePlayer2[i];
+                            console.log("Selected reserve piece ID:", this.selectedReservePiece.id);
+                            this.selected = null;
+                            pieceElement.classList.add('selected-piece');
+                        }
                     }
                 });
                 pieceElement.addEventListener('dblclick', async () => {

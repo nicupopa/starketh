@@ -100,6 +100,12 @@ class GameControler{
             console.log("Game state updated");
             this.currentGameState = this.computeGameState;
         }
+
+        //cannot end with out doing smth 
+        if(this.currentGameState.moovedone == false ){
+            console.log("cannot end without moove ");
+            return this.currentGameState;
+        }
         //how i want the result looklike whith all the info about laser path and removed piece
             var result = {
             gameState: this.currentGameState,
