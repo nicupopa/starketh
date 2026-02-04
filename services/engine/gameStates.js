@@ -7,6 +7,7 @@ class GameStates{
     winner = null;
     moovedone = false;
     history = [];
+    destroyPieces = [] ;
 
 
     constructor(game, currentPlayer){
@@ -16,6 +17,7 @@ class GameStates{
         this.end = false;
         this.cooldowns = {};
         this.history = [];
+
     }   
 
     addHistory(move, player){
@@ -81,6 +83,12 @@ class GameStates{
                 this.cooldowns[key] -= 1 ;
             else{
                 delete this.cooldowns[key];
+                const p = this.destroyPieces.find(p => p.id == key) || null ; 
+                if(p){
+                    this.getGame().pieces.push(p);
+                    this.destroyPieces = this.destroyPieces.filter(p => p.id !== key);
+                    console.log("reintegration of the pyramid : ", p );
+                }
             }
         }
         console.log("decrement cooldown element ");

@@ -368,6 +368,8 @@ class Compute {
                     return {gameState: currentGameState, laserIsStop: false, removedPiece: null, laserOrientation: newlaserOrientation};
                 }else{
                     console.log("Pyramid  has been hit on non reflective side so laser destroys it");
+                    currentGameState.setCooldowns(piece.id,2);
+                    currentGameState.destroyPieces.push(piece);
                     currentGameState.getGame().removePiece(piece);
                     return {gameState: currentGameState, laserIsStop: false, removedPiece: piece, laserOrientation: laserOrientation};
                 }
