@@ -165,6 +165,19 @@ class GameStates{
             removedPiece: null,
         };
 
+
+        //cannot fire after a swap 
+        if(this.getLastMove().move.move == "SWAP_WITH_SCARAB"){
+            if(this.getCurrentPlayer().id == this.getGame().player1.id){
+                this.currentPlayer = this.getGame().player2;
+            }else{
+                this.currentPlayer = this.getGame().player1;
+            }
+            this.incrementTurn();
+            this.resetMoove();
+            return result;
+        }
+
         //find current player sphinx to shoot laser
         var currentShpinx = null;
         this.getGame().pieces.forEach((piece) => {
