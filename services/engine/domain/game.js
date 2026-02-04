@@ -56,7 +56,7 @@ class Game {
         }else{
             orientation = "E"
         }
-        var sphinx = new Sphinx(this.currentPieceId++,"Sphinx1", this.player1.id, orientation);
+        var sphinx = new Sphinx(this.currentPieceId++,"Sphinx", this.player1.id, orientation);
         this.pieces.push(sphinx);
         this.board.getCases(idColone, 0).setPiece(sphinx);
         if(orientation == "W"){
@@ -64,7 +64,7 @@ class Game {
         }else{
             orientation = "W"
         }
-        sphinx = new Sphinx(this.currentPieceId++,"Sphinx2", this.player2.id, orientation);
+        sphinx = new Sphinx(this.currentPieceId++,"Sphinx", this.player2.id, orientation);
         this.pieces.push(sphinx);
         this.board.getCases(this.board.getLengthBoard()-1-idColone, 9).setPiece(sphinx);
         return idColone;
@@ -74,10 +74,10 @@ class Game {
     initPharaohs(idColoneSphinx1){
         const idColone = this.randint(0,9);
         if(idColone !=idColoneSphinx1 && idColone != this.board.getLengthBoard()-1-idColoneSphinx1){
-            var pharaoh = new Pharaoh(this.currentPieceId++,"Pharaoh1", this.player1.id, "N");
+            var pharaoh = new Pharaoh(this.currentPieceId++,"Pharaoh", this.player1.id, "N");
             this.pieces.push(pharaoh);
             this.board.getCases(idColone, 2).setPiece(pharaoh);
-            pharaoh = new Pharaoh(this.currentPieceId++,"Pharaoh2", this.player2.id, "S");
+            pharaoh = new Pharaoh(this.currentPieceId++,"Pharaoh", this.player2.id, "S");
             this.pieces.push(pharaoh);
             this.board.getCases(this.board.getLengthBoard()-1-idColone, 7).setPiece(pharaoh);
             return idColone;
