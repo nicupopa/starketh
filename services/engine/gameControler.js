@@ -6,43 +6,55 @@ const Compute = require("./compute.js");
 
 class GameControler{
     currentGameState ;
+    allGame = {};
     computeGameState;
     compute;
-    history;
+    numberOfGame ;
 
     constructor(){
         this.currentGameState = null;
         this.compute = new Compute();
-        this.history = [];
+        this.numberOfGame = 0 ;
     }
 
+    getGameState(id){
+        const result = this.allGame[id];
+        return result;
+    }
 
     createGame(){
         const player1 = new Player(1, "player1");
         const player2 = new Player(2, "player2");
-        this.currentGameState = new GameStates(new Game(0, player1.id, player1.name, player2.id, player2.name), player1);
-        this.history = [];
-        console.log("Game created");
-        
+        var game = new GameStates(new Game(this.numberOfGame, player1.id, player1.name, player2.id, player2.name), player1);
+        console.log("Game number "+ this.numberOfGame + " created",game);
+        this.allGame[this.numberOfGame] = game ;
+        console.log(this.allGame);
+        this.numberOfGame++;
+        return game  ;
     }
 
 
-    getCurrentGameState(){
+    getCurrentGameState(id){
         console.log(this.currentGameState == this.computeGameState);
-        return this.currentGameState;
+        const game = this.getGameState(id);
+        return game;
     }
 
-    makeMove(piece, moove,x,y) {
-        this.computeGameState = this.compute.computeMove(this.currentGameState, piece, moove,x,y);
-        console.log("Move computed: ", this.computeGameState);
-        return this.computeGameState;
+    makeMove(piece, moove,x,y,id) {
+        var game = this.getGameState(id);
+        game = this.compute.computeMove(game, piece, moove,x,y);
+        console.log("Move computed: ", game);
+        this.allGame[id] = game ;
+
+        return game;
 
     }
 
 
-    undoLastMove(){
-        this.currentGameState = this.compute.undoLastMove(this.currentGameState);
-        return this.currentGameState;
+    undoLastMove(id){
+        var game = this.getGameState(id);
+        game = this.compute.undoLastMove(game);
+        return game;
     }
 
 
@@ -82,7 +94,7 @@ class GameControler{
     //    return this.currentGameState;
     //}
 
-    resetPlayerCooldowns() {
+    resetPlayerCooldowns(id) {
         const currentPlayerId = this.currentGameState.currentPlayer.id;
         if (this.currentGameState.getGame() && this.currentGameState.getGame().pieces) {
             this.currentGameState.getGame().pieces.forEach(p => {
@@ -93,30 +105,30 @@ class GameControler{
         }
     }
 
-    endTurn(){
-
+    endTurn(id){
+        var game = this.getGameState(id);
+        
         //update current game state if there is a computed one for valid the current gameState
-        if(this.computeGameState){
+        if(game){
             console.log("Game state updated");
-            this.currentGameState = this.computeGameState;
         }
 
         //cannot end with out doing smth 
-        if(this.currentGameState.moovedone == false ){
+        if(game.moovedone == false ){
             console.log("cannot end without moove ");
-            return this.currentGameState;
+            return game;
         }
         //how i want the result looklike whith all the info about laser path and removed piece
             var result = {
-            gameState: this.currentGameState,
+            gameState: game,
             laserPath: [],
             removedPiece: null,
         };
 
         //find current player sphinx to shoot laser
         var currentShpinx = null;
-        this.currentGameState.getGame().pieces.forEach((piece) => {
-            if(piece.name.includes("Sphinx") && piece.ownerId == this.currentGameState.getCurrentPlayer().id){
+        game.getGame().pieces.forEach((piece) => {
+            if(piece.name.includes("Sphinx") && piece.ownerId == game.getCurrentPlayer().id){
                 currentShpinx = piece;
             }
         });
@@ -125,21 +137,21 @@ class GameControler{
 
 
         //shoot laser only if no cooldown
-        if(!this.currentGameState.getCooldowns(currentShpinx.getId())){ 
-            const r = this.compute.computeLaser(this.currentGameState,currentShpinx);
+        if(!game.getCooldowns(currentShpinx.getId())){ 
+            const r = this.compute.computeLaser(game,currentShpinx);
             result.removedPiece = r.removedPieces;
             result.laserPath = r.route;
             result.gameState = r.gameState;
         }
 
         //increment turn and change current player
-        if(this.currentGameState.getCurrentPlayer().id == this.currentGameState.getGame().player1.id){
-            this.currentGameState.currentPlayer = this.currentGameState.getGame().player2;
+        if(game.getCurrentPlayer().id == game.getGame().player1.id){
+            game.currentPlayer = game.getGame().player2;
         }else{
-            this.currentGameState.currentPlayer = this.currentGameState.getGame().player1;
+            game.currentPlayer = game.getGame().player1;
         }
-        this.currentGameState.incrementTurn();
-        this.getCurrentGameState().resetMoove();
+        game.incrementTurn();
+        game.resetMoove();
         return result;
     }
 

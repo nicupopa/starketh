@@ -8,7 +8,7 @@ const API = {
             console.log(`API: Sending Command -> ${url}`);
             
             const response = await fetch(url);
-            
+            console.log(response);
             return await response.json();
         } catch (error) {
             console.error(`API Error (${action}):`, error);

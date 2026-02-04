@@ -1,3 +1,5 @@
+//const { readUsedSize } = require("chart.js/helpers");
+
 console.log("Main.js loaded");
 
 // Select Screens
@@ -31,10 +33,9 @@ function addListener(id, action) {
 
 addListener('btn-local', async () => {
     console.log("Local Game Clicked");
-
     const gameState = await API.send('createGame');
-    
-    if (gameState) {
+
+    if (gameState ) {
         GameRenderer.render(gameState);
         showScreen('game');
     }
