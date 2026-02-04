@@ -187,19 +187,16 @@ const GameStates = require("./gameStates");
                     return false;
                 }else{
                     const targetCase = gameState.getGame().board.getCases(x, y);
-                    const adSphinx =adjacenteToSphinx(targetCase,gameState);
-                    const adPharaon = adjacenteToPharaon(targetCase,gameState);
-                    console.log("ad to shinx",adSphinx);
-                    if(targetCase.getPiece() == null && !adSphinx && !adPharaon){
+                    if(targetCase.getPiece() == null && !adjacenteToSphinx(targetCase,gameState) && !adjacenteToPharaon(targetCase,gameState)){
                         targetCase.setPiece(piece);
                         console.log("Piece placed on board at x:"+x+" y:"+y);
                         gameState.getGame().pieces.find(p => p.id === piece.id).onBoard = true;
                         return true;
                     }else{
-                        if(!adjacenteToSphinx(targetCase,gameState)){
+                        if(adjacenteToSphinx(targetCase,gameState)){
                             console.log("cannot place pyramid next to Sphinx");
                         }
-                        if(!adjacenteToPharaon(targetCase,gameState)){
+                        if(adjacenteToPharaon(targetCase,gameState)){
                             console.log("cannot place pyramid next to Pharon");
                         }
                         console.log("Case occupied");
@@ -222,16 +219,18 @@ const GameStates = require("./gameStates");
 
 
     function adjacenteToSphinx(targetCase,gameState){
+        var isAdjacent = false ;
         for (const piece of gameState.getGame().pieces) {
         if (piece.name.includes("Sphinx")) {
             const sphinxcase = gameState.getGame().getBoard().getCaseOfPiece(piece);
-            const isAdjacent =
-            (sphinxcase.x + 1) == targetCase.x ||
-            (sphinxcase.x - 1) == targetCase.x ||
-            (sphinxcase.y + 1) == targetCase.y ||
-            (sphinxcase.y - 1) == targetCase.y;
+            if(((sphinxcase.x + 1) == targetCase.x && sphinxcase.y == targetCase.y)||
+            ((sphinxcase.x - 1) == targetCase.x && sphinxcase.y == targetCase.y) ||
+            ((sphinxcase.y + 1) == targetCase.y && sphinxcase.x == targetCase.x) ||
+            ((sphinxcase.y - 1) == targetCase.y && sphinxcase.y == targetCase.y )){
+            isAdjacent = true;
+            }
 
-        if (isAdjacent) {
+        if (isAdjacent ) {
           console.log("iciiiiiiii");
           return true;
             }
@@ -241,22 +240,22 @@ const GameStates = require("./gameStates");
     }
 
     function adjacenteToPharaon(targetCase,gameState){
+     var isAdjacent = false ;
       for (const piece of gameState.getGame().pieces) {
         if (piece.name.includes("Pharaoh")) {
-            const sphinxcase = gameState.getGame().getBoard().getCaseOfPiece(piece);
-            const isAdjacent =
-            (sphinxcase.x + 1) == targetCase.x ||
-            (sphinxcase.x - 1) == targetCase.x ||
-            (sphinxcase.y + 1) == targetCase.y ||
-            (sphinxcase.y - 1) == targetCase.y;
-        
+            const pharaohcase = gameState.getGame().getBoard().getCaseOfPiece(piece);
+            if(((pharaohcase.x + 1) == targetCase.x && pharaohcase.y == targetCase.y)||
+            ((pharaohcase.x - 1) == targetCase.x && pharaohcase.y == targetCase.y) ||
+            ((pharaohcase.y + 1) == targetCase.y && pharaohcase.x == targetCase.x) ||
+            ((pharaohcase.y - 1) == targetCase.y && pharaohcase.y == targetCase.y )){
+            isAdjacent = true;
+            }
         if (isAdjacent) {
           return true;
             }
         }
         }
         return false;
-    
     }
 
     function findOrientation(piece, direction){
