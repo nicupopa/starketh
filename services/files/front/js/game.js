@@ -2,14 +2,15 @@ const GameRenderer = {
     selected: null,
     currentPlayerId: null,
     selectedReservePiece: null,
+    idOfMyGame:null,
 
     render: function(data) {
         let gameState = data.gameState ? data.gameState : data;
 
         const winner = gameState.winner ? gameState.winner : null;
         const end = gameState.end ? gameState.end : false;
-
-
+        this.idOfMyGame = gameState.game.id;
+        console.log("id",this.idOfMyGame);
         // debug
         if (data.removedPiece) console.log("Removed:", data.removedPiece);
 
@@ -100,7 +101,6 @@ const GameRenderer = {
         const slotLeft = reserveLeft.querySelectorAll('.slot');
         const reserveRight = document.getElementById('reserve-right');
         const slotRight = reserveRight.querySelectorAll('.slot');
-        console.log("iiiiiiiiiiciiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii");
         for(let i = 0; i < slotLeft.length; i++){
             slotLeft[i].innerHTML = '';
             if(pieceOnReservePlayer1[i]){
@@ -118,10 +118,15 @@ const GameRenderer = {
                 slotLeft[i].appendChild(pieceElement);
                 pieceElement.addEventListener('click', () => {
                     if(pieceOnReservePlayer1[i].ownerId == this.currentPlayerId){
+                        if(this.selectedReservePiece == pieceOnReservePlayer1[i]){
+                            pieceElement.classList.remove('selected-piece')
+                            this.selectedReservePiece = null ;
+                        }else{
                         this.selectedReservePiece = pieceOnReservePlayer1[i];
                         console.log("Selected reserve piece ID:", this.selectedReservePiece.id);
                         this.selected = null;
                         pieceElement.classList.add('selected-piece');
+                        }
                         
                     }
                 });
@@ -132,6 +137,7 @@ const GameRenderer = {
                         this.selected = null;
                         pieceElement.classList.add('selected-piece');
                         const  result = await API.send('makeMoove', {
+                            gameId:this.idOfMyGame,
                             piece: this.selectedReservePiece.id,
                             moove: "ROTATE_RIGHT",
                             x: null,
@@ -161,10 +167,16 @@ const GameRenderer = {
                 slotRight[i].appendChild(pieceElement);
                 pieceElement.addEventListener('click', () => {
                     if(pieceOnReservePlayer2[i].ownerId == this.currentPlayerId){
-                        this.selectedReservePiece = pieceOnReservePlayer2[i];
-                        console.log("Selected reserve piece ID:", this.selectedReservePiece.id);
-                        this.selected = null;
-                        pieceElement.classList.add('selected-piece');
+                        if(this.selectedReservePiece == pieceOnReservePlayer2[i]){
+                            pieceElement.classList.remove('selected-piece')
+                            this.selectedReservePiece = null ;
+
+                        }else{
+                            this.selectedReservePiece = pieceOnReservePlayer2[i];
+                            console.log("Selected reserve piece ID:", this.selectedReservePiece.id);
+                            this.selected = null;
+                            pieceElement.classList.add('selected-piece');
+                        }
                     }
                 });
                 pieceElement.addEventListener('dblclick', async () => {
@@ -174,6 +186,7 @@ const GameRenderer = {
                         this.selected = null;
                         pieceElement.classList.add('selected-piece');
                         const result = await API.send('makeMoove', {
+                            gameId:this.idOfMyGame,
                             piece: this.selectedReservePiece.id,
                             moove: "ROTATE_RIGHT",
                             x: null,
@@ -227,7 +240,9 @@ const GameRenderer = {
             header.appendChild(btnEnd);
         }
         btnEnd.onclick = async () => {
-            const result = await API.send('endTurn');
+            const result = await API.send('endTurn',{
+                gameId:this.idOfMyGame,
+            });
             if (result) this.render(result);
         };
 
@@ -243,7 +258,9 @@ const GameRenderer = {
         }
         btnUndo.onclick = async () => {
             console.log("Undoing last move...");
-            const result = await API.send('undo'); 
+            const result = await API.send('undo',{
+                gameId:this.idOfMyGame,
+            }); 
             if (result) this.render(result);
         };
 
@@ -255,6 +272,7 @@ const GameRenderer = {
             if(this.selectedReservePiece || this.selected){
                 const piece = this.selectedReservePiece || this.selected;
                 const result = await API.send('makeMoove', {
+                    gameId:this.idOfMyGame,
                     piece: piece.id,
                     moove: "ROTATE_LEFT",
                     x: null,
@@ -268,6 +286,7 @@ const GameRenderer = {
             if(this.selectedReservePiece || this.selected){
                 const piece = this.selectedReservePiece || this.selected;
                 const result = await API.send('makeMoove', {
+                    gameId:this.idOfMyGame,
                     piece: piece.id,
                     moove: "ROTATE_RIGHT",
                     x: null,
@@ -285,6 +304,7 @@ const GameRenderer = {
 
             console.log(`Placing reserve piece ID: ${this.selectedReservePiece.id} at (${x},${y})`);
             const result = await API.send('makeMoove', {
+                gameId:this.idOfMyGame,
                 piece: this.selectedReservePiece.id,
                 moove: "PUT",
                 x: x,
@@ -330,6 +350,7 @@ const GameRenderer = {
             if (fromX === x && fromY === y) {
                 console.log("Clicked self -> Rotating Right");
                 const result = await API.send('makeMoove', { 
+                    gameId:this.idOfMyGame,
                     piece: pieceId, 
                     moove: "ROTATE_RIGHT" 
                 });
@@ -344,6 +365,7 @@ const GameRenderer = {
                     console.log("Clicked friendly piece -> Attempting Swap");
 
                     const result = await API.send('makeMoove', { 
+                        gameId:this.idOfMyGame,
                         piece: pieceId, 
                         moove: "SWAP_WITH_SCARAB" 
                     });
@@ -380,6 +402,7 @@ const GameRenderer = {
             console.log(`Sending Move: ${moveCommand}`);
 
             const result = await API.send('makeMoove', { 
+                gameId:this.idOfMyGame,
                 piece: pieceId, 
                 moove: moveCommand 
             });

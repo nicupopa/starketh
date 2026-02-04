@@ -1,17 +1,12 @@
 const GameStates = require("./gameStates");
 
-class Compute {
 
 
-    
 
-    constructor() {
-        
-    }
 
 
     //compute move return new game state if move is valid else return the same game state
-    computeMove(gameState, pId, moove,x,y) {
+    function computeMove(gameState, pId, moove,x,y) {
         const copie = gameState;
         if(pId == null || moove == null){
             console.log("Piece or move is null");
@@ -34,8 +29,8 @@ class Compute {
 
 
         console.log("piece found: "+piece.getName());
-        if(this.validateMove(piece, moove)){
-            if(this.appliedMove(piece, moove, copie,x,y)){
+        if(validateMove(piece, moove)){
+            if(appliedMove(piece, moove, copie,x,y)){
 
                 console.log("Move applied");
                 copie.addHistory({pieceId: pId, move: moove, player: gameState.getCurrentPlayer()});
@@ -51,20 +46,18 @@ class Compute {
     }
 
 
-    getComputeGameState(){
-        return this.computeGameState;
-    }
 
 
 
-    appliedMove(piece, moove, gameState,x,y){
+    function appliedMove(piece, moove, gameState,x,y){
         const pieceCase = gameState.game.board.getCaseOfPiece(piece);
         if(pieceCase == null && (moove != "PUT" && moove != "ROTATE_RIGHT" && moove != "ROTATE_LEFT")){
             console.log("Piece not on board");
             return false;
         }
         console.log("last move in game state: ", gameState.getLastMove());
-        if((gameState.moovedone  && piece.onBoard == true )|| (gameState.getLastMove()!= null && gameState.getLastMove().move.move == "PUT" && gameState.getCurrentPlayer == gameState.getLastMove().move.player )){
+        console.log("moovedone ?:",gameState.moovedone)
+        if( (gameState.getLastMove()!= null && gameState.getLastMove().move.move == "PUT" && gameState.getCurrentPlayer == gameState.getLastMove().move.player ) || (gameState.moovedone  && gameState.getGame().getPieceById(gameState.getLastMove().move.pieceId).onBoard == true )){
             console.log("current player ", gameState.getCurrentPlayer, "last moove player",gameState.getLastMove().move.player )
             console.log("Player already moved this turn");
             return false;
@@ -145,13 +138,13 @@ class Compute {
 
                 break;
             case "ROTATE_LEFT":
-                const newOrientation = this.findOrientation(piece, "LEFT");
+                const newOrientation = findOrientation(piece, "LEFT");
                 piece.setOrientation(newOrientation);
                 console.log("Rotate LEFT applied new orientation: "+newOrientation);
                 return true;
 
             case "ROTATE_RIGHT":
-                const newOrientationR = this.findOrientation(piece, "RIGHT");
+                const newOrientationR = findOrientation(piece, "RIGHT");
                 piece.setOrientation(newOrientationR);
                 console.log("Rotate RIGHT applied new orientation: "+newOrientationR);
                 return true;
@@ -170,8 +163,8 @@ class Compute {
                                 targetCase.setPiece(piece);
                                 pieceCase.setPiece(targetPiece);
                                 //set cooldown
-                                gameState.setCooldowns(piece.getId(), 4);
-                                gameState.setCooldowns(targetPiece.getId(), 4);
+                                gameState.setCooldowns(piece.getId(), 8);
+                                gameState.setCooldowns(targetPiece.getId(), 8);
                                 if(piece.name.includes("Sphinx")){
                                     console.log("Sphinx swapped with Scarab");
                                     gameState.setCooldowns(piece.getId(),1);
@@ -185,22 +178,34 @@ class Compute {
                     return false;
                 }
 
-                case "PUT":
-                    if(gameState.onBoard(piece)){
-                        console.log("Piece already on board");
-                        return false;
+            case "SWAP_WITH_PHARAON" : 
+
+
+            case "PUT":
+                if(gameState.onBoard(piece)){
+                    console.log("Piece already on board");
+                    return false;
+                }else{
+                    const targetCase = gameState.getGame().board.getCases(x, y);
+                    const adSphinx =adjacenteToSphinx(targetCase,gameState);
+                    const adPharaon = adjacenteToPharaon(targetCase,gameState);
+                    console.log("ad to shinx",adSphinx);
+                    if(targetCase.getPiece() == null && !adSphinx && !adPharaon){
+                        targetCase.setPiece(piece);
+                        console.log("Piece placed on board at x:"+x+" y:"+y);
+                        gameState.getGame().pieces.find(p => p.id === piece.id).onBoard = true;
+                        return true;
                     }else{
-                        const targetCase = gameState.getGame().board.getCases(x, y);
-                        if(targetCase.getPiece() == null){
-                            targetCase.setPiece(piece);
-                            console.log("Piece placed on board at x:"+x+" y:"+y);
-                            gameState.getGame().pieces.find(p => p.id === piece.id).onBoard = true;
-                            return true;
-                        }else{
-                            console.log("Case occupied");
-                            return false;
+                        if(!adjacenteToSphinx(targetCase,gameState)){
+                            console.log("cannot place pyramid next to Sphinx");
                         }
+                        if(!adjacenteToPharaon(targetCase,gameState)){
+                            console.log("cannot place pyramid next to Pharon");
+                        }
+                        console.log("Case occupied");
+                        return false;
                     }
+                }
 
 
             default:
@@ -216,7 +221,45 @@ class Compute {
     }
 
 
-    findOrientation(piece, direction){
+    function adjacenteToSphinx(targetCase,gameState){
+        for (const piece of gameState.getGame().pieces) {
+        if (piece.name.includes("Sphinx")) {
+            const sphinxcase = gameState.getGame().getBoard().getCaseOfPiece(piece);
+            const isAdjacent =
+            (sphinxcase.x + 1) == targetCase.x ||
+            (sphinxcase.x - 1) == targetCase.x ||
+            (sphinxcase.y + 1) == targetCase.y ||
+            (sphinxcase.y - 1) == targetCase.y;
+
+        if (isAdjacent) {
+          console.log("iciiiiiiii");
+          return true;
+            }
+        }
+        }
+        return false;
+    }
+
+    function adjacenteToPharaon(targetCase,gameState){
+      for (const piece of gameState.getGame().pieces) {
+        if (piece.name.includes("Pharaoh")) {
+            const sphinxcase = gameState.getGame().getBoard().getCaseOfPiece(piece);
+            const isAdjacent =
+            (sphinxcase.x + 1) == targetCase.x ||
+            (sphinxcase.x - 1) == targetCase.x ||
+            (sphinxcase.y + 1) == targetCase.y ||
+            (sphinxcase.y - 1) == targetCase.y;
+        
+        if (isAdjacent) {
+          return true;
+            }
+        }
+        }
+        return false;
+    
+    }
+
+    function findOrientation(piece, direction){
         const orientations = ["N","E","S","W"];
         let index = orientations.indexOf(piece.orientation);
         if(direction == "LEFT"){
@@ -227,7 +270,7 @@ class Compute {
         return orientations[index];
     }
 
-    validateMove(piece, moove){
+    function validateMove(piece, moove){
         const posssibleMoves = piece.getPossibleMoves();
         console.log("Possible moves for this piece: "+posssibleMoves);
         if(posssibleMoves.includes(moove)){
@@ -236,10 +279,10 @@ class Compute {
         return false;
     }
 
-    computeLaser(currentGameState,sphinx){
+    function computeLaser(currentGameState,sphinx){
         var currentLaserOrientation = sphinx.getOrientation();
         //laser init at the next case in front of the sphinx
-        const startCase = this.computeNextCase(currentGameState.game.board.getCaseOfPiece(sphinx), currentLaserOrientation, currentGameState);
+        const startCase = computeNextCase(currentGameState.game.board.getCaseOfPiece(sphinx), currentLaserOrientation, currentGameState);
         var currentCase = startCase;
         var route = [];
         var computeGameState = currentGameState;
@@ -254,7 +297,7 @@ class Compute {
                 const facePiece = currentCase.getPiece();
                 console.log("Laser hit piece: "+currentCase.getPiece().getName());
                 //to do: handle piece interaction with laser
-                const result = this.computeInteractionWithLaser(computeGameState, facePiece, currentLaserOrientation);
+                const result = computeInteractionWithLaser(computeGameState, facePiece, currentLaserOrientation);
                 computeGameState = result.gameState;
                 laserIsStop = result.laserIsStop;
                 currentLaserOrientation = result.laserOrientation;
@@ -267,7 +310,7 @@ class Compute {
             route.push(currentCase);
             //compoute next laser case
             if(!laserIsStop){
-                currentCase = this.computeNextCase(currentCase, currentLaserOrientation,computeGameState);
+                currentCase = computeNextCase(currentCase, currentLaserOrientation,computeGameState);
             }else{
                 currentCase = null;
             }
@@ -287,7 +330,7 @@ class Compute {
     
 
 
-    computeNextCase(currentCase, laserOrientation, currentGameState){
+    function computeNextCase(currentCase, laserOrientation, currentGameState){
         let laserCase = currentCase;
         switch(laserOrientation){
             case "N":
@@ -328,7 +371,7 @@ class Compute {
     }
 
 
-    computeInteractionWithLaser(currentGameState,piece, laserOrientation){
+    function computeInteractionWithLaser(currentGameState,piece, laserOrientation){
         let newlaserOrientation = laserOrientation;
         switch(piece.getType()){
             case "Pharaoh":
@@ -341,7 +384,7 @@ class Compute {
 
                 break;
             case "Anubis":
-                if(this.oppositeOrientation(piece.getOrientation()) == laserOrientation){
+                if(oppositeOrientation(piece.getOrientation()) == laserOrientation){
                     //hit shielded face
                     console.log("laser hit shield face of Anubis")
                     return {gameState: currentGameState, laserIsStop: true, removedPiece: null, laserOrientation: laserOrientation};
@@ -364,6 +407,8 @@ class Compute {
                     return {gameState: currentGameState, laserIsStop: false, removedPiece: null, laserOrientation: newlaserOrientation};
                 }else{
                     console.log("Pyramid  has been hit on non reflective side so laser destroys it");
+                    currentGameState.setCooldowns(piece.id,2);
+                    currentGameState.destroyPieces.push(piece);
                     currentGameState.getGame().removePiece(piece);
                     return {gameState: currentGameState, laserIsStop: false, removedPiece: piece, laserOrientation: laserOrientation};
                 }
@@ -378,7 +423,7 @@ class Compute {
     }
 
 
-    oppositeOrientation(orientation){
+    function oppositeOrientation(orientation){
         switch(orientation){
             case "N":
                 return "S";
@@ -396,7 +441,7 @@ class Compute {
 
 
 
-    oppositeMove(move){
+    function oppositeMove(move){
         let inverseMove = null;
         switch (move) {
             case "UP": inverseMove = "DOWN"; break;
@@ -416,8 +461,8 @@ class Compute {
 
 
 
-    undoLastMove(gameState){
-        const history = gameState.getHistory();
+    function undoLastMove(gameState){
+        const history = gameState.history;
         if(history.length == 0){
             console.log("No move to undo");
             return gameState;
@@ -426,7 +471,7 @@ class Compute {
             console.log("connot undo move of other player");
             return gameState;
         }
-        const lastAction = gameState.undoLastMove();
+        const lastAction = gameState.popLastMove();
         console.log("Last action to undo: ", lastAction);
         const lastMove = lastAction.move.move;
          const pieceId = lastAction.move.pieceId;
@@ -443,14 +488,14 @@ class Compute {
         }
 
 
-        const inverseMove = this.oppositeMove(lastMove);
+        const inverseMove = oppositeMove(lastMove);
         console.log("Inverse move to apply: "+inverseMove);
         console.log("Piece to move back: "+pieceId);
         if(inverseMove){
             gameState.moovedone = false ;
-            this.computeMove(gameState, pieceId, inverseMove);
+            computeMove(gameState, pieceId, inverseMove);
             console.log("inverse move for:"+gameState.getCurrentPlayer().name+" piece:"+pieceId+" inverseMove:"+inverseMove+" applied:"+inverseMove);
-            gameState.undoLastMove(); //remove the original move from history
+            gameState.popLastMove(); //remove the original move from history
             gameState.moovedone = false ;
             console.log("Move undone", gameState.moovedone);
             return gameState;
@@ -460,6 +505,6 @@ class Compute {
         }
 
     }
-}
 
-module.exports = Compute;
+
+module.exports = {computeInteractionWithLaser,computeLaser,computeMove,undoLastMove,computeNextCase,appliedMove,findOrientation,validateMove,oppositeMove,oppositeOrientation};

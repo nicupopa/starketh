@@ -44,21 +44,21 @@ function manageRequest(request, response) {
     //let extension = path.parse(pathName).ext;
     // Uncomment the line below if you want to check in the console what url.parse() and path.parse() create.
     console.log(parsedUrl, pathName, path.parse(pathName));
-    console.log("test"+parsedUrl.pathname);
-    console.log("end with"+parsedUrl.pathname.endsWith('/makeMoove'));
+    const params = new URLSearchParams(parsedUrl.query);
 
     if(parsedUrl.pathname.endsWith('/createGame')) {
-        gameControler.createGame();
+        const game = gameControler.createGame();
         response.statusCode = 200;
         response.setHeader('Content-Type', 'application/json');
-        response.end(JSON.stringify(gameControler.getCurrentGameState()));
+        console.log("game created and send back", game);
+        response.end(JSON.stringify(game));
     }
 
 
     if(parsedUrl.pathname.endsWith('/makeMoove')) {
-        const params = new URLSearchParams(parsedUrl.query);
         const piece = params.get('piece');
         const moove = params.get('moove');
+        const id = params.get('gameId');
         const x = params.get('x') ? parseInt(params.get('x')) : null;
         const y = params.get('y') ? parseInt(params.get('y')) : null;
         console.log("query"+parsedUrl.query);
@@ -66,15 +66,15 @@ function manageRequest(request, response) {
         if(x !== null && y !== null){
             console.log("at position x:"+x+" y:"+y);
         }
-        const newState = gameControler.makeMove(piece, moove, x, y);
+        const newState = gameControler.makeMove(piece, moove, x, y,id);
         response.statusCode = 200;
         response.setHeader('Content-Type', 'application/json');
         response.end(JSON.stringify(newState));
     }
     else if(parsedUrl.pathname.endsWith('/undo')) {
         console.log("Received UNDO request");
-        
-        const previousState = gameControler.undoLastMove();
+        const id = params.get('gameId');
+        const previousState = gameControler.undoLastMove(id);
         console.log(previousState)
         response.statusCode = 200;
         response.setHeader('Content-Type', 'application/json');
@@ -88,7 +88,8 @@ function manageRequest(request, response) {
 
 
     if(parsedUrl.pathname.endsWith('/endTurn')) {
-        const result = gameControler.endTurn();
+        const id = params.get('gameId');
+        const result = gameControler.endTurn(id);
         response.statusCode = 200;
         response.setHeader('Content-Type', 'application/json');
         response.end(JSON.stringify(result));
