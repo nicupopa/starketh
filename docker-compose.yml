@@ -42,6 +42,15 @@ services:
     networks:
       - game-network
 
+  #authentification part 
+  authentification:
+    build: ./services/authentification
+    container_name: authentification
+    expose:
+      - "8003"
+    networks:
+      - game-network
+      
 networks:
   game-network:
     driver: bridge

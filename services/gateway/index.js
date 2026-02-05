@@ -17,6 +17,7 @@ http.createServer(function (request, response) {
 
     const ENGINE_URL = process.env.ENGINE_URL || "http://engine:8002";
     const FILES_URL = process.env.FILES_URL || "http://files:8001";
+    const AUTH_URL = process.env.AUTH_URL || "http://authentification:8003";
 
     try {
         // If the URL starts by /api, then it's a REST request (you can change that if you want).
@@ -24,6 +25,9 @@ http.createServer(function (request, response) {
             //TODO: Add middlewares and call microservices depending on the request.
             if(filePath[2] === "game") {
                 proxy.web(request, response, {target: ENGINE_URL});
+            }
+            if(filePath[2] === "auth"){
+                proxy.web(request,response,{target: AUTH_URL});
             }
         // If it doesn't start by /api, then it's a request for a file.
         } else {
