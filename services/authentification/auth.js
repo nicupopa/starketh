@@ -48,3 +48,5 @@ function base64url(str) {
 function decodeBase64url(str){
     return Buffer.from(str,'base64url').toString('utf8');
 }
+
+module.exports = { jwtSignHS256, jwtVerifyHS256 };

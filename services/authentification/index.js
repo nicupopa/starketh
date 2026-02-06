@@ -1,9 +1,13 @@
 const http = require('http');
+const logic = require('./logic.js');
 
-const gameLogic = require('./logic.js');
+logic.init();
 
-http.createServer(function (request, response) {
-    console.log(`Received query for the game engine: ${request.url}`);
-    gameLogic.manage(request, response);
-    // For the server to be listening to request, it needs a port, which is set thanks to the listen function.
-    }).listen(8003);
+// start server
+const server = http.createServer(function (request, response) {
+    logic.manage(request, response);
+});
+
+server.listen(8003, () => {
+    console.log('Auth Service listening on port 8003');
+});
