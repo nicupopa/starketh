@@ -58,13 +58,41 @@ class GameControler{
         return game;
     }
 
-
+    // helper for savegame details
+    async saveGameResult(game) {
+        try {
+            const response = await fetch('http://authentification:8003/save-game', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    player1: game.player1Name,
+                    player2: game.player2Name,
+                    winner: game.winner,
+                    date: new Date()
+                })
+            });
+            console.log("[ENGINE] Game result sent to database:", response.status);
+        } catch (error) {
+            console.error("[ENGINE] Failed to save game:", error);
+        }
+    }
 
     endTurn(id){
         var game = this.getGameState(id);
-        return game.endTurn();
-    }
+        const result = game.endTurn();
 
+        if (!result) {
+            return { error: "Cannot end turn (No move made?)" };
+        }
+
+        // check for winner
+        if (game.gameState === "WIN" || game.gameState === "DRAW" || result.winner) {
+            console.log("Game Over! Saving history...");
+            this.saveGameResult(game);
+        }
+
+        return result;
+    }
 
 
 

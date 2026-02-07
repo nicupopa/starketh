@@ -92,6 +92,24 @@ async function startServer() {
                 }
             }
 
+            // save game history
+            if (req.url === '/save-game' && req.method === 'POST') {
+                const { player1, player2, winner, date } = body;
+                
+                console.log(`[AUTH] Saving game: ${player1} vs ${player2}`);
+
+                const gamesCollection = db.collection('games');
+                await gamesCollection.insertOne({ 
+                    player1, 
+                    player2, 
+                    winner, 
+                    date: date || new Date() 
+                });
+
+                res.writeHead(201); 
+                return res.end(JSON.stringify({ message: "Game saved" }));
+            }
+
         }).listen(8003);
         console.log('Auth Service listening on 8003');
     } catch (e) {
