@@ -36,18 +36,29 @@ services:
     container_name: gateway
     ports:
       - "8000:8000"
+    environment:
+      - JWT_SECRET=StarkethSuperSecretKey2026
+      - ENGINE_URL=http://engine:8002
+      - FILES_URL=http://files:8001
+      - AUTH_URL=http://authentification:8003
     depends_on:
       - engine
       - files
+      - authentification
     networks:
       - game-network
 
   #authentification part 
   authentification:
     build: ./services/authentification
-    container_name: authentification
+    container_name: auth_service
     expose:
       - "8003"
+    environment:
+      - JWT_SECRET=StarkethSuperSecretKey2026
+      - MONGO_URL=mongodb://mongo:27017
+    depends_on:
+      - mongo
     networks:
       - game-network
       

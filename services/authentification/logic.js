@@ -103,7 +103,7 @@ async function handleLogin(body, res) {
         sub: username, 
         exp: Math.floor(Date.now() / 1000) + (60 * 60)
     };
-    const secret = "SECRET_:P"; 
+    const secret = process.env.JWT_SECRET || "fallback_secret_for_dev";
 
     try {
         const b64Header = Buffer.from(JSON.stringify(header)).toString('base64url');

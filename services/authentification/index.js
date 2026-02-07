@@ -54,7 +54,8 @@ async function startServer() {
                 // generate token
                 const header = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString('base64url');
                 const payload = Buffer.from(JSON.stringify({ sub: username, exp: Date.now() + 3600000 })).toString('base64url');
-                const signature = jwtSignHS256(header, payload, "SECRET_:P");
+                const SECRET = process.env.JWT_SECRET || "fallback_secret_for_dev";
+                const signature = jwtSignHS256(header, payload, SECRET);
                 
                 res.writeHead(200);
                 return res.end(JSON.stringify({ token: `${header}.${payload}.${signature}`, username }));
