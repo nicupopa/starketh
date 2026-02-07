@@ -52,6 +52,8 @@ const server = http.createServer(function(request, response) {
                 // VERIFY THE TOKEN
                 const decoded = jwtVerifyHS256(token, SECRET);
                 console.log(`[GATEWAY] Token verified for user: ${decoded.sub}`);
+
+                request.headers['x-user'] = decoded.sub; // attach username
                 
                 proxy.web(request, response, { target: ENGINE_URL });
 

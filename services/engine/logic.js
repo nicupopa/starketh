@@ -37,6 +37,9 @@ const mimeTypes = {
 // Main method, exported at the end of the file. It's the one that will be called when a file is requested.
 function manageRequest(request, response) {
     console.log(`Managing request ${request.url}`);
+
+    const username = request.headers['x-user'] || "Anonymous";
+    console.log(`[GAME ENGINE] Request from user: ${username}`);
     // First let's parse the URL, extract the path, and parse it into an easy-to-use object.
     // We add the baseFrontPath at the beginning to limit the places to search for files.
     const parsedUrl = url.parse(request.url);
@@ -47,7 +50,7 @@ function manageRequest(request, response) {
     const params = new URLSearchParams(parsedUrl.query);
 
     if(parsedUrl.pathname.endsWith('/createGame')) {
-        const game = gameControler.createGame();
+        const game = gameControler.createGame(username);
         response.statusCode = 200;
         response.setHeader('Content-Type', 'application/json');
         console.log("game created and send back", game);

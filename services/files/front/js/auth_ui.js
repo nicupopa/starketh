@@ -96,13 +96,46 @@ const Auth = {
     showGame: function() {
         document.getElementById('auth-screen').style.display = 'none';
         document.getElementById('game-app').style.display = 'block';
+
+        this.updateUI();
     },
 
     showLogin: function() {
         document.getElementById('game-app').style.display = 'none';
         document.getElementById('auth-screen').style.display = 'flex';
-    }
-};
+    },
+
+    // update username in ui
+    updateUI: function() {
+            const username = localStorage.getItem('username');
+            const pseudoElement = document.getElementById('user-pseudo');
+            const profileElement = document.getElementById('user-profile-pic');
+
+            if (username && pseudoElement) {
+                pseudoElement.innerText = username;
+                
+                // add colored circle
+                if(profileElement) {
+                    profileElement.innerText = username.charAt(0).toUpperCase();
+                    profileElement.style.backgroundColor = this.stringToColor(username);
+                    profileElement.style.color = "white";
+                    profileElement.style.display = "flex";
+                    profileElement.style.justifyContent = "center";
+                    profileElement.style.alignItems = "center";
+                    profileElement.style.fontWeight = "bold";
+                }
+            }
+        },
+
+        stringToColor: function(str) {
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) {
+                hash = str.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            const c = (hash & 0x00FFFFFF).toString(16).toUpperCase();
+            return '#' + '00000'.substring(0, 6 - c.length) + c;
+        }
+    };
 
 window.onload = function() {
     Auth.init();

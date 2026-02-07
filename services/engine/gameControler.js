@@ -21,15 +21,19 @@ class GameControler{
         return result;
     }
 
-    createGame(){
-        const player1 = new Player(1, "player1");
-        const player2 = new Player(2, "player2");
+    createGame(playerName){
+        const p1Name = playerName || "Player 1";
+        
+        const player1 = new Player(1, p1Name);
+        const player2 = new Player(2, "Player 2 (Guest)"); // for local play P2 is guest
+        
         var game = new GameStates(new Game(this.numberOfGame, player1.id, player1.name, player2.id, player2.name), player1);
-        console.log("Game number "+ this.numberOfGame + " created",game);
-        this.allGame[this.numberOfGame] = game ;
-        console.log(this.allGame);
+        
+        console.log(`[GAME ENGINE] Created Game #${this.numberOfGame} for user: ${p1Name}`);
+        
+        this.allGame[this.numberOfGame] = game;
         this.numberOfGame++;
-        return game  ;
+        return game;
     }
 
 
