@@ -17,27 +17,28 @@ function jwtSignHS256(header,payload,secret){
 }
 
 
-//send back the token if it verify else throw error 
-function jwtVerifyHS256(token,secret){
+// send back the token if it verify else throw error 
+function jwtVerifyHS256(token, secret){
     var [header64, payload64, signature64] = token.split(".");
-    if(!header64 ||!payload64 ||!signature64){
-        throw new Error("missing argurment in the token to verify it")
+    if(!header64 || !payload64 || !signature64){
+        throw new Error("missing argument in the token to verify it")
     }
-    const header = JSON.parse(decodeBase64url(header64))
-    const payload = JSON.parse(decodeBase64url(payload64))
-    const computeSignature = jwtSignHS256(header,payload,secret);
 
-    if(computeSignature === signature64 ){
-        const date = new Date();
-        const now = Math.floor(Date.now() / 1000);
-        const exp = payload.exp;
-        if(exp < now){
-            throw new Error("token expire");
-        }
-        return token;
-    }else{
-        throw new Error("signature is not the same, header/payload has been modify");
+    // verify the signature using the original strings from the token
+    const computeSignature = jwtSignHS256(header64, payload64, secret);
+
+    if(computeSignature !== signature64){
+        throw new Error("signature is not the same, header/payload has been modified");
     }
+
+    const payload = JSON.parse(decodeBase64url(payload64));
+    
+    const now = Math.floor(Date.now() / 1000);
+    if(payload.exp < now){
+        throw new Error("token expired");
+    }
+    
+    return payload; 
 }
 
 

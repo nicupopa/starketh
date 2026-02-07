@@ -1,43 +1,50 @@
-// The http module contains methods to handle http queries.
 const http = require('http');
 const httpProxy = require('http-proxy');
+const url = require('url');
 
-// We will need a proxy to send requests to the other services.
+const PORT = process.env.PORT || 8000;
+const ENGINE_URL = process.env.ENGINE_URL || "http://engine:8002";
+const FILES_URL = process.env.FILES_URL || "http://files:8001";
+const AUTH_URL = process.env.AUTH_URL || "http://authentification:8003";
+
 const proxy = httpProxy.createProxyServer();
 
-/* The http module contains a createServer function, which takes one argument, which is the function that
-** will be called whenever a new request arrives to the server.
- */
-http.createServer(function (request, response) {
-    // First, let's check the URL to see if it's a REST request or a file request.
-    // We will remove all cases of "../" in the url for security purposes.
-    let filePath = request.url.split("/").filter(function(elem) {
-        return elem !== "..";
-    });
+proxy.on('error', function (err, req, res) {
+    console.error("--- GATEWAY PROXY ERROR ---");
+    console.error(err);
+    res.writeHead(500, { 'Content-Type': 'text/plain' });
+    res.end('Proxy Error: ' + err.message);
+});
 
-    const ENGINE_URL = process.env.ENGINE_URL || "http://engine:8002";
-    const FILES_URL = process.env.FILES_URL || "http://files:8001";
-    const AUTH_URL = process.env.AUTH_URL || "http://authentification:8003";
+const server = http.createServer(function(request, response) {
+    const parsedUrl = url.parse(request.url, true);
+    const path = parsedUrl.pathname;
+    const splitPath = path.split('/');
 
-    try {
-        // If the URL starts by /api, then it's a REST request (you can change that if you want).
-        if (filePath[1] === "api") {
-            //TODO: Add middlewares and call microservices depending on the request.
-            if(filePath[2] === "game") {
-                proxy.web(request, response, {target: ENGINE_URL});
-            }
-            if(filePath[2] === "auth"){
-                proxy.web(request,response,{target: AUTH_URL});
-            }
-        // If it doesn't start by /api, then it's a request for a file.
-        } else {
-            console.log("Request for a file received, transferring to the file service")
-            proxy.web(request, response, {target: FILES_URL});
+    console.log(`[GATEWAY] Received request: ${request.method} ${path}`);
+
+    if (splitPath[1] === "api") {
+        if (splitPath[2] === "game") {
+            console.log(`[GATEWAY] -> Proxying to GAME ENGINE: ${ENGINE_URL}`);
+            proxy.web(request, response, { target: ENGINE_URL });
+        } 
+        else if (splitPath[2] === "auth") {
+            request.url = request.url.replace('/api/auth', '');
+            console.log(`[GATEWAY] -> Proxying to AUTH SERVICE: ${AUTH_URL} (New Path: ${request.url})`);
+            proxy.web(request, response, { target: AUTH_URL });
         }
-    } catch(error) {
-        console.log(`error while processing ${request.url}: ${error}`)
-        response.statusCode = 400;
-        response.end(`Something in your request (${request.url}) is strange...`);
+        else {
+            console.log("[GATEWAY] -> Unknown API path");
+            response.writeHead(404);
+            response.end("Unknown API");
+        }
+    } else {
+        console.log(`[GATEWAY] -> Proxying to FILE SERVER: ${FILES_URL}`);
+        proxy.web(request, response, { target: FILES_URL });
     }
-// For the server to be listening to request, it needs a port, which is set thanks to the listen function.
-}).listen(8000);
+});
+
+server.listen(PORT, () => {
+    console.log(`Gateway listening on port ${PORT}`);
+    console.log(`Routes: /api/game -> ${ENGINE_URL}, /api/auth -> ${AUTH_URL}, * -> ${FILES_URL}`);
+});
