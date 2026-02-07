@@ -240,10 +240,21 @@ const GameRenderer = {
             header.appendChild(btnEnd);
         }
         btnEnd.onclick = async () => {
-            const result = await API.send('endTurn',{
-                gameId:this.idOfMyGame,
+            const result = await API.send('endTurn', {
+                gameId: this.idOfMyGame,
             });
-            if (result) this.render(result);
+
+            if (result) {
+                // check for err
+                if (result.error) {
+                    console.warn("Cannot end turn:", result.error);
+                    alert(result.error);
+                    return; 
+                }
+
+                // only render if valid
+                this.render(result);
+            }
         };
 
         let btnUndo = document.getElementById('btn-undo');
