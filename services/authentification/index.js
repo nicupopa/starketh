@@ -1,10 +1,11 @@
 const http = require('http');
 const { MongoClient } = require('mongodb');
-const { jwtSignHS256 } = require('./auth.js');
+const { jwtSignHS256, jwtVerifyHS256 } = require('./auth.js');
 
-const url = 'mongodb://mongo:27017';
+const url = process.env.MONGO_URL || 'mongodb://mongo:27017';
 const client = new MongoClient(url);
 const dbName = 'starketh';
+const SECRET = process.env.JWT_SECRET || "SECRET_:P";
 
 async function startServer() {
     try {
@@ -16,6 +17,7 @@ async function startServer() {
         http.createServer(async function (req, res) {
             res.setHeader('Access-Control-Allow-Origin', '*');
             res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+            res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
             res.setHeader('Content-Type', 'application/json');
 
             if (req.method === 'OPTIONS') {
@@ -53,13 +55,43 @@ async function startServer() {
                 
                 // generate token
                 const header = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString('base64url');
-                const payload = Buffer.from(JSON.stringify({ sub: username, exp: Date.now() + 3600000 })).toString('base64url');
-                const SECRET = process.env.JWT_SECRET || "fallback_secret_for_dev";
+                const payload = Buffer.from(JSON.stringify({ sub: username, exp: Math.floor(Date.now() / 1000) + 3600 })).toString('base64url');
                 const signature = jwtSignHS256(header, payload, SECRET);
                 
                 res.writeHead(200);
                 return res.end(JSON.stringify({ token: `${header}.${payload}.${signature}`, username }));
             }
+
+            // renew token
+            if (req.url === '/renew' && req.method === 'POST') {
+                const { token } = body;
+                
+                if (!token) {
+                    res.writeHead(400); return res.end(JSON.stringify({ error: "Missing token" }));
+                }
+
+                try {
+                    // verify if old token is valid
+                    const decoded = jwtVerifyHS256(token, SECRET);
+                    const username = decoded.sub;
+
+                    console.log(`Renewing token for: ${username}`);
+
+                    // generate new token w 1h expiration
+                    const header = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString('base64url');
+                    const payload = Buffer.from(JSON.stringify({ sub: username, exp: Math.floor(Date.now() / 1000) + 3600 })).toString('base64url');
+                    const signature = jwtSignHS256(header, payload, SECRET);
+                    
+                    res.writeHead(200);
+                    return res.end(JSON.stringify({ token: `${header}.${payload}.${signature}`, username }));
+
+                } catch (err) {
+                    console.error("Renewal failed:", err.message);
+                    res.writeHead(401); 
+                    return res.end(JSON.stringify({ error: "Cannot renew: Token invalid or expired" }));
+                }
+            }
+
         }).listen(8003);
         console.log('Auth Service listening on 8003');
     } catch (e) {
