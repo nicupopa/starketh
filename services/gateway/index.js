@@ -8,7 +8,11 @@ const ENGINE_URL = process.env.ENGINE_URL || "http://engine:8002";
 const FILES_URL = process.env.FILES_URL || "http://files:8001";
 const AUTH_URL = process.env.AUTH_URL || "http://authentification:8003";
 
-const SECRET = process.env.JWT_SECRET || "SECRET_:P"; 
+const SECRET = process.env.JWT_SECRET;
+
+if (!SECRET) {
+    throw new Error("CRITICAL ERROR: JWT_SECRET is missing");
+}
 
 const proxy = httpProxy.createProxyServer();
 

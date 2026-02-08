@@ -103,7 +103,11 @@ async function handleLogin(body, res) {
         sub: username, 
         exp: Math.floor(Date.now() / 1000) + (60 * 60)
     };
-    const secret = process.env.JWT_SECRET || "fallback_secret_for_dev";
+    const SECRET = process.env.JWT_SECRET;
+
+    if (!SECRET) {
+        throw new Error("CRITICAL ERROR: JWT_SECRET is missing");
+    }
 
     try {
         const b64Header = Buffer.from(JSON.stringify(header)).toString('base64url');

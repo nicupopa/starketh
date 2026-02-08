@@ -5,7 +5,11 @@ const { jwtSignHS256, jwtVerifyHS256 } = require('./auth.js');
 const url = process.env.MONGO_URL || 'mongodb://mongo:27017';
 const client = new MongoClient(url);
 const dbName = 'starketh';
-const SECRET = process.env.JWT_SECRET || "SECRET_:P";
+const SECRET = process.env.JWT_SECRET;
+
+if (!SECRET) {
+    throw new Error("CRITICAL ERROR: JWT_SECRET is missing");
+}
 
 async function startServer() {
     try {
