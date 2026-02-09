@@ -1,0 +1,50 @@
+services:
+  # The Database
+  mongo:
+    image: mongo
+    container_name: mongo_db
+    volumes:
+      - mongo-data:/data/db 
+    networks:
+      - game-network
+
+  # The Game Logic
+  engine:
+    build: ./services/engine
+    container_name: game_engine
+    expose:
+      - "8002" # only accessible inside the network
+    environment:
+      - DB_URI=mongodb://mongo:27017/starketh
+    depends_on:
+      - mongo
+    networks:
+      - game-network
+
+  # The File Server
+  files:
+    build: ./services/files
+    container_name: file_server
+    expose:
+      - "8001" # only accessible inside network
+    networks:
+      - game-network
+
+  # The Gateway
+  gateway:
+    build: ./services/gateway
+    container_name: gateway
+    ports:
+      - "8000:8000"
+    depends_on:
+      - engine
+      - files
+    networks:
+      - game-network
+
+networks:
+  game-network:
+    driver: bridge
+
+volumes:
+  mongo-data:
