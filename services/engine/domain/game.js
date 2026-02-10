@@ -13,12 +13,20 @@ class Game {
     currentPieceId;
 
 
-    constructor(id, player1id, player1name, player2id, player2name){
+    constructor(id, player1id, player1name, player2id, player2name,board=null,pieces= null){
         this.id = id;
         this.player1 = new Player(player1id, player1name);
         this.player2 = new Player(player2id, player2name);
-        this.initialize();
+        if(board == null ){
+            this.initialize();
+        }else{
+            this.board = board ;
+        }
+        if(pieces != null ){
+            this.pieces = pieces ;
+        }
     }
+
 
 
     getBoard(){
