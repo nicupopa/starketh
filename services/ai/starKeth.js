@@ -138,6 +138,10 @@ function initpyramid(pieces,nbOfPiece){
         }
 }
 
+
+//i need to create a game state to send it to my compute with the moove of the opponent to update the board that send back
+//and after i need to compute a move 
+//the problem is that take a lot of time that i don't have .
 function updateBoard(opponentAction){
     const action = opponentAction.action;
     const cell = opponentAction.cell;
@@ -149,23 +153,262 @@ function updateBoard(opponentAction){
     const piece = game.getBoard()[x][y].getPiece();
     switch(action){
         case "MOVE":
+            const moove = findMoovement(x,y,result);
+            appliedMove(piece,moove,game,x,y);
             break;
         case "ROTATE":
             if(result == "CLOCKWISE"){
+                appliedMove(piece,"ROTATELEFT",game,x,y);
+
+            }else{
+                //applie ROTATERIGHT
+                appliedMove(piece,"ROTATERIGHT",game,x,y);
 
             }
             break ;
         case "EXCHANGE":
+            const pieceToChange =  game.getBoard()[result%10+1][result/10+1].getPiece();
+            appliedMove(piece,"EXCHANGE",game,x,y,pieceToChange);
             break;
         case "PLACE":
+            const cell = result.destination;
+            const orientation = translateOrientationInCardinalPoint(result.orientation);
+            var currentOrientation = piece.getOrientation();
+            while(currentOrientation != orientation){
+                appliedMove(piece,"ROTATELEFT",game,x,y);
+                currentOrientation = piece.getOrientation;
+            }
+            appliedMove(piece,"PUT",game,x,y);
             break ;
     }
 }
+
+function findMoovement(x,y,resultcell){
+    const resultx = resultcell%10+1;
+    const resulty = resultcell/10+1;
+    if(resultx!=x){
+        if(resultx < x ){
+            return "LEFT";
+        }else{
+            return "RIGHT";
+        }
+    }else{
+        if(resulty <y  ){
+            return "UP";
+        }else{
+            return "DOWN";
+        }
+    }
+
+}
+
 
 function nextMove(opponentAction){
     updateBoard(opponentAction);
 }
 
+
+
+
+
+function appliedMove(piece, moove, game,x,y,targetPiece){
+    const pieceCase = game.board.getCaseOfPiece(piece);
+    if(pieceCase == null && (moove != "PUT" && moove != "ROTATE_RIGHT" && moove != "ROTATE_LEFT")){
+        console.log("Piece not on board");
+        return false;
+    }
+
+    switch(moove){
+        case "UP":
+            if(pieceCase.getY() > 0 && pieceCase.getY() < game.board.getLengthBoard() ){
+                const targetCase = game.board.getCases(pieceCase.getX(), pieceCase.getY() - 1);
+                if(targetCase.getPiece() == null){
+                    targetCase.setPiece(piece);
+                    pieceCase.setPiece(null);
+                    console.log("Move UP applied");
+                    return true;
+                }else{
+                    console.log("Case occupied");
+                    return false;
+                }
+            }else{
+                console.log("Out of board with UP");
+                return false;
+            }
+            break;
+        case "DOWN":
+            if(pieceCase.getY() >= 1 && pieceCase.getY() < game.board.getLengthBoard() - 1){
+                const targetCase = game.board.getCases(pieceCase.getX(), pieceCase.getY() + 1);
+                if(targetCase.getPiece() == null){
+                    targetCase.setPiece(piece);
+                    pieceCase.setPiece(null);
+                    console.log("Move DOWN applied");
+                    return true;
+                }else{
+                    console.log("Case occupied");
+                    return false;
+                }
+            }else{
+                console.log("Out of board with DOWN");
+                return false;
+            }
+            break;
+        case "LEFT":
+            if(pieceCase.getX() > 0 && pieceCase.getX() < game.board.getLengthBoard() ){
+                const targetCase = game.board.getCases(pieceCase.getX() - 1, pieceCase.getY());
+                if(targetCase.getPiece() == null){
+                    targetCase.setPiece(piece);
+                    pieceCase.setPiece(null);
+                    console.log("Move LEFT applied");
+                    return true;
+                }else{
+                    console.log("Case occupied");
+                    return false;
+                }
+            }else{
+                console.log("Out of board with LEFT");
+                return false;
+            }
+            break;
+        case "RIGHT":
+            if(pieceCase.getX() >= 0 && pieceCase.getX() < game.board.getLengthBoard()-1){
+                const targetCase = game.board.getCases(pieceCase.getX() + 1, pieceCase.getY());
+                if(targetCase.getPiece() == null){
+                    targetCase.setPiece(piece);
+                    pieceCase.setPiece(null);
+                    console.log("Move RIGHT applied");
+                    return true;
+                }else{
+                    console.log("Case occupied");
+                    return false;
+                }
+            }else{
+                console.log("Out of board with RIGHT");
+                return false;
+            }
+            break;
+        case "ROTATE_LEFT":
+            const newOrientation = findOrientation(piece, "LEFT");
+            piece.setOrientation(newOrientation);
+            console.log("Rotate LEFT applied new orientation: "+newOrientation);
+            return true;
+        case "ROTATE_RIGHT":
+            const newOrientationR = findOrientation(piece, "RIGHT");
+            piece.setOrientation(newOrientationR);
+            console.log("Rotate RIGHT applied new orientation: "+newOrientationR);
+            return true;
+
+        case "EXCHANGE" : 
+            const c = game.getBoard().getCaseOfPiece(piece);
+            const targetC = game.getCaseOfPiece(targetPiece);
+            targetC.setPiece(piece);
+            c.setPiece(targetPiece);
+            
+        case "SWAP_WITH_SCARAB":
+
+            
+                for(let y=0; y<game.board.height; y++){
+                    for(let x=0; x<game.board.width; x++){
+                        const targetCase = game.board.getCases(x, y);
+                        const targetPiece = targetCase.getPiece();
+                        if(targetPiece != null && targetPiece.name.includes("Scarab") && targetPiece.ownerId == piece.ownerId){
+                            //swap
+                            targetCase.setPiece(piece);
+                            pieceCase.setPiece(targetPiece);
+                            //set cooldown but need rework because in ai 
+                            //gameState.setCooldowns(piece.getId(), 8);
+                            //gameState.setCooldowns(targetPiece.getId(), 8);
+                            //if(piece.name.includes("Sphinx")){
+                            //    console.log("Sphinx swapped with Scarab");
+                            //    gameState.setCooldowns(piece.getId(),1);
+                            //}
+                            console.log("Swap with Scarab applied");
+                            return true;
+                        }
+                    }
+                }
+                console.log("No scarab to swap with");
+                return false;
+            
+        case "SWAP_WITH_PHARAON" : 
+        case "PUT":
+            
+                const targetCase = game.board.getCases(x, y);
+                if(targetCase.getPiece() == null && !adjacenteToSphinx(targetCase,game) && !adjacenteToPharaon(targetCase,game)){
+                    targetCase.setPiece(piece);
+                    console.log("Piece placed on board at x:"+x+" y:"+y);
+                    game.pieces.find(p => p.id === piece.id).onBoard = true;
+                    return true;
+                }else{
+                    if(adjacenteToSphinx(targetCase,game)){
+                        console.log("cannot place pyramid next to Sphinx");
+                    }
+                    if(adjacenteToPharaon(targetCase,game)){
+                        console.log("cannot place pyramid next to Pharon");
+                    }
+                    console.log("Case occupied");
+                    return false;
+                }
+            
+        default:
+            console.log("Invalid move");
+            return false;
+    }
+}
+
+
+    function adjacenteToSphinx(targetCase,game){
+        var isAdjacent = false ;
+        for (const piece of game.pieces) {
+        if (piece.name.includes("Sphinx")) {
+            const sphinxcase = game.getBoard().getCaseOfPiece(piece);
+            if(((sphinxcase.x + 1) == targetCase.x && sphinxcase.y == targetCase.y)||
+            ((sphinxcase.x - 1) == targetCase.x && sphinxcase.y == targetCase.y) ||
+            ((sphinxcase.y + 1) == targetCase.y && sphinxcase.x == targetCase.x) ||
+            ((sphinxcase.y - 1) == targetCase.y && sphinxcase.y == targetCase.y )){
+            isAdjacent = true;
+            }
+
+        if (isAdjacent ) {
+          return true;
+            }
+        }
+        }
+        return false;
+    }
+
+    function adjacenteToPharaon(targetCase,game){
+     var isAdjacent = false ;
+      for (const piece of game.pieces) {
+        if (piece.name.includes("Pharaoh")) {
+            const pharaohcase = game.getBoard().getCaseOfPiece(piece);
+            if(((pharaohcase.x + 1) == targetCase.x && pharaohcase.y == targetCase.y)||
+            ((pharaohcase.x - 1) == targetCase.x && pharaohcase.y == targetCase.y) ||
+            ((pharaohcase.y + 1) == targetCase.y && pharaohcase.x == targetCase.x) ||
+            ((pharaohcase.y - 1) == targetCase.y && pharaohcase.y == targetCase.y )){
+            isAdjacent = true;
+            }
+        if (isAdjacent) {
+          return true;
+            }
+        }
+        }
+        return false;
+    }
+
+
+
+
+function findOrientation(piece, direction){
+        const orientations = ["N","E","S","W"];
+        let index = orientations.indexOf(piece.orientation);
+        if(direction == "LEFT"){
+            index = (index - 1 + orientations.length) % orientations.length;
+        }else if(direction == "RIGHT"){
+            index = (index + 1) % orientations.length;
+        }
+        return orientations[index];
+    }
 
 module.export= {setup,nextMove};
 
