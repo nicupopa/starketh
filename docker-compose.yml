@@ -21,6 +21,16 @@ services:
     networks:
       - game-network
 
+  ai:
+    build: ./services/ai
+    container_name: ai
+    expose: 
+      - "8004"
+    depends_on:
+      - engine
+    networks:
+      - game-network
+
   # The File Server
   files:
     build: ./services/files
@@ -41,6 +51,8 @@ services:
       - files
     networks:
       - game-network
+
+
 
 networks:
   game-network:
