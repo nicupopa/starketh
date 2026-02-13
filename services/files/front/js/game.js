@@ -45,11 +45,12 @@ const GameRenderer = {
                             pieceElement.classList.add('imgForGame');
                             console.log("render de pyramid");
                             break;
-                        //case "Scarab":
-                        //    pieceElement = document.createElement('img');
-                        //    pieceElement.src = cellData.piece.ownerId === 1 ? "../assets/scarabRouge.png" : "../assets/scarabBleu.png";
-                        //    pieceElement.classList.add('piece');
-                        //    pieceElement.classList.add('imgForGame');
+                        case "Scarab":
+                            pieceElement = document.createElement('img');
+                            pieceElement.src = cellData.piece.ownerId === 1 ? "../assets/scarabRouge.png" : "../assets/scarabBleu.png";
+                            pieceElement.classList.add('piece');
+                            pieceElement.classList.add('imgForGame');
+                            break;
                         case "Anubis":
                             pieceElement = document.createElement('img');
                             pieceElement.src = cellData.piece.ownerId === 1 ? "../assets/anubisRouge.png" : "../assets/anubisBleu.png";
@@ -57,11 +58,12 @@ const GameRenderer = {
                             pieceElement.classList.add('imgForGame');
                             console.log("render de anubis");
                             break;
-                        //case "Pharaoh":
-                        //    pieceElement = document.createElement('img');
-                        //    pieceElement.src = cellData.piece.ownerId === 1 ? "../assets/anubisRouge.png" : "../assets/anubisBleu.png";
-                        //    pieceElement.classList.add('piece');
-                        //    pieceElement.classList.add('imgForGame');
+                        case "Pharaoh":
+                            pieceElement = document.createElement('img');
+                            pieceElement.src = cellData.piece.ownerId === 1 ? "../assets/pharaohRouge.png" : "../assets/pharaohBleu.png";
+                            pieceElement.classList.add('piece');
+                            pieceElement.classList.add('imgForGame');
+                            break;
                         case "Sphinx":
                             pieceElement = document.createElement('img');
                             pieceElement.src = cellData.piece.ownerId === 1 ? "../assets/sphinxRouge.png" : "../assets/sphinxBleu.png";
@@ -310,7 +312,11 @@ const GameRenderer = {
             const result = await API.send('endTurn',{
                 gameId:this.idOfMyGame,
             });
-            if (result) this.render(result);
+            if (result) 
+                this.selectedReservePiece = null ;
+                this.selectedReservePieceRepresentation = null ;
+                this.selected = null
+                this.render(result);
         };
 
         let btnUndo = document.getElementById('btn-undo');

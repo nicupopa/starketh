@@ -85,7 +85,7 @@ class Game {
             var pharaoh = new Pharaoh(this.currentPieceId++,"Pharaoh", this.player1.id, "N");
             this.pieces.push(pharaoh);
             this.board.getCases(idColone, 2).setPiece(pharaoh);
-            pharaoh = new Pharaoh(this.currentPieceId++,"Pharaoh", this.player2.id, "S");
+            pharaoh = new Pharaoh(this.currentPieceId++,"Pharaoh", this.player2.id, "N");
             this.pieces.push(pharaoh);
             this.board.getCases(this.board.getLengthBoard()-1-idColone, 7).setPiece(pharaoh);
             return idColone;
