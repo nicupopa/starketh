@@ -400,7 +400,10 @@ const GameStates = require("./gameStates");
                 return {gameState: currentGameState, laserIsStop: false, removedPiece: null, laserOrientation: newlaserOrientation};
                 break;
             case "Pyramid":
-                newlaserOrientation = piece.getOtherOrientation(laserOrientation);
+                const sideHit = oppositeOrientation(laserOrientation)
+                newlaserOrientation = piece.getOtherOrientation(sideHit);
+                console.log("laser orientation",laserOrientation,"new laser orientation",newlaserOrientation);
+
                 if(newlaserOrientation != null){
                     console.log("Pyramid hit by laser reflecting laser to "+newlaserOrientation);
                     return {gameState: currentGameState, laserIsStop: false, removedPiece: null, laserOrientation: newlaserOrientation};

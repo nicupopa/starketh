@@ -205,6 +205,14 @@ function findMoovement(x,y,resultcell){
 
 function nextMove(opponentAction){
     updateBoard(opponentAction);
+    //then i need to return the action that i want to play 
+    //generic moove in case of no time to compute 
+
+    const result = {action:"PLACE",
+                    cell:-1,
+                    result:{destination: Cell, orientation: 99}
+    }
+    return result;
 }
 
 

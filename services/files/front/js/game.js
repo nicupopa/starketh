@@ -35,16 +35,29 @@ const GameRenderer = {
 
                 const cellData = grid[y][x];
                 if (cellData.piece) {
-                    const pieceElement = document.createElement('div');
-                    pieceElement.classList.add('piece');
-                    pieceElement.classList.add(cellData.piece.ownerId === 1 ? 'player-1' : 'player-2');
+                    var pieceElement;
+                    switch(cellData.piece.type){
+                        case "Pyramid":
+                            pieceElement = document.createElement('img');
+                            pieceElement.src = cellData.piece.ownerId === 1 ? "../assets/pyramideRouge.png" : "../assets/pyramideBleu.png";
+                            pieceElement.classList.add('piece');
+                            pieceElement.classList.add('imgForGame');
+                            break;
+                        default : 
+                            pieceElement = document.createElement('div');
+                            console.log(cellData.piece.name);
+                            pieceElement.classList.add('piece');
+                            pieceElement.classList.add(cellData.piece.ownerId === 1 ? 'player-1' : 'player-2');
+                            pieceElement.innerText = cellData.piece.name.substring(0, 2);
+                    }
                     
-                    pieceElement.innerText = cellData.piece.name.substring(0, 2);
+
+                    
                     pieceElement.dataset.id = cellData.piece.id; 
                     
                     pieceElement.dataset.owner = cellData.piece.ownerId;
 
-                    const orientation = cellData.piece.orientation || "N";
+                    const orientation = cellData.piece.orientation;
                     
                     // debug
                     if(cellData.piece.name.includes("Sphinx")) {
@@ -55,7 +68,6 @@ const GameRenderer = {
                     if (orientation === "E") rotation = 90;
                     else if (orientation === "S") rotation = 180;
                     else if (orientation === "W") rotation = 270;
-                    
                     pieceElement.style.transform = `rotate(${rotation}deg)`;
 
                     caseElement.appendChild(pieceElement);
@@ -104,16 +116,19 @@ const GameRenderer = {
         for(let i = 0; i < slotLeft.length; i++){
             slotLeft[i].innerHTML = '';
             if(pieceOnReservePlayer1[i]){
-                const pieceElement = document.createElement('div');
+                const pieceElement = document.createElement('img');
+                pieceElement.src ="../assets/pyramideRouge.png";
+                pieceElement.classList.add('imgForGame');
                 pieceElement.classList.add('piece');
-                pieceElement.classList.add('player-1');
-                pieceElement.innerText = pieceOnReservePlayer1[i].name.substring(0, 2);
+                //pieceElement.classList.add('player-1');
+                //pieceElement.innerText = pieceOnReservePlayer1[i].name.substring(0, 2);
                 pieceElement.dataset.id = pieceOnReservePlayer1[i].id;
-                const orientation = pieceOnReservePlayer1[i].orientation || "N";
+                const orientation = pieceOnReservePlayer1[i].orientation ;
                 let rotation = 0;
                 if (orientation === "E") rotation = 90;
                 else if (orientation === "S") rotation = 180;
                 else if (orientation === "W") rotation = 270;
+                pieceElement.style.transform = `rotate(${rotation}deg)`;
                 pieceElement.style.transform = `rotate(${rotation}deg)`;
                 slotLeft[i].appendChild(pieceElement);
                 pieceElement.addEventListener('click', () => {
@@ -153,12 +168,15 @@ const GameRenderer = {
         for(let i = 0; i < slotRight.length; i++){
             slotRight[i].innerHTML = '';
             if(pieceOnReservePlayer2[i]){
-                const pieceElement = document.createElement('div');
+                const pieceElement = document.createElement('img');
+                pieceElement.src ="../assets/pyramideBleu.png";
+                pieceElement.classList.add('imgForGame');
+
                 pieceElement.classList.add('piece');
-                pieceElement.classList.add('player-2');
-                pieceElement.innerText = pieceOnReservePlayer2[i].name.substring(0, 2);
+                //pieceElement.classList.add('player-2');
+                //pieceElement.innerText = pieceOnReservePlayer2[i].name.substring(0, 2);
                 pieceElement.dataset.id = pieceOnReservePlayer2[i].id;
-                const orientation = pieceOnReservePlayer2[i].orientation || "N";
+                const orientation = pieceOnReservePlayer2[i].orientation ;
                 let rotation = 0;
                 if (orientation === "E") rotation = 90;
                 else if (orientation === "S") rotation = 180;
@@ -166,6 +184,7 @@ const GameRenderer = {
                 pieceElement.style.transform = `rotate(${rotation}deg)`;
                 slotRight[i].appendChild(pieceElement);
                 pieceElement.addEventListener('click', () => {
+                    console.log("bien cicker sur ma p")
                     if(pieceOnReservePlayer2[i].ownerId == this.currentPlayerId){
                         if(this.selectedReservePiece == pieceOnReservePlayer2[i]){
                             pieceElement.classList.remove('selected-piece')

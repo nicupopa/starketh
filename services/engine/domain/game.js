@@ -129,7 +129,7 @@ class Game {
     initPyramids(){
         for(let i = 0; i < 2; i++){    
             for(let j = 0; j < 7; j++){
-                var pyramid = new Pyramid(this.currentPieceId++,"Pyramid", this["player"+(i+1)].id, null, "N");
+                var pyramid = new Pyramid(this.currentPieceId++,"Pyramid", this["player"+(i+1)].id, "W");
                 this.pieces.push(pyramid);
             }
         }
