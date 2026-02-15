@@ -1,6 +1,7 @@
 const http = require('http');
 const { MongoClient } = require('mongodb');
 const jwt = require('jsonwebtoken');
+const bcrypt = require('bcrypt');
 
 const url = process.env.MONGO_URL || 'mongodb://mongo:27017';
 const client = new MongoClient(url);
@@ -22,7 +23,7 @@ async function startServer() {
             res.setHeader('Access-Control-Allow-Origin', req.headers.origin || '*');
             res.setHeader('Access-Control-Allow-Methods', 'POST, GET, OPTIONS');
             res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-            res.setHeader('Access-Control-Allow-Credentials', 'true'); 
+            res.setHeader('Access-Control-Allow-Credentials', 'true');
             res.setHeader('Content-Type', 'application/json');
 
             if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
@@ -31,7 +32,6 @@ async function startServer() {
             for await (const chunk of req) { buffers.push(chunk); }
             const body = buffers.length ? JSON.parse(Buffer.concat(buffers).toString()) : {};
 
-            // HELPER: Parse Cookies
             const getCookie = (name) => {
                 const cookieHeader = req.headers.cookie;
                 if (!cookieHeader) return null;
@@ -40,35 +40,56 @@ async function startServer() {
                 return cookie ? cookie.split('=')[1] : null;
             };
 
+
             // REGISTER
             if (req.url === '/register' && req.method === 'POST') {
                 const { username, password } = body;
                 if (!username || !password) {
                     res.writeHead(400); return res.end(JSON.stringify({ error: "Missing info" }));
                 }
+                
+                // Check if user exists
                 const existing = await usersCollection.findOne({ username });
                 if (existing) {
                     res.writeHead(409); return res.end(JSON.stringify({ error: "User exists" }));
                 }
-                await usersCollection.insertOne({ username, password });
-                res.writeHead(201); return res.end(JSON.stringify({ message: "User created" }));
+
+                // HASH THE PASS
+                try {
+                    const hashedPassword = await bcrypt.hash(password, 10);
+                    
+                    // save pass
+                    await usersCollection.insertOne({ username, password: hashedPassword });
+                    
+                    res.writeHead(201); return res.end(JSON.stringify({ message: "User created" }));
+                } catch (err) {
+                    console.error(err);
+                    res.writeHead(500); return res.end(JSON.stringify({ error: "Error creating user" }));
+                }
             }
 
             // LOGIN
             if (req.url === '/login' && req.method === 'POST') {
                 const { username, password } = body;
-                const user = await usersCollection.findOne({ username, password });
+
+                // find by username
+                const user = await usersCollection.findOne({ username });
+                
                 if (!user) {
                     res.writeHead(401); return res.end(JSON.stringify({ error: "Invalid credentials" }));
                 }
 
-                // Create Access Token
-                const accessToken = jwt.sign({ sub: username }, SECRET, { expiresIn: '1h' });
+                // compare pass w stored hash
+                const match = await bcrypt.compare(password, user.password);
 
-                // Create Refresh Token
+                if (!match) {
+                    res.writeHead(401); return res.end(JSON.stringify({ error: "Invalid credentials" }));
+                }
+
+                // issue tokens
+                const accessToken = jwt.sign({ sub: username }, SECRET, { expiresIn: '1h' });
                 const refreshToken = jwt.sign({ sub: username }, REFRESH_SECRET, { expiresIn: '7d' });
 
-                // Set Refresh Token in HttpOnly Cookie
                 res.setHeader('Set-Cookie', `jwt=${refreshToken}; HttpOnly; Path=/; Max-Age=604800; SameSite=Lax`);
 
                 res.writeHead(200);
@@ -78,32 +99,21 @@ async function startServer() {
             // RENEW
             if (req.url === '/renew' && (req.method === 'POST' || req.method === 'GET')) {
                 const refreshToken = getCookie('jwt');
-
                 if (!refreshToken) {
                     res.writeHead(401); return res.end(JSON.stringify({ error: "No refresh token found" }));
                 }
-
                 try {
-                    // Verify Refresh Token
                     const decoded = jwt.verify(refreshToken, REFRESH_SECRET);
-                    
-                    // Issue NEW Access Token
                     const newAccessToken = jwt.sign({ sub: decoded.sub }, SECRET, { expiresIn: '1h' });
-
-                    console.log(`[AUTH] Renewed access token for ${decoded.sub}`);
-                    
                     res.writeHead(200);
                     return res.end(JSON.stringify({ token: newAccessToken, username: decoded.sub }));
                 } catch (err) {
-                    console.error("Renewal failed:", err.message);
-                    res.writeHead(403); 
-                    return res.end(JSON.stringify({ error: "Invalid refresh token" }));
+                    res.writeHead(403); return res.end(JSON.stringify({ error: "Invalid refresh token" }));
                 }
             }
 
             // LOGOUT
             if (req.url === '/logout' && req.method === 'POST') {
-                // Clear the cookie
                 res.setHeader('Set-Cookie', `jwt=; HttpOnly; Path=/; Max-Age=0;`);
                 res.writeHead(200);
                 return res.end(JSON.stringify({ message: "Logged out" }));
