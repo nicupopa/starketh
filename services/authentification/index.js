@@ -44,6 +44,13 @@ async function startServer() {
             // REGISTER
             if (req.url === '/register' && req.method === 'POST') {
                 const { username, password } = body;
+                
+                // validate input
+                if (typeof username !== 'string' || typeof password !== 'string') {
+                    res.writeHead(400); 
+                    return res.end(JSON.stringify({ error: "Invalid input format" }));
+                }
+
                 if (!username || !password) {
                     res.writeHead(400); return res.end(JSON.stringify({ error: "Missing info" }));
                 }
@@ -71,6 +78,11 @@ async function startServer() {
             // LOGIN
             if (req.url === '/login' && req.method === 'POST') {
                 const { username, password } = body;
+
+                if (typeof username !== 'string' || typeof password !== 'string') {
+                    res.writeHead(400); 
+                    return res.end(JSON.stringify({ error: "Invalid input format" }));
+                }
 
                 // find by username
                 const user = await usersCollection.findOne({ username });
