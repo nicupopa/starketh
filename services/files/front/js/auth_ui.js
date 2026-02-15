@@ -1,12 +1,18 @@
+window.currentAccessToken = null;
+window.currentUser = null;
+
 const Auth = {
     loginUrl: '/api/auth/login',
     registerUrl: '/api/auth/register',
     renewUrl: '/api/auth/renew',
+    logoutUrl: '/api/auth/logout',
     renewalTimer: null,
 
-    init: function() {
-        const token = localStorage.getItem('token');
-        if (token) {
+    init: async function() {
+        // try to get a token using the HttpOnly Cookie
+        await this.checkAndRenew();
+
+        if (window.currentAccessToken) {
             this.showGame();
         } else {
             this.showLogin();
@@ -35,14 +41,16 @@ const Auth = {
             const response = await fetch(this.loginUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ username, password })
+                body: JSON.stringify({ username, password }),
+                credentials: 'include' // for cookies
             });
 
             const data = await response.json();
 
             if (response.ok) {
-                localStorage.setItem('token', data.token);
-                localStorage.setItem('username', data.username);
+                // store in MEMORY only
+                window.currentAccessToken = data.token;
+                window.currentUser = data.username;
                 this.showGame();
             } else {
                 errorMsg.innerText = data.error || "Login failed";
@@ -78,55 +86,47 @@ const Auth = {
         }
     },
 
-    // token renewal logic
-    startRenewalLoop: function() {
-        if (this.renewalTimer) clearInterval(this.renewalTimer);
-
-        // check every 60s
-        this.renewalTimer = setInterval(() => {
-            this.checkAndRenew();
-        }, 60000); 
-    },
-
     checkAndRenew: async function() {
-        const token = localStorage.getItem('token');
-        if (!token) return;
-
-        // find expiration
         try {
-            const payload = JSON.parse(atob(token.split('.')[1]));
-            const expTime = payload.exp * 1000;
-            const timeLeft = expTime - Date.now();
+            const response = await fetch(this.renewUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include'
+            });
 
-            console.log(`[AUTH] Token expires in ${Math.floor(timeLeft / 60000)} minutes`);
-
-            // less than 15 mins left = renew
-            if (timeLeft < 15 * 60 * 1000) { 
-                console.log("[AUTH] Token is expiring soon. Renewing...");
-                
-                const response = await fetch(this.renewUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ token: token })
-                });
-
-                if (response.ok) {
-                    const data = await response.json();
-                    localStorage.setItem('token', data.token);
-                    console.log("[AUTH] Token renewed successfully!");
-                } else {
-                    console.warn("[AUTH] Failed to renew token.");
-                }
+            if (response.ok) {
+                const data = await response.json();
+                window.currentAccessToken = data.token;
+                window.currentUser = data.username;
+                console.log("[AUTH] Token renewed successfully via Cookie");
+                return true;
+            } else {
+                console.warn("[AUTH] No valid session found.");
+                return false;
             }
         } catch (e) {
             console.error("[AUTH] Error checking token:", e);
+            return false;
         }
     },
 
-    logout: function() {
+    startRenewalLoop: function() {
         if (this.renewalTimer) clearInterval(this.renewalTimer);
-        localStorage.removeItem('token');
-        localStorage.removeItem('username');
+
+        this.renewalTimer = setInterval(async () => {
+            console.log("[AUTH] Performing scheduled refresh...");
+            await this.checkAndRenew();
+        }, 50 * 60 * 1000); 
+    },
+
+    logout: async function() {
+        if (this.renewalTimer) clearInterval(this.renewalTimer);
+        
+        // call backend
+        await fetch(this.logoutUrl, { method: 'POST', credentials: 'include' });
+
+        window.currentAccessToken = null;
+        window.currentUser = null;
         location.reload(); 
     },
 
@@ -143,13 +143,11 @@ const Auth = {
         document.getElementById('auth-screen').style.display = 'flex';
     },
 
-    // update username in ui
     updateUI: function() {
-        const username = localStorage.getItem('username');
+        const username = window.currentUser;
         const pseudoElement = document.getElementById('user-pseudo');
         const profileElement = document.getElementById('user-profile-pic');
         
-        // add colored circle
         if (username && pseudoElement) {
             pseudoElement.innerText = username;
             if(profileElement) {

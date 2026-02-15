@@ -4,7 +4,7 @@ services:
     image: mongo
     container_name: mongo_db
     volumes:
-      - mongo-data:/data/db 
+      - mongo-data:/data/db
     networks:
       - game-network
 

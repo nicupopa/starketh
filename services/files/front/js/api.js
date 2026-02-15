@@ -1,10 +1,9 @@
 const API = {
     send: async function(action, params = {}) {
         try {
-            // getthe token
-            const token = localStorage.getItem('token');
+            // GET TOKEN FROM MEMORY
+            const token = window.currentAccessToken;
 
-            // make headers
             const headers = {
                 'Content-Type': 'application/json'
             };
@@ -13,34 +12,29 @@ const API = {
                 headers['Authorization'] = `Bearer ${token}`;
             }
 
-            // build url
             const queryString = new URLSearchParams(params).toString();
             const url = `/api/game/${action}?${queryString}`;
             
-            console.log(`API: Sending Command -> ${url}`);
-            
-            // update headers in fetch
             const response = await fetch(url, {
                 method: 'GET',
                 headers: headers
             });
 
-            // handle invalid tokens
             if (response.status === 401) {
-                console.warn("API: Unauthorized! Token might be expired.");
-                alert("Session expired. Please login again.");
+                console.warn("API: Unauthorized! Access Token expired.");
                 
-                // logout
-                if (typeof Auth !== 'undefined') {
-                    Auth.logout(); 
+                // renew
+                const renewed = await Auth.checkAndRenew();
+                if (renewed) {
+                    headers['Authorization'] = `Bearer ${window.currentAccessToken}`;
+                    const retryResponse = await fetch(url, { method: 'GET', headers: headers });
+                    return await retryResponse.json();
                 } else {
-                    localStorage.removeItem('token');
-                    location.reload();
+                    Auth.logout();
+                    return null;
                 }
-                return null;
             }
 
-            console.log(response);
             return await response.json();
 
         } catch (error) {
