@@ -5,8 +5,9 @@ const fs = require('fs');
 // path is used only for its parse method, which creates an object containing useful information about the path.
 const path = require('path');
 
+const ai = require("./starKeth.js");
 
-const baseFrontPath = '/api/game';
+const baseFrontPath = '/api/ai';
 function manageRequest(request, response) {
     console.log(`Managing request ${request.url}`);
     // First let's parse the URL, extract the path, and parse it into an easy-to-use object.
@@ -17,6 +18,16 @@ function manageRequest(request, response) {
     // Uncomment the line below if you want to check in the console what url.parse() and path.parse() create.
     console.log(parsedUrl, pathName, path.parse(pathName));
     const params = new URLSearchParams(parsedUrl.query);
+    if(parsedUrl.pathname.endsWith("/setup")){
+        try{
+            const dico = params.get('setupDictionnary');
+            ai.setup(dico);
+            response.end();
+        }catch(error){
+            return error.message();
+        }
+
+    }
 
     
 }

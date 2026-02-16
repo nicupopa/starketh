@@ -12,6 +12,8 @@ services:
   engine:
     build: ./services/engine
     container_name: game_engine
+    volumes:
+      - ./services/shared/domain:/app/shared/domain
     expose:
       - "8002" # only accessible inside the network
     environment:
@@ -24,6 +26,8 @@ services:
   ai:
     build: ./services/ai
     container_name: ai
+    volumes:
+      - ./services/shared/domain:/app/shared/domain
     expose: 
       - "8004"
     depends_on:

@@ -1,8 +1,8 @@
-const Board = require('../engine/domain/board.js');
-const Piece = require('../engine/domain/piece.js');
-const Case = require('../engine/domain/case.js');
-const Game = require('../engine/domain/game.js');
-const Player = require('../engine/domain/player.js');
+const Board = require('/app/shared/domain/board.js');
+const Piece = require('/app/shared/domain/piece.js');
+const Case = require('/app/shared/domain/case.js');
+const Game = require('/app/shared/domain/game.js');
+const Player = require('/app/shared/domain/player.js');
 
 const board = new Board();
 var game ;
@@ -38,6 +38,7 @@ function setup(initialPositions, isFirstPlayer){
                 break;
             default :
                 console.log("type of piece unknow");
+                throw new Error("type not handle buy the setup");
         }
     }
 
