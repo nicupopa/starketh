@@ -61,13 +61,13 @@ function manageRequest(request, response) {
         const id = params.get('gameId');
         const x = params.get('x') ? parseInt(params.get('x')) : null;
         const y = params.get('y') ? parseInt(params.get('y')) : null;
+        if(!id ){
+            throw new Error("cannot make a move without game id");
+        }
         console.log("query"+parsedUrl.query);
         console.log("la piece :"+piece, "want to do this :"+moove);
         if(x !== null && y !== null){
             console.log("at position x:"+x+" y:"+y);
-            response.statusCode = 400;
-            response.setHeader('Content-Type', 'application/json');
-            response.end(JSON.stringify(gameControler.getGameState(id)));
         }
         const newState = gameControler.makeMove(piece, moove, x, y,id);
         response.statusCode = 200;
