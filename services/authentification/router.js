@@ -1,0 +1,73 @@
+const logic = require('./logic.js');
+
+async function handleRequest(req, res, body) {
+    
+    const getCookie = (name) => {
+        const cookieHeader = req.headers.cookie;
+        if (!cookieHeader) return null;
+        const cookies = cookieHeader.split(';').map(c => c.trim());
+        const cookie = cookies.find(c => c.startsWith(name + '='));
+        return cookie ? cookie.split('=')[1] : null;
+    };
+
+    try {
+
+        // REGISTER
+        if (req.url === '/register' && req.method === 'POST') {
+            const result = await logic.registerUser(body.username, body.password);
+            res.writeHead(201);
+            res.end(JSON.stringify(result));
+        }
+
+        // LOGIN
+        else if (req.url === '/login' && req.method === 'POST') {
+            const { accessToken, refreshToken, username } = await logic.loginUser(body.username, body.password);
+            
+            // set secure cookie
+            res.setHeader('Set-Cookie', `jwt=${refreshToken}; HttpOnly; Path=/; Max-Age=604800; SameSite=Lax`);
+            
+            res.writeHead(200);
+            res.end(JSON.stringify({ token: accessToken, username }));
+        }
+
+        // RENEW
+        else if (req.url === '/renew' && (req.method === 'POST' || req.method === 'GET')) {
+            const cookieToken = getCookie('jwt');
+            const result = logic.renewToken(cookieToken);
+            res.writeHead(200);
+            res.end(JSON.stringify(result));
+        }
+
+        // LOGOUT
+        else if (req.url === '/logout' && req.method === 'POST') {
+            res.setHeader('Set-Cookie', `jwt=; HttpOnly; Path=/; Max-Age=0;`);
+            res.writeHead(200);
+            res.end(JSON.stringify({ message: "Logged out" }));
+        }
+
+        // 404 not found
+        else {
+            res.writeHead(404);
+            res.end(JSON.stringify({ error: "Route not found" }));
+        }
+
+    } catch (err) {
+        console.error("Error processing request:", err.message);
+        
+        // errors
+        if (err.message === "Invalid credentials" || err.message === "Invalid refresh token") {
+            res.writeHead(401);
+        } else if (err.message === "User exists") {
+            res.writeHead(409);
+        } else if (err.message === "Invalid input format" || err.message === "Missing info") {
+            res.writeHead(400);
+        } else if (err.message === "Database not initialized") {
+            res.writeHead(503);
+        } else {
+            res.writeHead(500);
+        }
+        res.end(JSON.stringify({ error: err.message }));
+    }
+}
+
+module.exports = { handleRequest };

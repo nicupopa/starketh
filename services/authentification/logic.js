@@ -1,14 +1,20 @@
 const { MongoClient } = require('mongodb');
-const { jwtSignHS256 } = require('./auth.js');
+const jwt = require('jsonwebtoken');
+const bcrypt = require('bcrypt');
 
-// connection
-const url = 'mongodb://mongo:27017';
+const url = process.env.MONGO_URL || 'mongodb://mongo:27017';
 const client = new MongoClient(url);
 const dbName = 'starketh';
 
+const SECRET = process.env.JWT_SECRET;
+const REFRESH_SECRET = process.env.JWT_SECRET + "_REFRESH";
+
 let usersCollection = null;
 
-// initialize database connection
+if (!SECRET) {
+    throw new Error("CRITICAL ERROR: JWT_SECRET is missing");
+}
+
 async function init() {
     try {
         await client.connect();
@@ -20,109 +26,58 @@ async function init() {
     }
 }
 
-// main handler
-async function manage(req, res) {
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-    res.setHeader('Content-Type', 'application/json');
-
-    if (req.method === 'OPTIONS') {
-        res.writeHead(204);
-        res.end();
-        return;
+async function registerUser(username, password) {
+    if (typeof username !== 'string' || typeof password !== 'string') {
+        throw new Error("Invalid input format");
     }
+    if (!username || !password) throw new Error("Missing info");
 
-    // parser
-    const buffers = [];
-    for await (const chunk of req) {
-        buffers.push(chunk);
-    }
-    const body = buffers.length ? JSON.parse(Buffer.concat(buffers).toString()) : {};
-
-    // routes
-    try {
-        if (req.url === '/register' && req.method === 'POST') {
-            await handleRegister(body, res);
-        } else if (req.url === '/login' && req.method === 'POST') {
-            await handleLogin(body, res);
-        } else {
-            res.writeHead(404);
-            res.end(JSON.stringify({ error: "Route not found" }));
-        }
-    } catch (error) {
-        console.error("Error processing request:", error);
-        res.writeHead(500);
-        res.end(JSON.stringify({ error: "Internal Server Error" }));
-    }
-}
-
-// register
-async function handleRegister(body, res) {
-    const { username, password } = body;
-    
-    if (!username || !password) {
-        res.writeHead(400);
-        return res.end(JSON.stringify({ error: "Missing username or password" }));
-    }
-
-    if (!usersCollection) {
-        res.writeHead(500);
-        return res.end(JSON.stringify({ error: "Database not initialized" }));
-    }
+    if (!usersCollection) throw new Error("Database not initialized");
 
     const existing = await usersCollection.findOne({ username });
     if (existing) {
-        res.writeHead(409);
-        return res.end(JSON.stringify({ error: "User already exists" }));
+        throw new Error("User exists");
     }
 
-    await usersCollection.insertOne({ username, password });
-    console.log(`User registered: ${username}`);
+    // hash the password
+    const hashedPassword = await bcrypt.hash(password, 10);
+    await usersCollection.insertOne({ username, password: hashedPassword });
     
-    res.writeHead(201);
-    return res.end(JSON.stringify({ message: "User created" }));
+    return { message: "User created" };
 }
 
-// Login
-async function handleLogin(body, res) {
-    const { username, password } = body;
+async function loginUser(username, password) {
+    if (typeof username !== 'string' || typeof password !== 'string') {
+        throw new Error("Invalid input format");
+    }
     
-    if (!usersCollection) {
-        res.writeHead(500);
-        return res.end(JSON.stringify({ error: "Database not initialized" }));
-    }
+    if (!usersCollection) throw new Error("Database not initialized");
 
-    const user = await usersCollection.findOne({ username, password });
-    if (!user) {
-        res.writeHead(401);
-        return res.end(JSON.stringify({ error: "Invalid credentials" }));
-    }
+    // find user
+    const user = await usersCollection.findOne({ username });
+    if (!user) throw new Error("Invalid credentials");
 
-    const header = { alg: "HS256", typ: "JWT" };
-    const payload = { 
-        sub: username, 
-        exp: Math.floor(Date.now() / 1000) + (60 * 60)
-    };
-    const SECRET = process.env.JWT_SECRET;
+    // compare hash
+    const match = await bcrypt.compare(password, user.password);
+    if (!match) throw new Error("Invalid credentials");
 
-    if (!SECRET) {
-        throw new Error("CRITICAL ERROR: JWT_SECRET is missing");
-    }
+    // generate tokens
+    const accessToken = jwt.sign({ sub: username }, SECRET, { expiresIn: '1h' });
+    const refreshToken = jwt.sign({ sub: username }, REFRESH_SECRET, { expiresIn: '7d' });
+
+    return { accessToken, refreshToken, username };
+}
+
+function renewToken(refreshToken) {
+    if (!refreshToken) throw new Error("No refresh token found");
 
     try {
-        const b64Header = Buffer.from(JSON.stringify(header)).toString('base64url');
-        const b64Payload = Buffer.from(JSON.stringify(payload)).toString('base64url');
-        
-        const signature = jwtSignHS256(b64Header, b64Payload, secret);
-        const token = `${b64Header}.${b64Payload}.${signature}`;
-
-        res.writeHead(200);
-        return res.end(JSON.stringify({ token, username }));
-    } catch (e) {
-        console.error(e);
-        res.writeHead(500);
-        return res.end(JSON.stringify({ error: "Token generation failed" }));
+        const decoded = jwt.verify(refreshToken, REFRESH_SECRET);
+        const newAccessToken = jwt.sign({ sub: decoded.sub }, SECRET, { expiresIn: '1h' });
+        return { token: newAccessToken, username: decoded.sub };
+    } catch (err) {
+        throw new Error("Invalid refresh token");
     }
 }
 
-module.exports = { init, manage };
+module.exports = { init, registerUser, loginUser, renewToken };

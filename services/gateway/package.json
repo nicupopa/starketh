@@ -20,7 +20,6 @@
   "dependencies": {
     "http-proxy": "^1.18.1",
     "jsonwebtoken": "^9.0.2",
-    "rate-limiter-flexible": "^9.1.1",
     "socket.io": "^4.7.4"
   }
 }
