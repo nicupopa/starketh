@@ -1,7 +1,8 @@
 const GameRenderer = {
     selected: null,
     currentPlayerId: null,
-    selectedReservePiece: null,
+    selectedReservePiece:null,
+    selectedReservePieceRepresentation:null,
     idOfMyGame:null,
 
     render: function(data) {
@@ -35,16 +36,57 @@ const GameRenderer = {
 
                 const cellData = grid[y][x];
                 if (cellData.piece) {
-                    const pieceElement = document.createElement('div');
-                    pieceElement.classList.add('piece');
-                    pieceElement.classList.add(cellData.piece.ownerId === 1 ? 'player-1' : 'player-2');
+                    var pieceElement;
+                    switch(cellData.piece.type){
+                        case "Pyramid":
+                            pieceElement = document.createElement('img');
+                            pieceElement.src = cellData.piece.ownerId === 1 ? "../assets/pyramideRouge.png" : "../assets/pyramideBleu.png";
+                            pieceElement.classList.add('piece');
+                            pieceElement.classList.add('imgForGame');
+                            console.log("render de pyramid");
+                            break;
+                        case "Scarab":
+                            pieceElement = document.createElement('img');
+                            pieceElement.src = cellData.piece.ownerId === 1 ? "../assets/scarabRouge.png" : "../assets/scarabBleu.png";
+                            pieceElement.classList.add('piece');
+                            pieceElement.classList.add('imgForGame');
+                            break;
+                        case "Anubis":
+                            pieceElement = document.createElement('img');
+                            pieceElement.src = cellData.piece.ownerId === 1 ? "../assets/anubisRouge.png" : "../assets/anubisBleu.png";
+                            pieceElement.classList.add('piece');
+                            pieceElement.classList.add('imgForGame');
+                            console.log("render de anubis");
+                            break;
+                        case "Pharaoh":
+                            pieceElement = document.createElement('img');
+                            pieceElement.src = cellData.piece.ownerId === 1 ? "../assets/pharaohRouge.png" : "../assets/pharaohBleu.png";
+                            pieceElement.classList.add('piece');
+                            pieceElement.classList.add('imgForGame');
+                            break;
+                        case "Sphinx":
+                            pieceElement = document.createElement('img');
+                            pieceElement.src = cellData.piece.ownerId === 1 ? "../assets/sphinxRouge.png" : "../assets/sphinxBleu.png";
+                            pieceElement.classList.add('imgForGame');
+
+                            pieceElement.classList.add('piece');
+                            break;
+                        default : 
+                            pieceElement = document.createElement('div');
+                            console.log(cellData.piece.name);
+                            pieceElement.classList.add('piece');
+                            pieceElement.classList.add(cellData.piece.ownerId === 1 ? 'player-1' : 'player-2');
+                            pieceElement.innerText = cellData.piece.name.substring(0, 2);
+                            break;
+                    }
                     
-                    pieceElement.innerText = cellData.piece.name.substring(0, 2);
+
+                    
                     pieceElement.dataset.id = cellData.piece.id; 
                     
                     pieceElement.dataset.owner = cellData.piece.ownerId;
 
-                    const orientation = cellData.piece.orientation || "N";
+                    const orientation = cellData.piece.orientation;
                     
                     // debug
                     if(cellData.piece.name.includes("Sphinx")) {
@@ -55,7 +97,6 @@ const GameRenderer = {
                     if (orientation === "E") rotation = 90;
                     else if (orientation === "S") rotation = 180;
                     else if (orientation === "W") rotation = 270;
-                    
                     pieceElement.style.transform = `rotate(${rotation}deg)`;
 
                     caseElement.appendChild(pieceElement);
@@ -104,17 +145,28 @@ const GameRenderer = {
         for(let i = 0; i < slotLeft.length; i++){
             slotLeft[i].innerHTML = '';
             if(pieceOnReservePlayer1[i]){
-                const pieceElement = document.createElement('div');
+                const pieceElement = document.createElement('img');
+                pieceElement.src ="../assets/pyramideRouge.png";
+                pieceElement.classList.add('imgForGame');
                 pieceElement.classList.add('piece');
-                pieceElement.classList.add('player-1');
-                pieceElement.innerText = pieceOnReservePlayer1[i].name.substring(0, 2);
+                //pieceElement.classList.add('player-1');
+                //pieceElement.innerText = pieceOnReservePlayer1[i].name.substring(0, 2);
                 pieceElement.dataset.id = pieceOnReservePlayer1[i].id;
-                const orientation = pieceOnReservePlayer1[i].orientation || "N";
+                const orientation = pieceOnReservePlayer1[i].orientation ;
                 let rotation = 0;
                 if (orientation === "E") rotation = 90;
                 else if (orientation === "S") rotation = 180;
                 else if (orientation === "W") rotation = 270;
                 pieceElement.style.transform = `rotate(${rotation}deg)`;
+                pieceElement.style.transform = `rotate(${rotation}deg)`;
+                if(this.selectedReservePiece)console.log("seleceted reserverve piece", this.selectedReservePiece.id == pieceOnReservePlayer1[i].id);
+                if(this.selectedReservePiece && this.selectedReservePiece.id == pieceOnReservePlayer1[i].id){
+                    pieceElement.classList.add('selected-piece');
+                    this.selectedReservePieceRepresentation = pieceElement;
+                }else{
+                    pieceElement.classList.remove('selected-piece');
+
+                }
                 slotLeft[i].appendChild(pieceElement);
                 pieceElement.addEventListener('click', () => {
                     if(pieceOnReservePlayer1[i].ownerId == this.currentPlayerId){
@@ -122,7 +174,9 @@ const GameRenderer = {
                             pieceElement.classList.remove('selected-piece')
                             this.selectedReservePiece = null ;
                         }else{
+                        if(this.selectedReservePiece)this.selectedReservePieceRepresentation.classList.remove('selected-piece');
                         this.selectedReservePiece = pieceOnReservePlayer1[i];
+                        this.selectedReservePieceRepresentation = pieceElement;
                         console.log("Selected reserve piece ID:", this.selectedReservePiece.id);
                         this.selected = null;
                         pieceElement.classList.add('selected-piece');
@@ -153,12 +207,24 @@ const GameRenderer = {
         for(let i = 0; i < slotRight.length; i++){
             slotRight[i].innerHTML = '';
             if(pieceOnReservePlayer2[i]){
-                const pieceElement = document.createElement('div');
+                const pieceElement = document.createElement('img');
+                pieceElement.src ="../assets/pyramideBleu.png";
+                pieceElement.classList.add('imgForGame');
+
+
                 pieceElement.classList.add('piece');
-                pieceElement.classList.add('player-2');
-                pieceElement.innerText = pieceOnReservePlayer2[i].name.substring(0, 2);
+                if(this.selectedReservePiece && this.selectedReservePiece.id == pieceOnReservePlayer2[i].id){
+                    pieceElement.classList.add('selected-piece');
+                    this.selectedReservePieceRepresentation = pieceElement;
+
+                }else{
+                    pieceElement.classList.remove('selected-piece');
+
+                }
+                //pieceElement.classList.add('player-2');
+                //pieceElement.innerText = pieceOnReservePlayer2[i].name.substring(0, 2);
                 pieceElement.dataset.id = pieceOnReservePlayer2[i].id;
-                const orientation = pieceOnReservePlayer2[i].orientation || "N";
+                const orientation = pieceOnReservePlayer2[i].orientation ;
                 let rotation = 0;
                 if (orientation === "E") rotation = 90;
                 else if (orientation === "S") rotation = 180;
@@ -166,13 +232,16 @@ const GameRenderer = {
                 pieceElement.style.transform = `rotate(${rotation}deg)`;
                 slotRight[i].appendChild(pieceElement);
                 pieceElement.addEventListener('click', () => {
+                    console.log("bien cicker sur ma p")
                     if(pieceOnReservePlayer2[i].ownerId == this.currentPlayerId){
                         if(this.selectedReservePiece == pieceOnReservePlayer2[i]){
                             pieceElement.classList.remove('selected-piece')
                             this.selectedReservePiece = null ;
-
                         }else{
+                            if(this.selectedReservePiece)this.selectedReservePieceRepresentation.classList.remove('selected-piece');
+
                             this.selectedReservePiece = pieceOnReservePlayer2[i];
+                            this.selectedReservePieceRepresentation = pieceElement;
                             console.log("Selected reserve piece ID:", this.selectedReservePiece.id);
                             this.selected = null;
                             pieceElement.classList.add('selected-piece');
@@ -200,7 +269,7 @@ const GameRenderer = {
 
         }
 
-        this.selectedReservePiece = null;
+        //this.selectedReservePiece = null;
         this.selected = null;
         if (end && winner) {
             const modal = document.getElementById('modal-game-over');
@@ -243,7 +312,11 @@ const GameRenderer = {
             const result = await API.send('endTurn',{
                 gameId:this.idOfMyGame,
             });
-            if (result) this.render(result);
+            if (result) 
+                this.selectedReservePiece = null ;
+                this.selectedReservePieceRepresentation = null ;
+                this.selected = null
+                this.render(result);
         };
 
         let btnUndo = document.getElementById('btn-undo');
@@ -278,7 +351,9 @@ const GameRenderer = {
                     x: null,
                     y: null
                 });
-                if (result) this.render(result);
+                if (result) 
+                    this.selectedReservePiece = this.selectedReservePiece;
+                    this.render(result);
             }
         };
 
@@ -292,6 +367,7 @@ const GameRenderer = {
                     x: null,
                     y: null
                 });
+                
                 if (result) this.render(result);
             }
         };
@@ -312,6 +388,7 @@ const GameRenderer = {
             });
             if (result) this.render(result);
             this.selectedReservePiece = null;
+            
         }
         // first click
         if (!this.selected) {

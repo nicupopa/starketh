@@ -13,12 +13,20 @@ class Game {
     currentPieceId;
 
 
-    constructor(id, player1id, player1name, player2id, player2name){
+    constructor(id, player1id, player1name, player2id, player2name,board=null,pieces= null){
         this.id = id;
         this.player1 = new Player(player1id, player1name);
         this.player2 = new Player(player2id, player2name);
-        this.initialize();
+        if(board == null ){
+            this.initialize();
+        }else{
+            this.board = board ;
+        }
+        if(pieces != null ){
+            this.pieces = pieces ;
+        }
     }
+
 
 
     getBoard(){
@@ -77,7 +85,7 @@ class Game {
             var pharaoh = new Pharaoh(this.currentPieceId++,"Pharaoh", this.player1.id, "N");
             this.pieces.push(pharaoh);
             this.board.getCases(idColone, 2).setPiece(pharaoh);
-            pharaoh = new Pharaoh(this.currentPieceId++,"Pharaoh", this.player2.id, "S");
+            pharaoh = new Pharaoh(this.currentPieceId++,"Pharaoh", this.player2.id, "N");
             this.pieces.push(pharaoh);
             this.board.getCases(this.board.getLengthBoard()-1-idColone, 7).setPiece(pharaoh);
             return idColone;
@@ -121,7 +129,7 @@ class Game {
     initPyramids(){
         for(let i = 0; i < 2; i++){    
             for(let j = 0; j < 7; j++){
-                var pyramid = new Pyramid(this.currentPieceId++,"Pyramid", this["player"+(i+1)].id, null, "N");
+                var pyramid = new Pyramid(this.currentPieceId++,"Pyramid", this["player"+(i+1)].id, "W");
                 this.pieces.push(pyramid);
             }
         }

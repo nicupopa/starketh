@@ -38,6 +38,13 @@ class Board {
         return null;
     }
 
+    setPieceOnBoard(piece,x,y){
+        const caseOfPiece = this.getCases(x,y);
+        caseOfPiece.setPiece(piece);
+        piece.setOnBoard(true);
+    }
+ 
+
     destroyPieceOfTheBoard(piece){
         const caseOfPiece = this.getCaseOfPiece(piece);
         console.log("Destroy piece ", piece.getName(), " at case ", caseOfPiece.getX(), ",", caseOfPiece.getY());

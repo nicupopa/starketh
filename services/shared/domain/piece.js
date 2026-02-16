@@ -118,26 +118,27 @@ class Pyramid extends Piece {
     updateReflectDirections(){
         switch(this.orientation){
             case "N":
-                this.reflectDirections = ["N","E"];
-                break;
-            case "E":
                 this.reflectDirections = ["E","S"];
                 break;
-            case "S":
+            case "E":
                 this.reflectDirections = ["S","W"];
                 break;
-            case "W":
+            case "S":
                 this.reflectDirections = ["W","N"];
+                break;
+            case "W":
+                this.reflectDirections = ["N","E"];
                 break;
         }
     }
 
-    getOtherOrientation(laserOrientation){
-        if(this.reflectDirections.includes(laserOrientation)){
-            return this.reflectDirections.find(dir => dir !== laserOrientation);
-        }else{
-            return null;
-        }
+    getOtherOrientation(sideHit){    
+                
+            if(this.reflectDirections.includes(sideHit)){
+                return this.reflectDirections.find(dir => dir != sideHit);
+            }else{
+                return null;
+            }
     }
 }
 

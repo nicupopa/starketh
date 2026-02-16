@@ -12,12 +12,26 @@ services:
   engine:
     build: ./services/engine
     container_name: game_engine
+    volumes:
+      - ./services/shared/domain:/app/shared/domain
     expose:
       - "8002" # only accessible inside the network
     environment:
       - DB_URI=mongodb://mongo:27017/starketh
     depends_on:
       - mongo
+    networks:
+      - game-network
+
+  ai:
+    build: ./services/ai
+    container_name: ai
+    volumes:
+      - ./services/shared/domain:/app/shared/domain
+    expose: 
+      - "8004"
+    depends_on:
+      - engine
     networks:
       - game-network
 
@@ -41,6 +55,8 @@ services:
       - files
     networks:
       - game-network
+
+
 
 networks:
   game-network:
