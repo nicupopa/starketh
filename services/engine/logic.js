@@ -45,7 +45,7 @@ function manageRequest(request, response) {
     // Uncomment the line below if you want to check in the console what url.parse() and path.parse() create.
     console.log(parsedUrl, pathName, path.parse(pathName));
     const params = new URLSearchParams(parsedUrl.query);
-
+    try{
     if(parsedUrl.pathname.endsWith('/createGame')) {
         const game = gameControler.createGame();
         response.statusCode = 200;
@@ -65,6 +65,9 @@ function manageRequest(request, response) {
         console.log("la piece :"+piece, "want to do this :"+moove);
         if(x !== null && y !== null){
             console.log("at position x:"+x+" y:"+y);
+            response.statusCode = 400;
+            response.setHeader('Content-Type', 'application/json');
+            response.end(JSON.stringify(gameControler.getGameState(id)));
         }
         const newState = gameControler.makeMove(piece, moove, x, y,id);
         response.statusCode = 200;
@@ -74,6 +77,9 @@ function manageRequest(request, response) {
     else if(parsedUrl.pathname.endsWith('/undo')) {
         console.log("Received UNDO request");
         const id = params.get('gameId');
+        if(!id ){
+            throw new Error("cannot undo without game id");
+        }
         const previousState = gameControler.undoLastMove(id);
         console.log(previousState)
         response.statusCode = 200;
@@ -81,20 +87,31 @@ function manageRequest(request, response) {
         response.end(JSON.stringify(previousState));
     }
     if(parsedUrl.pathname.endsWith('/getGameState')) {
+        const id = params.get("gameId");
+        if(!id ){
+            throw new Error("cannot get a game without game id");
+        }
         response.statusCode = 200;
         response.setHeader('Content-Type', 'application/json');
-        response.end(JSON.stringify(gameControler.getCurrentGameState()));
+        response.end(JSON.stringify(gameControler.getCurrentGameState(id)));
     }
 
 
     if(parsedUrl.pathname.endsWith('/endTurn')) {
         const id = params.get('gameId');
+        if(!id ){
+            throw new Error("cannot end turn without game id");
+        }
         const result = gameControler.endTurn(id);
         response.statusCode = 200;
         response.setHeader('Content-Type', 'application/json');
         response.end(JSON.stringify(result));
     }
-    
+    }catch(error){
+        console.log(`error while processing ${request.url}: ${error}`);
+        response.statusCode = 400;
+        response.end(`Something in your request (${request.url}) is strange...`);
+    }
 }
 
 
