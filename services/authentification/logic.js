@@ -10,6 +10,7 @@ const SECRET = process.env.JWT_SECRET;
 const REFRESH_SECRET = process.env.JWT_SECRET + "_REFRESH";
 
 let usersCollection = null;
+let countersCollection = null;
 
 if (!SECRET) {
     throw new Error("CRITICAL ERROR: JWT_SECRET is missing");
@@ -21,9 +22,31 @@ async function init() {
         console.log('Auth Service connected to MongoDB');
         const db = client.db(dbName);
         usersCollection = db.collection('users');
+        countersCollection = db.collection('counters');
+
+        // ensure counter exists
+        const counter = await countersCollection.findOne({ _id: "playerId" });
+        if (!counter) {
+            await countersCollection.insertOne({ _id: "playerId", seq: 0 });
+        }
     } catch (e) {
         console.error("Failed to connect to MongoDB:", e);
     }
+}
+
+// helper for counters
+async function getNextSequence(name) {
+    if (!countersCollection) throw new Error("Database not initialized");
+    
+    // increment sequence by 1
+    const result = await countersCollection.findOneAndUpdate(
+        { _id: name },
+        { $inc: { seq: 1 } },
+        { returnDocument: 'after', upsert: true }
+    );
+
+    // handle diff mangodb versions
+    return result.value ? result.value.seq : result.seq;
 }
 
 async function registerUser(username, password) {
@@ -39,9 +62,17 @@ async function registerUser(username, password) {
         throw new Error("User exists");
     }
 
+    // generate player id
+    const playerId = await getNextSequence("playerId");
+
     // hash the password
     const hashedPassword = await bcrypt.hash(password, 10);
-    await usersCollection.insertOne({ username, password: hashedPassword });
+
+    await usersCollection.insertOne({ 
+        username, 
+        password: hashedPassword,
+        playerId: playerId 
+    });
     
     return { message: "User created" };
 }
@@ -61,11 +92,13 @@ async function loginUser(username, password) {
     const match = await bcrypt.compare(password, user.password);
     if (!match) throw new Error("Invalid credentials");
 
-    // generate tokens
-    const accessToken = jwt.sign({ sub: username }, SECRET, { expiresIn: '1h' });
-    const refreshToken = jwt.sign({ sub: username }, REFRESH_SECRET, { expiresIn: '7d' });
+    const playerId = user.playerId;
 
-    return { accessToken, refreshToken, username };
+    // generate tokens
+    const accessToken = jwt.sign({ sub: username, id: playerId }, SECRET, { expiresIn: '1h' });
+    const refreshToken = jwt.sign({ sub: username, id: playerId }, REFRESH_SECRET, { expiresIn: '7d' });
+
+    return { accessToken, refreshToken, username, playerId };
 }
 
 function renewToken(refreshToken) {
@@ -73,8 +106,8 @@ function renewToken(refreshToken) {
 
     try {
         const decoded = jwt.verify(refreshToken, REFRESH_SECRET);
-        const newAccessToken = jwt.sign({ sub: decoded.sub }, SECRET, { expiresIn: '1h' });
-        return { token: newAccessToken, username: decoded.sub };
+        const newAccessToken = jwt.sign({ sub: decoded.sub, id: decoded.id }, SECRET, { expiresIn: '1h' });
+        return { token: newAccessToken, username: decoded.sub, playerId: decoded.id };
     } catch (err) {
         throw new Error("Invalid refresh token");
     }

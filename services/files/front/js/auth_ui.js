@@ -51,6 +51,7 @@ const Auth = {
                 // store in MEMORY only
                 window.currentAccessToken = data.token;
                 window.currentUser = data.username;
+                window.currentPlayerId = data.playerId;
                 this.showGame();
             } else {
                 errorMsg.innerText = data.error || "Login failed";
@@ -98,6 +99,7 @@ const Auth = {
                 const data = await response.json();
                 window.currentAccessToken = data.token;
                 window.currentUser = data.username;
+                window.currentPlayerId = data.playerId;
                 console.log("[AUTH] Token renewed successfully via Cookie");
                 return true;
             } else {

@@ -1,8 +1,13 @@
 const API = {
     send: async function(action, params = {}) {
         try {
-            // GET TOKEN FROM MEMORY
+            // GET TOKEN and id FROM MEMORY
             const token = window.currentAccessToken;
+            const playerId = window.currentPlayerId;
+
+            if (playerId) {
+                params.playerId = playerId;
+            }
 
             const headers = {
                 'Content-Type': 'application/json'
@@ -12,24 +17,33 @@ const API = {
                 headers['Authorization'] = `Bearer ${token}`;
             }
 
-            const queryString = new URLSearchParams(params).toString();
-            const url = `/api/game/${action}?${queryString}`;
+            let queryString = new URLSearchParams(params).toString();
+            let url = `/api/game/${action}?${queryString}`;
+
+            console.log(`API: Sending Command -> ${url}`);
             
-            const response = await fetch(url, {
+            let response = await fetch(url, {
                 method: 'GET',
                 headers: headers
             });
 
-            if (response.status === 401) {
-                console.warn("API: Unauthorized! Access Token expired.");
+            if (response.status === 401 || response.status === 403) {
+                console.warn("Auth Error!");
                 
                 // renew
                 const renewed = await Auth.checkAndRenew();
                 if (renewed) {
                     headers['Authorization'] = `Bearer ${window.currentAccessToken}`;
-                    const retryResponse = await fetch(url, { method: 'GET', headers: headers });
-                    return await retryResponse.json();
+
+                    // update w new player id
+                    if (window.currentPlayerId) {
+                        params.playerId = window.currentPlayerId;
+                        queryString = new URLSearchParams(params).toString();
+                        url = `/api/game/${action}?${queryString}`;
+                    }
+                    response = await fetch(url, { method: 'GET', headers: headers });
                 } else {
+                    console.error("Session expired. Logging out.");
                     Auth.logout();
                     return null;
                 }
