@@ -39,7 +39,9 @@ function manageRequest(request, response) {
     console.log(`Managing request ${request.url}`);
 
     const username = request.headers['x-user'] || "Anonymous";
-    console.log(`[GAME ENGINE] Request from user: ${username}`);
+    const playerId = request.headers['x-player-id'];
+
+    console.log(`[GAME ENGINE] Request from user: ${username} (ID: ${playerId})`);
     // First let's parse the URL, extract the path, and parse it into an easy-to-use object.
     // We add the baseFrontPath at the beginning to limit the places to search for files.
     const parsedUrl = url.parse(request.url);
@@ -69,7 +71,7 @@ function manageRequest(request, response) {
         if(x !== null && y !== null){
             console.log("at position x:"+x+" y:"+y);
         }
-        const newState = gameControler.makeMove(piece, moove, x, y,id);
+        const newState = gameControler.makeMove(piece, moove, x, y, id, playerId);
         response.statusCode = 200;
         response.setHeader('Content-Type', 'application/json');
         response.end(JSON.stringify(newState));

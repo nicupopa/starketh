@@ -3,11 +3,6 @@ const API = {
         try {
             // GET TOKEN and id FROM MEMORY
             const token = window.currentAccessToken;
-            const playerId = window.currentPlayerId;
-
-            if (playerId) {
-                params.playerId = playerId;
-            }
 
             const headers = {
                 'Content-Type': 'application/json'
@@ -34,13 +29,6 @@ const API = {
                 const renewed = await Auth.checkAndRenew();
                 if (renewed) {
                     headers['Authorization'] = `Bearer ${window.currentAccessToken}`;
-
-                    // update w new player id
-                    if (window.currentPlayerId) {
-                        params.playerId = window.currentPlayerId;
-                        queryString = new URLSearchParams(params).toString();
-                        url = `/api/game/${action}?${queryString}`;
-                    }
                     response = await fetch(url, { method: 'GET', headers: headers });
                 } else {
                     console.error("Session expired. Logging out.");

@@ -42,7 +42,7 @@ class GameControler{
         return game;
     }
 
-    makeMove(piece, moove,x,y,id) {
+    makeMove(piece, moove,x,y,id, playerId) {
         var game = this.getGameState(id);
         game.makeMove(piece,moove,x,y);
         //to make sure we have the update game but as a pointer it should do it alone
