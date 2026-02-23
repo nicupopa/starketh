@@ -41,10 +41,6 @@ addListener('btn-local', async () => {
     }
 });
 
-addListener('btn-online', () => {
-    alert("Online mode coming soon!");
-});
-
 // addListener('btn-friends', () => {
 //     showScreen('friends');
 // });

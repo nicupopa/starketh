@@ -51,6 +51,20 @@ function manageRequest(request, response) {
     console.log(parsedUrl, pathName, path.parse(pathName));
     const params = new URLSearchParams(parsedUrl.query);
 
+    // checck if user is allowed to play online
+    if(parsedUrl.pathname.endsWith('/playOnline')) {
+        response.setHeader('Content-Type', 'application/json');
+        
+        if (playerId === "guest" || !playerId) {
+            response.statusCode = 401; // Unauthorized
+            response.end(JSON.stringify({ error: "You must be logged in to play online." }));
+        } else {
+            response.statusCode = 200;
+            response.end(JSON.stringify({ message: "Online Multiplayer is coming soon!" }));
+        }
+        return; // Stop processing further
+    }
+
     if(parsedUrl.pathname.endsWith('/createGame')) {
         const game = gameControler.createGame(username);
         response.statusCode = 200;

@@ -12,11 +12,7 @@ const Auth = {
         // try to get a token using the HttpOnly Cookie
         await this.checkAndRenew();
 
-        if (window.currentAccessToken) {
-            this.showGame();
-        } else {
-            this.showLogin();
-        }
+        this.showGame();
     },
 
     toggle: function(screen) {
@@ -29,6 +25,24 @@ const Auth = {
         } else {
             document.getElementById('register-form').style.display = 'none';
             document.getElementById('login-form').style.display = 'block';
+        }
+    },
+
+    playOnline: async function() {
+        // if they have no token in memory show the login screen
+        if (!window.currentAccessToken) {
+            this.showLogin();
+            return;
+        }
+
+        // if  logged in verify with the backend
+        const response = await API.send('playOnline');
+        
+        if (response && response.message) {
+            alert(response.message); 
+        } else {
+            alert("Session expired. Please log in again.");
+            this.logout();
         }
     },
 
@@ -53,6 +67,7 @@ const Auth = {
                 window.currentUser = data.username;
                 window.currentPlayerId = data.playerId;
                 this.showGame();
+                alert(`Welcome, ${data.username}!`);
             } else {
                 errorMsg.innerText = data.error || "Login failed";
             }
@@ -137,7 +152,9 @@ const Auth = {
         document.getElementById('game-app').style.display = 'block';
         
         this.updateUI();
-        this.startRenewalLoop();
+        if (window.currentAccessToken) {
+            this.startRenewalLoop();
+        }
     },
 
     showLogin: function() {
@@ -146,20 +163,32 @@ const Auth = {
     },
 
     updateUI: function() {
-        const username = window.currentUser;
+        const username = window.currentUser || "Guest";
         const pseudoElement = document.getElementById('user-pseudo');
         const profileElement = document.getElementById('user-profile-pic');
         
-        if (username && pseudoElement) {
+        const logoutBtn = document.querySelector('.top-bar-right button');
+        
+        if (pseudoElement) {
             pseudoElement.innerText = username;
-            if(profileElement) {
-                profileElement.innerText = username.charAt(0).toUpperCase();
-                profileElement.style.backgroundColor = this.stringToColor(username);
-                profileElement.style.color = "white";
-                profileElement.style.display = "flex";
-                profileElement.style.justifyContent = "center";
-                profileElement.style.alignItems = "center";
-                profileElement.style.fontWeight = "bold";
+        }
+
+        if (profileElement) {
+            profileElement.innerText = username.charAt(0).toUpperCase();
+            profileElement.style.backgroundColor = this.stringToColor(username);
+            profileElement.style.color = "white";
+            profileElement.style.display = "flex";
+            profileElement.style.justifyContent = "center";
+            profileElement.style.alignItems = "center";
+            profileElement.style.fontWeight = "bold";
+        }
+
+        // hide Logout button if guest
+        if (logoutBtn) {
+            if (window.currentAccessToken) {
+                logoutBtn.style.display = "inline-block";
+            } else {
+                logoutBtn.style.display = "none";
             }
         }
     },

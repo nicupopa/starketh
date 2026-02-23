@@ -7,8 +7,10 @@ function validateAuth(req, res, next) {
     const authHeader = req.headers['authorization'];
     
     if (!authHeader) {
-        res.writeHead(401, { 'Content-Type': 'application/json' });
-        return res.end(JSON.stringify({ error: "No token provided" }));
+        req.headers['x-user'] = "Anonymous";
+        req.headers['x-player-id'] = "guest";
+        console.log(`[AUTH] Anonymous user allowed for offline play.`);
+        return next();
     }
 
     const token = authHeader.split(' ')[1];
