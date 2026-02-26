@@ -37,6 +37,11 @@ const mimeTypes = {
 // Main method, exported at the end of the file. It's the one that will be called when a file is requested.
 function manageRequest(request, response) {
     console.log(`Managing request ${request.url}`);
+
+    const username = request.headers['x-user'] || "Anonymous";
+    const playerId = request.headers['x-player-id'];
+
+    console.log(`[GAME ENGINE] Request from user: ${username} (ID: ${playerId})`);
     // First let's parse the URL, extract the path, and parse it into an easy-to-use object.
     // We add the baseFrontPath at the beginning to limit the places to search for files.
     const parsedUrl = url.parse(request.url);
@@ -45,9 +50,23 @@ function manageRequest(request, response) {
     // Uncomment the line below if you want to check in the console what url.parse() and path.parse() create.
     console.log(parsedUrl, pathName, path.parse(pathName));
     const params = new URLSearchParams(parsedUrl.query);
-    try{
+
+    // checck if user is allowed to play online
+    if(parsedUrl.pathname.endsWith('/playOnline')) {
+        response.setHeader('Content-Type', 'application/json');
+        
+        if (playerId === "guest" || !playerId) {
+            response.statusCode = 401; // Unauthorized
+            response.end(JSON.stringify({ error: "You must be logged in to play online." }));
+        } else {
+            response.statusCode = 200;
+            response.end(JSON.stringify({ message: "Online Multiplayer is coming soon!" }));
+        }
+        return; // Stop processing further
+    }
+
     if(parsedUrl.pathname.endsWith('/createGame')) {
-        const game = gameControler.createGame();
+        const game = gameControler.createGame(username);
         response.statusCode = 200;
         response.setHeader('Content-Type', 'application/json');
         console.log("game created and send back", game);
@@ -69,7 +88,7 @@ function manageRequest(request, response) {
         if(x !== null && y !== null){
             console.log("at position x:"+x+" y:"+y);
         }
-        const newState = gameControler.makeMove(piece, moove, x, y,id);
+        const newState = gameControler.makeMove(piece, moove, x, y, id, playerId);
         response.statusCode = 200;
         response.setHeader('Content-Type', 'application/json');
         response.end(JSON.stringify(newState));

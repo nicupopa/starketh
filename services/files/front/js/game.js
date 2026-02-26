@@ -309,8 +309,8 @@ const GameRenderer = {
             header.appendChild(btnEnd);
         }
         btnEnd.onclick = async () => {
-            const result = await API.send('endTurn',{
-                gameId:this.idOfMyGame,
+            const result = await API.send('endTurn', {
+                gameId: this.idOfMyGame,
             });
             if (result) 
                 this.selectedReservePiece = null ;
