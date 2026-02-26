@@ -52,6 +52,7 @@ function manageRequest(request, response) {
     const params = new URLSearchParams(parsedUrl.query);
 
     // checck if user is allowed to play online
+    try {
     if(parsedUrl.pathname.endsWith('/playOnline')) {
         response.setHeader('Content-Type', 'application/json');
         
