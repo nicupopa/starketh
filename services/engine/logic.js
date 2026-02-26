@@ -80,6 +80,9 @@ function manageRequest(request, response) {
         const id = params.get('gameId');
         const x = params.get('x') ? parseInt(params.get('x')) : null;
         const y = params.get('y') ? parseInt(params.get('y')) : null;
+        if(!id ){
+            throw new Error("cannot make a move without game id");
+        }
         console.log("query"+parsedUrl.query);
         console.log("la piece :"+piece, "want to do this :"+moove);
         if(x !== null && y !== null){
@@ -93,6 +96,9 @@ function manageRequest(request, response) {
     else if(parsedUrl.pathname.endsWith('/undo')) {
         console.log("Received UNDO request");
         const id = params.get('gameId');
+        if(!id ){
+            throw new Error("cannot undo without game id");
+        }
         const previousState = gameControler.undoLastMove(id);
         console.log(previousState)
         response.statusCode = 200;
@@ -100,20 +106,31 @@ function manageRequest(request, response) {
         response.end(JSON.stringify(previousState));
     }
     if(parsedUrl.pathname.endsWith('/getGameState')) {
+        const id = params.get("gameId");
+        if(!id ){
+            throw new Error("cannot get a game without game id");
+        }
         response.statusCode = 200;
         response.setHeader('Content-Type', 'application/json');
-        response.end(JSON.stringify(gameControler.getCurrentGameState()));
+        response.end(JSON.stringify(gameControler.getCurrentGameState(id)));
     }
 
 
     if(parsedUrl.pathname.endsWith('/endTurn')) {
         const id = params.get('gameId');
+        if(!id ){
+            throw new Error("cannot end turn without game id");
+        }
         const result = gameControler.endTurn(id);
         response.statusCode = 200;
         response.setHeader('Content-Type', 'application/json');
         response.end(JSON.stringify(result));
     }
-    
+    }catch(error){
+        console.log(`error while processing ${request.url}: ${error}`);
+        response.statusCode = 400;
+        response.end(`Something in your request (${request.url}) is strange...`);
+    }
 }
 
 

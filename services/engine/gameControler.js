@@ -1,5 +1,5 @@
-const Player = require("./domain/player.js");
-const Game = require("./domain/game.js");
+const Player = require("/app/shared/domain/player.js");
+const Game = require("/app/shared/domain/game.js");
 const GameStates = require("./gameStates.js");
 const Compute = require("./compute.js");
 
