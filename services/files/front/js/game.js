@@ -480,7 +480,7 @@ const GameRenderer = {
                     SocketClient.makeMove(
                         this.roomId,
                         pieceId,
-                        "ROTATE_LEFT",
+                        "ROTATE_RIGHT",
                         null,
                         null,
                     );
@@ -504,7 +504,7 @@ const GameRenderer = {
                     SocketClient.makeMove(
                         this.roomId,
                         pieceId,
-                        "ROTATE_LEFT",
+                        "SWAP_WITH_SCARAB",
                         null,
                         null,
                     );
@@ -552,7 +552,7 @@ const GameRenderer = {
                     SocketClient.makeMove(
                         this.roomId,
                         pieceId,
-                        "ROTATE_LEFT",
+                        moveCommand,
                         null,
                         null,
                     );
