@@ -3,20 +3,22 @@ const GameStates = require("./gameStates");
 
 
 let waiting = null ;
+let waitingUserName = null ;
 
 const onlineGameControler = new GameControler();
 roomIdWithGame = {};
 function init(io){
     io.on('connection',(socket) => {
         console.log("connection with socket ", socket.id);
-        socket.on('findMatch',() => {
+        socket.on('findMatch',(userName) => {
+            console.log(userName);
             if(waiting){
                 const roomId = `room-${waiting.id}-${socket.id}`;
                 //to do on check après les token;
                 //const token = socket.handshake.auth.token;
                 waiting.join(roomId);
                 socket.join(roomId);
-                const gamestate = onlineGameControler.createOnlineGame(waiting.id,socket.id);
+                const gamestate = onlineGameControler.createOnlineGame(waiting.id,socket.id,waitingUserName,userName);
                 console.log("online game init here is the game from the engine for the rom", roomId);
                 io.to(roomId).emit("matchFound",{gamestate,roomId});
                 //stock roomId with there gamestate 
@@ -24,10 +26,11 @@ function init(io){
                 waiting = null ;
             }else{
                 waiting = socket ;
+                waitingUserName = userName;
             }            
             
         });
-        socket.on('makeMove',(roomId,pieceId,move,x,y) => {
+        socket.on('makeMove',(roomId,pieceId,move,x,y,token) => {
             console.log("get the requeste for a move");
             const gameState = roomIdWithGame[roomId];
             const result = onlineGameControler.makeMove(pieceId,move,x,y,null,null,gameState);
@@ -37,7 +40,7 @@ function init(io){
 
         })
 
-        socket.on('endTurn',(roomId) => {
+        socket.on('endTurn',(roomId,token) => {
             console.log("want to end the turn")
             const gameState = roomIdWithGame[roomId];
             const result = onlineGameControler.endTurn(null,gameState);
@@ -45,7 +48,7 @@ function init(io){
             io.to(roomId).emit('turnEnd',result);
         })
 
-        socket.on('undo', (roomId) => 
+        socket.on('undo', (roomId,token) => 
         
         {
             const gameState = roomIdWithGame[roomId];

@@ -56,9 +56,9 @@ class GameControler{
         }
     }
 
-    createOnlineGame(id1,id2){
-        const p1Name =  "Player 1";
-        const p2Name =  "Player 2";
+    createOnlineGame(id1,id2,userName1,userName2){
+        const p1Name =  userName1;
+        const p2Name =  userName2;
 
         const player1 = new Player(1, p1Name);
         const player2 = new Player(2, p2Name); 
