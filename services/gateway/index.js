@@ -1,6 +1,7 @@
 const http = require('http');
 const httpProxy = require('http-proxy');
 const router = require('./router.js');
+const { validateAuth } = require('./auth.js');
 
 const PORT = process.env.PORT || 8000;
 
@@ -14,6 +15,11 @@ proxy.on('error', function (err, req, res) {
 
 const server = http.createServer(async function(req, res) {
     await router.handleRequest(req, res, proxy);
+});
+
+server.on('upgrade',(req,socket,head) =>{
+    console.log("get the upgrade requirement to enable the connection for a socket");
+    proxy.ws(req,socket,head,{target: 'http://engine:8002'});
 });
 
 server.listen(PORT, () => {

@@ -7,13 +7,20 @@ const Compute = require("./compute.js");
 class GameControler{
     currentGameState ;
     allGame = {};
+    room = {} ;
+    onlineGames = {};
     computeGameState;
     compute;
     numberOfGame ;
+    numberOfOnlineGame;
+    currentGapElo = 10 ;
+
 
     constructor(){
         this.currentGameState = null;
         this.numberOfGame = 0 ;
+        this.numberOfOnlineGame = 0 ;
+
     }
 
     getGameState(id){
@@ -36,24 +43,60 @@ class GameControler{
         return game;
     }
 
+    findOnlineGame(idPlayer,eloPlayer){
+        for(const [elo,idPlayerInRoom] of Object.entries(room)){
+            //check if a room corespond to his elo 
+            if(Math.abs(elo-eloPlayer < currentGapElo)){
+                return this.createOnlineGame(idPlayerInRoom,idPlayer);
+            }else{
+                //else we create a new room for him and we wait till we have a game 
+                this.room[eloPlayer] = idPlayer ;
+                
+            }
+        }
+    }
+
+    createOnlineGame(id1,id2,userName1,userName2){
+        const p1Name =  userName1;
+        const p2Name =  userName2;
+
+        const player1 = new Player(1, p1Name);
+        const player2 = new Player(2, p2Name); 
+        
+        var game = new GameStates(new Game(this.numberOfOnlineGame, player1.id, player1.name, player2.id, player2.name), player1);
+        
+        console.log(`[GAME ENGINE] Created Game #${this.numberOfOnlineGame} for user: ${p1Name}`);
+        
+        this.onlineGames[this.numberOfOnlineGame] = game;
+        this.numberOfOnlineGame++;
+        return game;
+
+    }
+
 
     getCurrentGameState(id){
         const game = this.getGameState(id);
         return game;
     }
 
-    makeMove(piece, moove,x,y,id, playerId) {
-        var game = this.getGameState(id);
+    makeMove(piece, moove,x,y,id, playerId,gameState = null) {
+        console.log("gamestate if online equal to ",gameState);
+        var game = gameState? gameState: this.getGameState(id);
         game.makeMove(piece,moove,x,y);
         //to make sure we have the update game but as a pointer it should do it alone
-        this.allGame[id] = game ;
+        //if not online game we store there
+        if(!gameState)this.allGame[id] = game ;
         return game;
 
     }
 
+    getCurrentPlayer(gameState){
+        return gameState.getCurrentPlayer();
+    }
 
-    undoLastMove(id){
-        var game = this.getGameState(id);
+
+    undoLastMove(id,gameState){
+        var game = gameState?gameState : this.getGameState(id);
         game.undoLastMove();
         return game;
     }
@@ -77,8 +120,8 @@ class GameControler{
         }
     }
 
-    endTurn(id){
-        var game = this.getGameState(id);
+    endTurn(id,gamestate=null){
+        var game = gamestate?gamestate :this.getGameState(id);
         const result = game.endTurn();
 
         if (!result) {
