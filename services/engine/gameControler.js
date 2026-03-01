@@ -7,13 +7,20 @@ const Compute = require("./compute.js");
 class GameControler{
     currentGameState ;
     allGame = {};
+    room = {} ;
+    onlineGames = {};
     computeGameState;
     compute;
     numberOfGame ;
+    numberOfOnlineGame;
+    currentGapElo = 10 ;
+
 
     constructor(){
         this.currentGameState = null;
         this.numberOfGame = 0 ;
+        this.numberOfOnlineGame = 0 ;
+
     }
 
     getGameState(id){
@@ -21,15 +28,49 @@ class GameControler{
         return result;
     }
 
-    createGame(){
-        const player1 = new Player(1, "player1");
-        const player2 = new Player(2, "player2");
+    createGame(playerName){
+        const p1Name = playerName || "Player 1";
+        
+        const player1 = new Player(1, p1Name);
+        const player2 = new Player(2, "Player 2 (Guest)"); // for local play P2 is guest
+        
         var game = new GameStates(new Game(this.numberOfGame, player1.id, player1.name, player2.id, player2.name), player1);
-        console.log("Game number "+ this.numberOfGame + " created",game);
-        this.allGame[this.numberOfGame] = game ;
-        console.log(this.allGame);
+        
+        console.log(`[GAME ENGINE] Created Game #${this.numberOfGame} for user: ${p1Name}`);
+        
+        this.allGame[this.numberOfGame] = game;
         this.numberOfGame++;
-        return game  ;
+        return game;
+    }
+
+    findOnlineGame(idPlayer,eloPlayer){
+        for(const [elo,idPlayerInRoom] of Object.entries(room)){
+            //check if a room corespond to his elo 
+            if(Math.abs(elo-eloPlayer < currentGapElo)){
+                return this.createOnlineGame(idPlayerInRoom,idPlayer);
+            }else{
+                //else we create a new room for him and we wait till we have a game 
+                this.room[eloPlayer] = idPlayer ;
+                
+            }
+        }
+    }
+
+    createOnlineGame(id1,id2,userName1,userName2){
+        const p1Name =  userName1;
+        const p2Name =  userName2;
+
+        const player1 = new Player(1, p1Name);
+        const player2 = new Player(2, p2Name); 
+        
+        var game = new GameStates(new Game(this.numberOfOnlineGame, player1.id, player1.name, player2.id, player2.name), player1);
+        
+        console.log(`[GAME ENGINE] Created Game #${this.numberOfOnlineGame} for user: ${p1Name}`);
+        
+        this.onlineGames[this.numberOfOnlineGame] = game;
+        this.numberOfOnlineGame++;
+        return game;
+
     }
 
 
@@ -38,29 +79,63 @@ class GameControler{
         return game;
     }
 
-    makeMove(piece, moove,x,y,id) {
-        var game = this.getGameState(id);
+    makeMove(piece, moove,x,y,id, playerId,gameState = null) {
+        console.log("gamestate if online equal to ",gameState);
+        var game = gameState? gameState: this.getGameState(id);
         game.makeMove(piece,moove,x,y);
         //to make sure we have the update game but as a pointer it should do it alone
-        this.allGame[id] = game ;
+        //if not online game we store there
+        if(!gameState)this.allGame[id] = game ;
         return game;
 
     }
 
+    getCurrentPlayer(gameState){
+        return gameState.getCurrentPlayer();
+    }
 
-    undoLastMove(id){
-        var game = this.getGameState(id);
+
+    undoLastMove(id,gameState){
+        var game = gameState?gameState : this.getGameState(id);
         game.undoLastMove();
         return game;
     }
 
-
-
-    endTurn(id){
-        var game = this.getGameState(id);
-        return game.endTurn();
+    // helper for savegame details
+    async saveGameResult(game) {
+        try {
+            const response = await fetch('http://authentification:8003/save-game', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    player1: game.player1Name,
+                    player2: game.player2Name,
+                    winner: game.winner,
+                    date: new Date()
+                })
+            });
+            console.log("[ENGINE] Game result sent to database:", response.status);
+        } catch (error) {
+            console.error("[ENGINE] Failed to save game:", error);
+        }
     }
 
+    endTurn(id,gamestate=null){
+        var game = gamestate?gamestate :this.getGameState(id);
+        const result = game.endTurn();
+
+        if (!result) {
+            return { error: "Cannot end turn (No move made?)" };
+        }
+
+        // check for winner
+        if (game.gameState === "WIN" || game.gameState === "DRAW" || result.winner) {
+            console.log("Game Over! Saving history...");
+            this.saveGameResult(game);
+        }
+
+        return result;
+    }
 
 
 
