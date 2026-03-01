@@ -44,6 +44,8 @@ const Auth = {
         SocketClient.connect();
         console.log("username");
         SocketClient.findMatch();
+        showScreen('waiting');
+
         SocketClient.onMatchFound(({gamestate,roomId})=> 
             
             {

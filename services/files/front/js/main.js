@@ -6,7 +6,8 @@ console.log("Main.js loaded");
 const screens = {
     menu: document.getElementById('main-menu'),
     game: document.getElementById('game-window'),
-    friends: document.getElementById('friend-window')
+    friends: document.getElementById('friend-window'),
+    waiting: document.getElementById('waiting-screen')
 };
 
 // Navigation Logic
@@ -34,7 +35,6 @@ function addListener(id, action) {
 addListener('btn-local', async () => {
     console.log("Local Game Clicked");
     const gameState = await API.send('createGame');
-
     if (gameState ) {
         GameRenderer.render(gameState);
         showScreen('game');
@@ -57,6 +57,7 @@ addListener('btn-burger-menu', () => {
 addListener('btn-online',() => {
     console.log("click online button");
     Auth.playOnline();
+
     SocketClient.onMoveDone(({result}) => 
     {
 
