@@ -90,6 +90,10 @@ class GameControler{
 
     }
 
+    getCurrentPlayer(gameState){
+        return gameState.getCurrentPlayer();
+    }
+
 
     undoLastMove(id,gameState){
         var game = gameState?gameState : this.getGameState(id);
