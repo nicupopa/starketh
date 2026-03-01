@@ -14,7 +14,12 @@ async function handleRequest(req, res, body) {
 
         // REGISTER
         if (req.url === '/register' && req.method === 'POST') {
-            const result = await logic.registerUser(body.username, body.password);
+            const result = await logic.registerUser(
+                body.username, 
+                body.password, 
+                body.question, 
+                body.answer
+            );
             res.writeHead(201);
             res.end(JSON.stringify(result));
         }
@@ -43,6 +48,20 @@ async function handleRequest(req, res, body) {
             res.setHeader('Set-Cookie', `jwt=; HttpOnly; Path=/; Max-Age=0;`);
             res.writeHead(200);
             res.end(JSON.stringify({ message: "Logged out" }));
+        }
+
+        // GET SECURITY QUESTION
+        else if (req.url === '/get-question' && req.method === 'POST') {
+            const result = await logic.getSecurityQuestion(body.username);
+            res.writeHead(200);
+            res.end(JSON.stringify(result));
+        }
+
+        // RESET PASS
+        else if (req.url === '/reset-password' && req.method === 'POST') {
+            const result = await logic.resetPassword(body.username, body.answer, body.newPassword);
+            res.writeHead(200);
+            res.end(JSON.stringify(result));
         }
 
         // 404 not found

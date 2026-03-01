@@ -9,6 +9,8 @@ const Auth = {
     registerUrl: '/api/auth/register',
     renewUrl: '/api/auth/renew',
     logoutUrl: '/api/auth/logout',
+    questionUrl: '/api/auth/get-question',
+    resetUrl: '/api/auth/reset-password',
     renewalTimer: null,
 
     init: async function() {
@@ -21,12 +23,20 @@ const Auth = {
     toggle: function(screen) {
         document.getElementById('login-error').innerText = "";
         document.getElementById('reg-error').innerText = "";
+        document.getElementById('rec-error').innerText = "";
+
+        document.getElementById('login-form').style.display = 'none';
+        document.getElementById('register-form').style.display = 'none';
+        document.getElementById('recovery-form').style.display = 'none';
         
         if (screen === 'register') {
-            document.getElementById('login-form').style.display = 'none';
             document.getElementById('register-form').style.display = 'block';
+        } else if (screen === 'recovery') {
+            document.getElementById('recovery-form').style.display = 'block';
+            document.getElementById('rec-step-1').style.display = 'block';
+            document.getElementById('rec-step-2').style.display = 'none';
+            document.getElementById('rec-username').value = "";
         } else {
-            document.getElementById('register-form').style.display = 'none';
             document.getElementById('login-form').style.display = 'block';
         }
     },
@@ -98,13 +108,20 @@ const Auth = {
     register: async function() {
         const username = document.getElementById('reg-username').value;
         const password = document.getElementById('reg-password').value;
+        const question = document.getElementById('reg-question').value;
+        const answer = document.getElementById('reg-answer').value;
         const errorMsg = document.getElementById('reg-error');
+
+        if (!question || !answer) {
+            errorMsg.innerText = "Please select a security question and answer...";
+            return;
+        }
 
         try {
             const response = await fetch(this.registerUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ username, password })
+                body: JSON.stringify({ username, password, question, answer })
             });
 
             const data = await response.json();
@@ -117,6 +134,68 @@ const Auth = {
         } catch (err) {
             console.error(err);
             errorMsg.innerText = "Server connection failed.";
+        }
+    },
+
+    fetchQuestion: async function() {
+        const username = document.getElementById('rec-username').value;
+        const errorMsg = document.getElementById('rec-error');
+
+        if(!username) { errorMsg.innerText = "Enter username"; return; }
+
+        try {
+            const response = await fetch(this.questionUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username })
+            });
+            const data = await response.json();
+
+            if (response.ok) {
+                document.getElementById('rec-step-1').style.display = 'none';
+                document.getElementById('rec-step-2').style.display = 'block';
+                
+                const questions = {
+                    "pet": "What was the name of your first pet?",
+                    "city": "In what city were you born?",
+                    "school": "What was the name of your first school?",
+                    "hero": "Who was your childhood hero?"
+                };
+                
+                document.getElementById('rec-display-question').innerText = questions[data.question] || data.question;
+                errorMsg.innerText = "";
+            } else {
+                errorMsg.innerText = data.error || "User not found";
+            }
+        } catch (err) {
+            errorMsg.innerText = "Connection error";
+        }
+    },
+
+    resetPassword: async function() {
+        const username = document.getElementById('rec-username').value;
+        const answer = document.getElementById('rec-answer').value;
+        const newPassword = document.getElementById('rec-new-password').value;
+        const errorMsg = document.getElementById('rec-error');
+
+        if(!answer || !newPassword) { errorMsg.innerText = "Fill all fields"; return; }
+
+        try {
+            const response = await fetch(this.resetUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, answer, newPassword })
+            });
+            const data = await response.json();
+
+            if (response.ok) {
+                alert("Password updated! You can now log in.");
+                this.toggle('login');
+            } else {
+                errorMsg.innerText = data.error || "Reset failed";
+            }
+        } catch (err) {
+            errorMsg.innerText = "Connection error";
         }
     },
 

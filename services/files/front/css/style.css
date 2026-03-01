@@ -122,6 +122,41 @@ body, html {
     text-shadow: 0 0 5px rgba(255, 232, 31, 0.6);
 }
 
+.auth-container select.auth-select {
+    width: 100%;
+    padding: 12px 15px;
+    margin: 15px 0;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background-color: rgba(255, 255, 255, 0.05);
+    color: white;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    outline: none;
+    box-sizing: border-box;
+    cursor: pointer;
+    
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    
+    background-image: url('data:image/svg+xml;utf8,<svg fill="white" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>');
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+}
+
+.auth-container select.auth-select:focus {
+    border-color: #FFE81F;
+    background-color: rgba(255, 232, 31, 0.1);
+    box-shadow: 0 0 10px rgba(255, 232, 31, 0.3);
+}
+
+.auth-container select.auth-select option {
+    background-color: #1a1a2e;
+    color: white;
+    padding: 10px;
+}
+
 .error-msg {
     color: #ff4757;
     font-size: 0.9em;

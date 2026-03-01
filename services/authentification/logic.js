@@ -49,11 +49,11 @@ async function getNextSequence(name) {
     return result.value ? result.value.seq : result.seq;
 }
 
-async function registerUser(username, password) {
+async function registerUser(username, password, question, answer) {
     if (typeof username !== 'string' || typeof password !== 'string') {
         throw new Error("Invalid input format");
     }
-    if (!username || !password) throw new Error("Missing info");
+    if (!username || !password || !question || !answer) throw new Error("Missing info");
 
     if (!usersCollection) throw new Error("Database not initialized");
 
@@ -68,10 +68,15 @@ async function registerUser(username, password) {
     // hash the password
     const hashedPassword = await bcrypt.hash(password, 10);
 
+    // hash security Q/A
+    const hashedAnswer = await bcrypt.hash(answer.trim().toLowerCase(), 10);
+
     await usersCollection.insertOne({ 
         username, 
         password: hashedPassword,
-        playerId: playerId 
+        playerId: playerId,
+        securityQuestion: question,
+        securityAnswer: hashedAnswer
     });
     
     return { message: "User created" };
@@ -101,6 +106,41 @@ async function loginUser(username, password) {
     return { accessToken, refreshToken, username, playerId };
 }
 
+// get question for user
+async function getSecurityQuestion(username) {
+    if (!usersCollection) throw new Error("Database not initialized");
+    
+    const user = await usersCollection.findOne({ username });
+    if (!user) throw new Error("User not found");
+    
+    if (!user.securityQuestion) throw new Error("No security question set for this user");
+
+    return { question: user.securityQuestion };
+}
+
+// reset password with answer
+async function resetPassword(username, answer, newPassword) {
+    if (!usersCollection) throw new Error("Database not initialized");
+
+    const user = await usersCollection.findOne({ username });
+    if (!user) throw new Error("User not found");
+
+    // verify the security answer
+    const match = await bcrypt.compare(answer.trim().toLowerCase(), user.securityAnswer);
+    if (!match) throw new Error("Incorrect security answer");
+
+    // hash new pass
+    const newHashedPassword = await bcrypt.hash(newPassword, 10);
+
+    // update database
+    await usersCollection.updateOne(
+        { username },
+        { $set: { password: newHashedPassword } }
+    );
+
+    return { message: "Password updated successfully" };
+}
+
 function renewToken(refreshToken) {
     if (!refreshToken) throw new Error("No refresh token found");
 
@@ -113,4 +153,4 @@ function renewToken(refreshToken) {
     }
 }
 
-module.exports = { init, registerUser, loginUser, renewToken };
+module.exports = { init, registerUser, loginUser, renewToken, getSecurityQuestion, resetPassword };
