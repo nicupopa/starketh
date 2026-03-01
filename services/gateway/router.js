@@ -17,7 +17,7 @@ async function handleRequest(req, res, proxy) {
             req.url = req.url.replace('/api/auth', '');
             proxy.web(req, res, { target: AUTH_URL });
         }
-        
+    
         // game engine
         else if (splitPath[2] === "game") {
             validateAuth(req, res, () => {
@@ -30,6 +30,10 @@ async function handleRequest(req, res, proxy) {
             res.end("Unknown API");
         }
     } 
+    else if (parsedUrl.pathname.startsWith('/socket.io')) {
+          proxy.web(req, res, { target: ENGINE_URL });
+          return;
+    }      
     else {
         proxy.web(req, res, { target: FILES_URL });
     }

@@ -4,10 +4,12 @@ const GameRenderer = {
     selectedReservePiece:null,
     selectedReservePieceRepresentation:null,
     idOfMyGame:null,
+    roomId:null,
 
-    render: function(data) {
+    render: function(data,rId=null) {
         let gameState = data.gameState ? data.gameState : data;
-
+        if(rId){this.roomId= rId 
+            console.log("je suis une game online avec pour room id :",this.roomId);}
         const winner = gameState.winner ? gameState.winner : null;
         const end = gameState.end ? gameState.end : false;
         this.idOfMyGame = gameState.game.id;
@@ -248,23 +250,24 @@ const GameRenderer = {
                         }
                     }
                 });
-                pieceElement.addEventListener('dblclick', async () => {
-                    if(pieceOnReservePlayer2[i].ownerId == this.currentPlayerId){
-                        this.selectedReservePiece = pieceOnReservePlayer2[i];
-                        console.log("Selected reserve piece ID:", this.selectedReservePiece.id);
-                        this.selected = null;
-                        pieceElement.classList.add('selected-piece');
-                        const result = await API.send('makeMoove', {
-                            gameId:this.idOfMyGame,
-                            piece: this.selectedReservePiece.id,
-                            moove: "ROTATE_RIGHT",
-                            x: null,
-                            y: null
-                        }
-                    );
-                    if (result) this.render(result);
-                    }
-                });
+                //don't need the rotate with dbl click
+                //pieceElement.addEventListener('dblclick', async () => {
+                //    if(pieceOnReservePlayer2[i].ownerId == this.currentPlayerId){
+                //        this.selectedReservePiece = pieceOnReservePlayer2[i];
+                //        console.log("Selected reserve piece ID:", this.selectedReservePiece.id);
+                //        this.selected = null;
+                //        pieceElement.classList.add('selected-piece');
+                //        const result = await API.send('makeMoove', {
+                //            gameId:this.idOfMyGame,
+                //            piece: this.selectedReservePiece.id,
+                //            moove: "ROTATE_RIGHT",
+                //            x: null,
+                //            y: null
+                //        }
+                //    );
+                //    if (result) this.render(result);
+                //    }
+                //});
             }
 
         }
@@ -309,6 +312,11 @@ const GameRenderer = {
             header.appendChild(btnEnd);
         }
         btnEnd.onclick = async () => {
+            if(this.roomId){
+                    SocketClient.endTurn(
+                        this.roomId,
+                    );
+                }else{
             const result = await API.send('endTurn', {
                 gameId: this.idOfMyGame,
             });
@@ -318,6 +326,8 @@ const GameRenderer = {
                 this.selected = null
                 this.render(result);
         };
+    }
+    
 
         let btnUndo = document.getElementById('btn-undo');
         if (!btnUndo) {
@@ -331,10 +341,16 @@ const GameRenderer = {
         }
         btnUndo.onclick = async () => {
             console.log("Undoing last move...");
+            if(this.roomId){
+                    SocketClient.undo(
+                        this.roomId
+                    );
+                }else{
             const result = await API.send('undo',{
                 gameId:this.idOfMyGame,
             }); 
             if (result) this.render(result);
+        }
         };
 
 
@@ -344,31 +360,56 @@ const GameRenderer = {
         btnRotateLeft.onclick = async () => {
             if(this.selectedReservePiece || this.selected){
                 const piece = this.selectedReservePiece || this.selected;
-                const result = await API.send('makeMoove', {
-                    gameId:this.idOfMyGame,
-                    piece: piece.id,
-                    moove: "ROTATE_LEFT",
-                    x: null,
-                    y: null
-                });
-                if (result) 
-                    this.selectedReservePiece = this.selectedReservePiece;
-                    this.render(result);
-            }
+                //we check if it's an online game local use http else socket( maybe a little rework need on this side)
+                if(this.roomId){
+                    SocketClient.makeMove(
+                        this.roomId,
+                        piece.id,
+                        "ROTATE_LEFT",
+                        null,
+                        null,
+                    );
+                    
+                }else{
+                    const result = await API.send('makeMoove', {
+                        gameId:this.idOfMyGame,
+                        piece: piece.id,
+                        moove: "ROTATE_LEFT",
+                        x: null,
+                        y: null
+                    });
+                
+                    if (result) 
+                        this.selectedReservePiece = this.selectedReservePiece;
+                        this.render(result);
+                }
+        }
         };
 
         btnRotateRight.onclick = async () => {
             if(this.selectedReservePiece || this.selected){
+
                 const piece = this.selectedReservePiece || this.selected;
-                const result = await API.send('makeMoove', {
-                    gameId:this.idOfMyGame,
-                    piece: piece.id,
-                    moove: "ROTATE_RIGHT",
-                    x: null,
-                    y: null
-                });
+                if(this.roomId){
+                    SocketClient.makeMove(
+                        this.roomId,
+                        piece.id,
+                        "ROTATE_LEFT",
+                        null,
+                        null,
+                    );
+                    
+                }else{
+                    const result = await API.send('makeMoove', {
+                        gameId:this.idOfMyGame,
+                        piece: piece.id,
+                        moove: "ROTATE_RIGHT",
+                        x: null,
+                        y: null
+                    });
                 
-                if (result) this.render(result);
+                    if (result) this.render(result);
+                }
             }
         };
 
@@ -379,17 +420,26 @@ const GameRenderer = {
         if(this.selectedReservePiece){
 
             console.log(`Placing reserve piece ID: ${this.selectedReservePiece.id} at (${x},${y})`);
-            const result = await API.send('makeMoove', {
-                gameId:this.idOfMyGame,
-                piece: this.selectedReservePiece.id,
-                moove: "PUT",
-                x: x,
-                y: y
-            });
-            if (result) this.render(result);
-            this.selectedReservePiece = null;
-            
-        }
+            if(this.roomId){
+                    SocketClient.makeMove(
+                        this.roomId,
+                        this.selectedReservePiece.id,
+                        "ROTATE_LEFT",
+                        null,
+                        null,
+                    );
+                }else{
+                    const result = await API.send('makeMoove', {
+                        gameId:this.idOfMyGame,
+                        piece: this.selectedReservePiece.id,
+                        moove: "PUT",
+                        x: x,
+                        y: y
+                    });
+                    if (result) this.render(result);
+                    this.selectedReservePiece = null;
+                }
+            }
         // first click
         if (!this.selected) {
 
@@ -426,13 +476,23 @@ const GameRenderer = {
             // rotation
             if (fromX === x && fromY === y) {
                 console.log("Clicked self -> Rotating Right");
-                const result = await API.send('makeMoove', { 
-                    gameId:this.idOfMyGame,
-                    piece: pieceId, 
-                    moove: "ROTATE_RIGHT" 
-                });
-                if (result) this.render(result);
-                return;
+                if(this.roomId){
+                    SocketClient.makeMove(
+                        this.roomId,
+                        pieceId,
+                        "ROTATE_LEFT",
+                        null,
+                        null,
+                    );
+                }else{
+                    const result = await API.send('makeMoove', { 
+                        gameId:this.idOfMyGame,
+                        piece: pieceId, 
+                        moove: "ROTATE_RIGHT" 
+                    });
+                    if (result) this.render(result);
+                    return;
+            }
             }
 
             // swap
@@ -440,7 +500,15 @@ const GameRenderer = {
                 const targetOwner = parseInt(targetPieceElement.dataset.owner);
                 if (targetOwner === this.currentPlayerId) {
                     console.log("Clicked friendly piece -> Attempting Swap");
-
+                    if(this.roomId){
+                    SocketClient.makeMove(
+                        this.roomId,
+                        pieceId,
+                        "ROTATE_LEFT",
+                        null,
+                        null,
+                    );
+                }else{
                     const result = await API.send('makeMoove', { 
                         gameId:this.idOfMyGame,
                         piece: pieceId, 
@@ -457,6 +525,7 @@ const GameRenderer = {
                         clickedCase.classList.add('selected');
                     }
                     return;
+                }
                 }
             }
 
@@ -477,18 +546,29 @@ const GameRenderer = {
             }
 
             console.log(`Sending Move: ${moveCommand}`);
+            console.log("roomid",this.roomId);
 
-            const result = await API.send('makeMoove', { 
-                gameId:this.idOfMyGame,
-                piece: pieceId, 
-                moove: moveCommand 
-            });
-            
-            if (result) {
-                this.selected = null;
-                this.render(result);
+            if(this.roomId){
+                    SocketClient.makeMove(
+                        this.roomId,
+                        pieceId,
+                        "ROTATE_LEFT",
+                        null,
+                        null,
+                    );
+                }else{
+                     const result = await API.send('makeMoove', { 
+                         gameId:this.idOfMyGame,
+                         piece: pieceId, 
+                         moove: moveCommand 
+                     });
+
+                     if (result) {
+                         this.selected = null;
+                         this.render(result);
+                     }
+                }
             }
-        }
     },
 
 };

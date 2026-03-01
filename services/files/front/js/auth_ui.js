@@ -1,5 +1,8 @@
+
+
 window.currentAccessToken = null;
 window.currentUser = null;
+
 
 const Auth = {
     loginUrl: '/api/auth/login',
@@ -36,14 +39,27 @@ const Auth = {
         }
 
         // if  logged in verify with the backend
-        const response = await API.send('playOnline');
-        
-        if (response && response.message) {
-            alert(response.message); 
-        } else {
-            alert("Session expired. Please log in again.");
-            this.logout();
-        }
+        //const response = await API.send('playOnline');
+        console.log("clicker pour jouer online");
+        SocketClient.connect();
+        console.log("username");
+        SocketClient.findMatch();
+        SocketClient.onMatchFound(({gamestate,roomId})=> 
+            
+            {
+                console.log("match found here is the game",gamestate);
+                GameRenderer.render(gamestate,roomId);     
+                showScreen('game');
+            }
+        )
+
+
+        //if (response && response.message) {
+        //    alert(response.message); 
+        //} else {
+        //    alert("Session expired. Please log in again.");
+        //    this.logout();
+        //}
     },
 
     login: async function() {
@@ -203,4 +219,4 @@ const Auth = {
     }
 };
 
-window.onload = function() { Auth.init(); };
+window.onload = function() { Auth.init(); };currentAccessToken

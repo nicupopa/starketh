@@ -54,6 +54,24 @@ addListener('btn-burger-menu', () => {
     alert("Menu options!");
 });
 
+addListener('btn-online',() => {
+    console.log("click online button");
+    Auth.playOnline();
+    SocketClient.onMoveDone(({result}) => 
+    {
+
+        GameRenderer.render(result);
+    });
+    SocketClient.onEndTurn((result)=>
+    {
+        GameRenderer.render(result);
+    })
+    SocketClient.onUndoDone((result) => 
+    {
+        GameRenderer.render(result);
+    })
+})
+
 
 // Game buttons
 // Quit Button
