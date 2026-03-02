@@ -394,7 +394,7 @@ const GameRenderer = {
                     SocketClient.makeMove(
                         this.roomId,
                         piece.id,
-                        "ROTATE_LEFT",
+                        "ROTATE_RIGHT",
                         null,
                         null,
                     );
@@ -458,7 +458,10 @@ const GameRenderer = {
 
                 this.selected = { x, y, id: pieceElement.dataset.id, name: pieceName };
                 console.log("Selected Piece ID:", this.selected.id);
-                
+                if(this.selectedReservePiece){
+                    this.selectedReservePiece = null ;
+                    this.selectedReservePieceRepresentation.classList.remove('selected-piece');                    
+                }
                 document.querySelectorAll('.case').forEach(c => c.classList.remove('selected'));
                 clickedCase.classList.add('selected');
             }
