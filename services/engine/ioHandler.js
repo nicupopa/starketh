@@ -5,6 +5,9 @@ const GameStates = require("./gameStates");
 let waiting = null ;
 let waitingUserName = null ;
 
+
+//todo: matchmakeing with elo 
+
 const onlineGameControler = new GameControler();
 roomIdWithGame = {};
 //here to avoid the other player to make a move but not a good solution just temp until finding a better way
@@ -60,7 +63,7 @@ function init(io){
                 console.log(result);
                 io.to(roomId).emit('turnEnd',result);
             }else{
-                io.to(roomId).emit('notAllow')
+                io.to(roomId).emit('notAllow');
             }
         })
 
