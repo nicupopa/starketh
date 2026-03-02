@@ -186,23 +186,23 @@ const GameRenderer = {
                         
                     }
                 });
-                pieceElement.addEventListener('dblclick', async () => {
-                    if(pieceOnReservePlayer1[i].ownerId == this.currentPlayerId){
-                        this.selectedReservePiece = pieceOnReservePlayer1[i];
-                        console.log("Selected reserve piece ID:", this.selectedReservePiece.id);
-                        this.selected = null;
-                        pieceElement.classList.add('selected-piece');
-                        const  result = await API.send('makeMoove', {
-                            gameId:this.idOfMyGame,
-                            piece: this.selectedReservePiece.id,
-                            moove: "ROTATE_RIGHT",
-                            x: null,
-                            y: null
-                        }
-                    );
-                    if (result) this.render(result);
-                    }
-                });
+                //pieceElement.addEventListener('dblclick', async () => {
+                //    if(pieceOnReservePlayer1[i].ownerId == this.currentPlayerId){
+                //        this.selectedReservePiece = pieceOnReservePlayer1[i];
+                //        console.log("Selected reserve piece ID:", this.selectedReservePiece.id);
+                //        this.selected = null;
+                //        pieceElement.classList.add('selected-piece');
+                //        const  result = await API.send('makeMoove', {
+                //            gameId:this.idOfMyGame,
+                //            piece: this.selectedReservePiece.id,
+                //            moove: "ROTATE_RIGHT",
+                //            x: null,
+                //            y: null
+                //        }
+                //    );
+                //    if (result) this.render(result);
+                //    }
+                //});
             }
         }
 
