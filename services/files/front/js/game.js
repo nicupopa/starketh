@@ -555,7 +555,7 @@ const GameRenderer = {
                     SocketClient.makeMove(
                         this.roomId,
                         pieceId,
-                        "ROTATE_LEFT",
+                        moveCommand,
                         null,
                         null,
                     );
