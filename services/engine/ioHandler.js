@@ -2,74 +2,11 @@ const GameControler = require("./gameControler");
 const GameStates = require("./gameStates");
 
 
-const waitingPool = [];
-const waitingIndexById = new Map();
+let waiting = null ;
+let waitingUserName = null ;
 
-const BASE_ELO_GAP = 10;
-const GAP_STEP = 10;
-const GAP_STEP_MS = 5000;
-const MAX_ELO_GAP = 200;
 
-function getAllowedGap(entry){
-    const waitedMs = Date.now() - entry.queuedAt;
-    const steps = Math.floor(waitedMs / GAP_STEP_MS);
-    return Math.min(MAX_ELO_GAP, BASE_ELO_GAP + steps * GAP_STEP);
-}
-
-function removeWaitingById(socketId){
-    const index = waitingIndexById.get(socketId);
-    if(index === undefined){
-        return null;
-    }
-    const lastIndex = waitingPool.length - 1;
-    const entry = waitingPool[index];
-    if(index !== lastIndex){
-        const lastEntry = waitingPool[lastIndex];
-        waitingPool[index] = lastEntry;
-        waitingIndexById.set(lastEntry.socket.id, index);
-    }
-    waitingPool.pop();
-    waitingIndexById.delete(socketId);
-    return entry;
-}
-
-function enqueueWaiting(entry){
-    waitingIndexById.set(entry.socket.id, waitingPool.length);
-    waitingPool.push(entry);
-}
-
-function findBestMatch(entry){
-    let bestIndex = -1;
-    let bestDiff = Infinity;
-    const allowedForEntry = getAllowedGap(entry);
-    for(let i = 0; i < waitingPool.length; i++){
-        const candidate = waitingPool[i];
-        if(candidate.socket.id === entry.socket.id){
-            continue;
-        }
-        const diff = Math.abs(candidate.elo - entry.elo);
-        if(diff > allowedForEntry){
-            continue;
-        }
-        const allowedForCandidate = getAllowedGap(candidate);
-        if(diff > allowedForCandidate){
-            continue;
-        }
-        if(diff < bestDiff){
-            bestDiff = diff;
-            bestIndex = i;
-            if(bestDiff === 0){
-                break;
-            }
-        }
-    }
-    if(bestIndex === -1){
-        return null;
-    }
-    const match = waitingPool[bestIndex];
-    removeWaitingById(match.socket.id);
-    return match;
-}
+//todo: matchmakeing with elo 
 
 const onlineGameControler = new GameControler();
 roomIdWithGame = {};
@@ -78,29 +15,28 @@ socketIdMatchPlayerId = {};
 function init(io){
     io.on('connection',(socket) => {
         console.log("connection with socket ", socket.id);
-        socket.on('findMatch',(payload) => {
-            const userName = typeof payload === "string" ? payload : payload?.userName;
-            const elo = Number.isFinite(payload?.elo) ? payload.elo : Number.isFinite(payload?.rating) ? payload.rating : 0;
-            const sanitizedName = userName || "Player";
-
-            console.log(sanitizedName, elo);
-
-            removeWaitingById(socket.id);
-            const entry = {socket, userName: sanitizedName, elo, queuedAt: Date.now()};
-            const match = findBestMatch(entry);
-            if(match){
-                const roomId = `room-${match.socket.id}-${socket.id}`;
-                match.socket.join(roomId);
+        socket.on('findMatch',(userName) => {
+            console.log(userName);
+            if(waiting){
+                const roomId = `room-${waiting.id}-${socket.id}`;
+                //to do on check après les token;
+                //const token = socket.handshake.auth.token;
+                waiting.join(roomId);
                 socket.join(roomId);
-                const gamestate = onlineGameControler.createOnlineGame(match.socket.id,socket.id,match.userName,sanitizedName);
+                const gamestate = onlineGameControler.createOnlineGame(waiting.id,socket.id,waitingUserName,userName);
                 console.log("online game init here is the game from the engine for the rom", roomId);
-                socketIdMatchPlayerId[match.socket.id]=1;
+                //mathch here socket id with playerid
+                socketIdMatchPlayerId[waiting.id]=1;
                 socketIdMatchPlayerId[socket.id]=2;
                 io.to(roomId).emit("matchFound",{gamestate,roomId});
+                //stock roomId with there gamestate 
                 roomIdWithGame[roomId] = gamestate;
+                waiting = null ;
             }else{
-                enqueueWaiting(entry);
-            }
+                waiting = socket ;
+                waitingUserName = userName;
+            }            
+            
         });
         socket.on('makeMove',(roomId,pieceId,move,x,y,token) => {
             console.log("get the requeste for a move");
@@ -146,7 +82,9 @@ function init(io){
 
         
         socket.on('disconnect',() => {
-            removeWaitingById(socket.id);
+            if(waiting && waiting.id === socket.id){
+                waiting = null;
+            }
         });
 
 
