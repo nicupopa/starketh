@@ -35,6 +35,14 @@ services:
     networks:
       - game-network
 
+  chat:
+    build: ./services/chat
+    container_name: chat
+    expose:
+      - 8005
+    networks:
+      - game-network
+
   # The File Server
   files:
     build: ./services/files
@@ -55,6 +63,7 @@ services:
       - ENGINE_URL=http://engine:8002
       - FILES_URL=http://files:8001
       - AUTH_URL=http://authentification:8003
+      - CHAT_URL=http://chat:8005
     depends_on:
       - engine
       - files
