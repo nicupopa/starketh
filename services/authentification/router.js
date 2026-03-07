@@ -39,8 +39,15 @@ async function handleRequest(req, res, body) {
         else if (req.url === '/renew' && (req.method === 'POST' || req.method === 'GET')) {
             const cookieToken = getCookie('jwt');
             const result = logic.renewToken(cookieToken);
+
+            // overrite old cookie
+            res.setHeader('Set-Cookie', `jwt=${result.refreshToken}; HttpOnly; Path=/; Max-Age=604800; SameSite=Lax`);
             res.writeHead(200);
-            res.end(JSON.stringify(result));
+            res.end(JSON.stringify({ 
+                token: result.token, 
+                username: result.username,
+                playerId: result.playerId
+            }));
         }
 
         // LOGOUT

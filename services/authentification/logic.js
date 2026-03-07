@@ -146,8 +146,11 @@ function renewToken(refreshToken) {
 
     try {
         const decoded = jwt.verify(refreshToken, REFRESH_SECRET);
+
         const newAccessToken = jwt.sign({ sub: decoded.sub, id: decoded.id }, SECRET, { expiresIn: '1h' });
-        return { token: newAccessToken, username: decoded.sub, playerId: decoded.id };
+        const newRefreshToken = jwt.sign({ sub: decoded.sub, id: decoded.id }, REFRESH_SECRET, { expiresIn: '7d' });
+
+        return { token: newAccessToken, refreshToken: newRefreshToken, username: decoded.sub, playerId: decoded.id };
     } catch (err) {
         throw new Error("Invalid refresh token");
     }
