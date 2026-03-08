@@ -17,7 +17,17 @@ const server = http.createServer(async function (req, res) {
     // parse body
     const buffers = [];
     for await (const chunk of req) { buffers.push(chunk); }
-    const body = buffers.length ? JSON.parse(Buffer.concat(buffers).toString()) : {};
+    
+    let body = {};
+    if (buffers.length) {
+        try {
+            body = JSON.parse(Buffer.concat(buffers).toString());
+        } catch (err) {
+            console.error("[AUTH] Invalid JSON received");
+            res.writeHead(400);
+            return res.end(JSON.stringify({ error: "Invalid JSON body" }));
+        }
+    }
 
     // give it to rouer to handle
     await router.handleRequest(req, res, body);
