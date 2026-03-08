@@ -49,9 +49,39 @@ addListener('btn-settings', () => {
     alert("Settings menu opening...");
 });
 
-// Burger menu
+// --- Side Menu Logic ---
 addListener('btn-burger-menu', () => {
-    alert("Menu options!");
+    document.getElementById('side-menu').classList.add('open');
+});
+
+addListener('btn-close-side-menu', () => {
+    document.getElementById('side-menu').classList.remove('open');
+});
+
+// --- Friends Panel Logic ---
+addListener('btn-open-friends', () => {
+    document.getElementById('friends-panel').classList.add('open');
+    // Optional: close the main menu when opening friends
+    document.getElementById('side-menu').classList.remove('open'); 
+});
+
+addListener('btn-close-friends-panel', () => {
+    document.getElementById('friends-panel').classList.remove('open');
+});
+
+// --- Add Friend Search Toggle ---
+addListener('btn-toggle-search', () => {
+    const searchContainer = document.getElementById('friend-search-container');
+    searchContainer.classList.toggle('hidden');
+});
+
+// Mock button click for the search (we will hook this to sockets later!)
+addListener('btn-submit-search', () => {
+    const searchInput = document.getElementById('input-friend-search').value;
+    if(searchInput.trim() !== "") {
+        console.log("Searching for friend:", searchInput);
+        // TODO: Emit socket event here!
+    }
 });
 
 addListener('btn-online',() => {

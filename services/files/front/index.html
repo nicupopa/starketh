@@ -74,7 +74,6 @@
             
             <div class="top-bar-right">
                 <span id="user-pseudo" class="nav-text">pseudo</span>
-                <span id="user-score" class="nav-text">1990 pt</span>
                 <div id="user-profile-pic" class="profile-circle"></div>
                 <button onclick="Auth.logout()" style="background: #f44336; border:none; color:white; padding: 5px 10px; margin-right:10px; cursor:pointer;">Logout</button>
                 <div id="btn-burger-menu" class="burger-icon">☰</div>
@@ -173,6 +172,30 @@
         </div>
     </div>
     <canvas id="space-bg"></canvas>
+
+    <div id="side-menu" class="side-panel">
+        <button id="btn-close-side-menu" class="close-btn">&times;</button>
+        <h2 class="panel-title">Menu</h2>
+        
+        <button id="btn-open-friends" class="menu-btn ui-button">Friends</button>
+    </div>
+    
+    <div id="friends-panel" class="side-panel">
+        <button id="btn-close-friends-panel" class="close-btn">&times;</button>
+        <h2 class="panel-title">Friends List</h2>
+        
+        <button id="btn-toggle-search" class="menu-btn ui-button">Add Friend</button>
+    
+        <div id="friend-search-container" class="hidden">
+            <input type="text" id="input-friend-search" placeholder="Search by username..." />
+            <button id="btn-submit-search" class="ui-button small-btn">Search</button>
+        </div>
+    
+        <ul id="friends-list-container">
+            <li>PlayerOne <span class="status-dot online"></span></li>
+            <li>PlayerTwo <span class="status-dot offline"></span></li>
+        </ul>
+    </div>    
 
     <script src="js/api.js"></script>
     <script src="js/game.js"></script>

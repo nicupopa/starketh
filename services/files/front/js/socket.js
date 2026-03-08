@@ -4,7 +4,7 @@ let socket = null ;
 function connect(){
     const token = window.currentAccessToken;
     if(socket)return;
-    socket = io("http://87.106.86.23:80", {reconnection:false});
+    socket = io({ reconnection: false });
   console.log("connecting to our url ",socket.io.uri);
 }
 
