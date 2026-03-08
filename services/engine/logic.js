@@ -52,17 +52,6 @@ function manageRequest(request, response) {
         console.log(parsedUrl, pathName, path.parse(pathName));
         const params = new URLSearchParams(parsedUrl.query);
 
-<<<<<<< HEAD
-    // checck if user is allowed to play online
-    try {
-    if(parsedUrl.pathname.endsWith('/playOnline')) {
-        response.setHeader('Content-Type', 'application/json');
-        
-        if (playerId === "guest" || !playerId) {
-            response.statusCode = 401; // Unauthorized
-            response.end(JSON.stringify({ error: "You must be logged in to play online." }));
-        } else {
-=======
         // checck if user is allowed to play online
         if(parsedUrl.pathname.endsWith('/playOnline')) {
             response.setHeader('Content-Type', 'application/json');
@@ -79,7 +68,6 @@ function manageRequest(request, response) {
 
         if(parsedUrl.pathname.endsWith('/createGame')) {
             const game = gameControler.createGame(username);
->>>>>>> bfe4f88 (Fix bug related to engine)
             response.statusCode = 200;
             response.setHeader('Content-Type', 'application/json');
             console.log("game created and send back", game);
