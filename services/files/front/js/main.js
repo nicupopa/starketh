@@ -134,6 +134,7 @@ function openChatPopup() {
 
 function closeChatPopup() {
     if (!chatElements.popup) return;
+    console.log("close pop up ");
     chatElements.popup.classList.add('hidden');
 }
 
@@ -190,6 +191,7 @@ function addListener(id, action) {
 
 addListener('btn-local', async () => {
     console.log("Local Game Clicked");
+    closeChatPopup();
     const gameState = await API.send('createGame');
     if (gameState ) {
         GameRenderer.render(gameState);
@@ -211,6 +213,7 @@ addListener('btn-burger-menu', () => {
 });
 
 addListener('btn-online',() => {
+    closeChatPopup();
     console.log("click online button");
     Auth.playOnline();
 
@@ -228,6 +231,11 @@ addListener('btn-online',() => {
         GameRenderer.render(result);
     })
 })
+
+addListener('btn-cancel-queue', () => {
+    SocketClient.cancelMatch();
+    showScreen('menu');
+});
 
 
 // Game buttons

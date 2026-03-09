@@ -82,7 +82,8 @@ function init(io){
 
         
         socket.on('disconnect',() => {
-            if(waiting && waiting.id === socket.id){
+            console.log("waiting:",waiting.id,"s",socket.id);
+            if(waiting && waiting.id == socket.id){
                 waiting = null;
             }
         });

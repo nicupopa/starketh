@@ -6,9 +6,19 @@ function connectEngine(){
     const token = window.currentAccessToken;
     const url = baseUrl + "engine" ;
     console.log("socket url :",url);
-    if(socketEngine)return;
+    if (socketEngine) return;
     socketEngine = io(url, {reconnection:false});
   console.log("connecting to our url ",socketEngine.io.uri);
+}
+
+function cancelMatch() {
+    if (!socketEngine) return;
+    try {
+        console.log("want to disconnect")
+        socketEngine.disconnect();
+    } catch (err) {
+        console.warn("Could not disconnect engine socket cleanly:", err);
+    }
 }
 
 function findMatch(){
@@ -129,7 +139,15 @@ function onNewGlobalChat(cb){
     socketChat.on("newGlobalMessage", cb);
 }
 
+function disconnectFromChat(){
+    try{
+        socketChat.disconnect();
+    }catch(err){
+        console.log("probleme with the deconection",err);
+    }
+}
 
 
 
-window.SocketClient = {connectEngine,findMatch,onMatchFound,onMoveDone,makeMove,onEndTurn,endTurn,undo,onUndoDone,connectGlobalChat,onConnectGlobalToChat,newGlobalChat,onNewGlobalChat};
+
+window.SocketClient = {connectEngine, cancelMatch, findMatch, onMatchFound, onMoveDone, makeMove, onEndTurn, endTurn, undo, onUndoDone, connectGlobalChat, onConnectGlobalToChat, newGlobalChat, onNewGlobalChat,disconnectFromChat};
