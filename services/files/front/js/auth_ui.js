@@ -241,6 +241,13 @@ const Auth = {
 
         window.currentAccessToken = null;
         window.currentUser = null;
+
+        // disconnect socket
+        if (typeof socket !== 'undefined' && socket !== null) {
+            socket.disconnect();
+            socket = null;
+        }
+
         location.reload(); 
     },
 
@@ -251,6 +258,11 @@ const Auth = {
         this.updateUI();
         if (window.currentAccessToken) {
             this.startRenewalLoop();
+            
+            // connect socket when logged in
+            if (typeof SocketClient !== 'undefined') {
+                SocketClient.connectBackground();
+            }
         }
     },
 

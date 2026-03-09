@@ -5,7 +5,25 @@ function connect(){
     const token = window.currentAccessToken;
     if(socket)return;
     socket = io({ reconnection: false });
-  console.log("connecting to our url ",socket.io.uri);
+    console.log("connecting to our url ",socket.io.uri);
+}
+
+function connectBackground() {
+    // if already exists do nothing
+    if (socket) return;
+    
+    socket = io({ reconnection: false }); 
+    console.log("Background socket connecting to Gateway...");
+
+    // wait for connection
+    socket.on("connect", () => {
+        console.log("Background Socket connected successfully!");
+        
+        // map user as soon as we connect
+        if (window.currentUser) {
+            socket.emit('authenticateSocket', window.currentUser);
+        }
+    });
 }
 
 function findMatch(){
@@ -84,4 +102,11 @@ function onUndoDone(cb){
 }
 
 
-window.SocketClient = {connect,findMatch,onMatchFound,onMoveDone,makeMove,onEndTurn,endTurn,undo,onUndoDone};
+window.SocketClient = {connectBackground,connect,findMatch,onMatchFound,onMoveDone,makeMove,onEndTurn,endTurn,undo,onUndoDone};
+
+// make sure it knows when user logsoff
+window.addEventListener('beforeunload', () => {
+    if (socket) {
+        socket.disconnect();
+    }
+});

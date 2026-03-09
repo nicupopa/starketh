@@ -5,6 +5,8 @@ const GameStates = require("./gameStates");
 let waiting = null ;
 let waitingUserName = null ;
 
+// store online users
+const onlineUsers = new Map();
 
 //todo: matchmakeing with elo 
 
@@ -80,10 +82,28 @@ function init(io){
             }
              })
 
+        // register when user lgos in
+        socket.on('authenticateSocket', (username) => {
+            if (username) {
+                onlineUsers.set(username, socket.id);
+                socket.username = username; // attach username to socker
+                console.log(`[USER CONNECTED]: ${username} is online (Socket: ${socket.id})`);
+                
+                // todo: friend online notification
+            }
+        });
+
         
         socket.on('disconnect',() => {
             if(waiting && waiting.id === socket.id){
                 waiting = null;
+            }
+
+            if (socket.userName) {
+                onlineUsers.delete(socket.username);
+                console.log(`[USER DISCONNECTED]: ${socket.username} went offline.`);
+
+                // todo (maybe): friend offline notif
             }
         });
 
@@ -94,4 +114,4 @@ function init(io){
 
 
 
-module.exports = {init}
+module.exports = {init, onlineUsers}
