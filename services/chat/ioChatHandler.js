@@ -32,7 +32,7 @@ async function init(io){
                const message = {userName:userName,message:mess,createdAt:new Date()} ;
                await usersCollection.insertOne(message);
                for(const s of clientConnectToGlobalChat){
-                               s.emit("newGlobalChat",message);
+                    s.emit("newGlobalChat",message);
                }
         })
 
@@ -53,10 +53,15 @@ async function init(io){
         const message = {chatId: chatId, from: username,to: userSendTo,createAt : new Date(), message:mess};
         privateMessageCollection.insertOne(message);
         const userSendToSocket = clientConnectToPrivateChat[userSendTo]
+        
         //if the other personne is connect we send it else idk for the moment but notification in the future for sure
         if(userSendToSocket)
             socket.emit('newPrivateMessage',userSendToSocket);
     } )
+
+    io.on('disconnectFromFriendChat',(username) => {
+        delete clientConnectToPrivateChat[username];
+    })
 }
 
 module.exports = {init};

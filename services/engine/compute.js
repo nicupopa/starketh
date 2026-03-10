@@ -476,7 +476,7 @@ const GameStates = require("./gameStates");
         const lastAction = gameState.popLastMove();
         console.log("Last action to undo: ", lastAction);
         const lastMove = lastAction.move.move;
-         const pieceId = lastAction.move.pieceId;
+        const pieceId = lastAction.move.pieceId;
 
         if(lastMove == "PUT"){
             const pieceId = lastAction.move.pieceId;
@@ -487,6 +487,24 @@ const GameStates = require("./gameStates");
             console.log("Undo PUT move for piece id:"+pieceId);
             gameState.moovedone = false;
             return gameState;
+        }
+
+        if(lastMove == "SWAP_WITH_SCARAB"){
+            const pieceId = lastAction.move.pieceId;
+            const piece = gameState.getGame().getPieceById(pieceId); 
+            const pieceCase = gameState.getGame().board.getCaseOfPiece(piece);
+            const playerId = lastAction.move.player.id;
+            const { scarabCase, scarab } = findScarabCase(gameState, playerId);
+            const tempCase = pieceCase;
+            scarabCase.setPiece(piece);
+            pieceCase.setPiece(scarab);
+            gameState.moovedone = false;
+            for(const pId in gameState.cooldowns){
+                if(pId == piece.id || pId == scarab.id){
+                    delete gameState.cooldowns[pId];
+                }
+            }
+            return gameState ;
         }
 
 
@@ -506,6 +524,16 @@ const GameStates = require("./gameStates");
             return gameState;
         }
 
+    }
+
+
+    function findScarabCase(gameState, playerId){
+        for(const p of gameState.getGame().getPieces()){
+            if(p.name.includes("Scarab") && p.ownerId == playerId ){
+                return { scarabCase: gameState.getGame().board.getCaseOfPiece(p), scarab: p };
+            }
+        }
+        return null ;
     }
 
 

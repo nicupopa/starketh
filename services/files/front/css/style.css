@@ -478,6 +478,12 @@ button {
   border: 1px solid rgba(255, 255, 255, 0.25);
   color: white;
   border-radius: 8px;
+  padding-left: 10%;
+
+}
+
+#chat-input {
+  padding-left: 1%;
 }
 
 .chat-send-btn {
