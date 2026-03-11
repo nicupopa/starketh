@@ -49,7 +49,7 @@ addListener('btn-settings', () => {
     alert("Settings menu opening...");
 });
 
-// --- Side Menu Logic ---
+// side menu
 addListener('btn-burger-menu', () => {
     document.getElementById('side-menu').classList.add('open');
 });
@@ -58,30 +58,39 @@ addListener('btn-close-side-menu', () => {
     document.getElementById('side-menu').classList.remove('open');
 });
 
-// --- Friends Panel Logic ---
+// friends panel
 addListener('btn-open-friends', () => {
     document.getElementById('friends-panel').classList.add('open');
-    // Optional: close the main menu when opening friends
-    document.getElementById('side-menu').classList.remove('open'); 
+    document.getElementById('side-menu').classList.remove('open');
+    if (window.currentAccessToken) loadSocialData();
 });
 
 addListener('btn-close-friends-panel', () => {
     document.getElementById('friends-panel').classList.remove('open');
 });
 
-// --- Add Friend Search Toggle ---
+// add friends toggle
 addListener('btn-toggle-search', () => {
     const searchContainer = document.getElementById('friend-search-container');
     searchContainer.classList.toggle('hidden');
 });
 
-// Mock button click for the search (we will hook this to sockets later!)
-addListener('btn-submit-search', () => {
-    const searchInput = document.getElementById('input-friend-search').value;
-    if(searchInput.trim() !== "") {
-        console.log("Searching for friend:", searchInput);
-        // TODO: Emit socket event here!
+addListener('btn-submit-search', async () => {
+    const q = document.getElementById('input-friend-search').value.trim();
+    const container = document.getElementById('friend-search-results');
+    if (!q) { container.innerHTML = ''; return; }
+    const results = await SocialAPI.searchUsers(q);
+    container.innerHTML = '';
+    if (!Array.isArray(results) || results.length === 0) {
+        container.innerHTML = '<p style="color:#888; font-size:0.85em;">No users found</p>';
+        return;
     }
+    results.forEach(user => {
+        const div = document.createElement('div');
+        div.className = 'search-result-item';
+        div.innerHTML = `<span>${user.username}</span> <button class="small-btn" onclick="SocialAPI.sendFriendRequest('${user.username}').then(r => alert(r && r.message ? r.message : 'Request sent!'))">Add</button>`;
+        container.appendChild(div);
+    });
 });
 
 addListener('btn-online',() => {
@@ -104,8 +113,9 @@ addListener('btn-online',() => {
 })
 
 
-// Game buttons
-// Quit Button
+// game buttons
+
+// quit button
 addListener('btn-quit', () => {
     console.log("Quit clicked - opening modal");
     const modal = document.getElementById('modal-quit');
@@ -125,3 +135,106 @@ addListener('btn-confirm-quit', () => {
 addListener('btn-cancel-quit', () => {
     document.getElementById('modal-quit').classList.add('hidden');
 });
+
+// challenge
+addListener('btn-accept-challenge', () => {
+    const modal = document.getElementById('modal-challenge');
+    const fromUsername = modal.dataset.from;
+    if (fromUsername) SocialSocket.acceptChallenge(fromUsername);
+    modal.classList.add('hidden');
+});
+
+addListener('btn-decline-challenge', () => {
+    const modal = document.getElementById('modal-challenge');
+    const fromUsername = modal.dataset.from;
+    if (fromUsername) SocialSocket.declineChallenge(fromUsername);
+    modal.classList.add('hidden');
+});
+
+// social ui init
+let _socialUIInitialized = false;
+function initSocialUI() {
+    if (_socialUIInitialized) return;
+    _socialUIInitialized = true;
+
+    SocialSocket.on('incomingChallenge', (fromUsername) => {
+        const modal = document.getElementById('modal-challenge');
+        document.getElementById('challenge-from-text').innerText = `${fromUsername} wants to challenge you!`;
+        modal.dataset.from = fromUsername;
+        modal.classList.remove('hidden');
+    });
+
+    SocialSocket.on('challengeReady', () => {
+        showScreen('waiting');
+        SocketClient.onMatchFound(({ gamestate, roomId }) => {
+            GameRenderer.render(gamestate, roomId);
+            showScreen('game');
+        });
+    });
+
+    SocialSocket.on('challengeDeclined', (byUsername) => {
+        alert(`${byUsername} declined your challenge.`);
+    });
+
+    SocialSocket.on('challengeCancelled', (byUsername) => {
+        document.getElementById('modal-challenge').classList.add('hidden');
+        console.log(`Challenge from ${byUsername} was cancelled.`);
+    });
+
+    SocialSocket.on('challengeFailed', ({ reason, toUsername }) => {
+        alert(reason === 'offline' ? `${toUsername} is offline.` : `Cannot challenge ${toUsername}.`);
+    });
+
+    SocialSocket.on('friendOnline', (username) => updateFriendStatus(username, true));
+    SocialSocket.on('friendOffline', (username) => updateFriendStatus(username, false));
+    SocialSocket.on('friendRequestAccepted', () => loadSocialData());
+}
+
+function updateFriendStatus(username, isOnline) {
+    const el = document.querySelector(`#friends-list-container [data-username="${username}"]`);
+    if (!el) return;
+    const dot = el.querySelector('.status-dot');
+    if (dot) { dot.classList.toggle('online', isOnline); dot.classList.toggle('offline', !isOnline); }
+    const btn = el.querySelector('.btn-challenge');
+    if (btn) btn.disabled = !isOnline;
+}
+
+async function loadSocialData() {
+    await Promise.all([loadFriends(), loadPendingRequests()]);
+}
+
+async function loadFriends() {
+    const friends = await SocialAPI.getFriends();
+    const container = document.getElementById('friends-list-container');
+    if (!container) return;
+    container.innerHTML = '';
+    if (!Array.isArray(friends) || friends.length === 0) {
+        container.innerHTML = '<li style="color:#888; font-size:0.85em;">No friends yet</li>';
+        return;
+    }
+    friends.forEach(friend => {
+        const li = document.createElement('li');
+        li.dataset.username = friend.username;
+        const statusClass = friend.online ? 'online' : 'offline';
+        li.innerHTML = `<span>${friend.username}</span> <span class="status-dot ${statusClass}"></span> <button class="btn-challenge small-btn" ${friend.online ? '' : 'disabled'} onclick="SocialSocket.sendChallenge('${friend.username}')">⚔</button> <button class="small-btn" onclick="removeFriendUI(${friend.playerId})">✕</button>`;
+        container.appendChild(li);
+    });
+}
+
+async function loadPendingRequests() {
+    const requests = await SocialAPI.getPendingRequests();
+    const container = document.getElementById('pending-requests-container');
+    if (!container) return;
+    container.innerHTML = '';
+    if (!Array.isArray(requests) || requests.length === 0) return;
+    requests.forEach(req => {
+        const li = document.createElement('li');
+        li.innerHTML = `<span>${req.fromUsername}</span> <button class="small-btn" onclick="SocialAPI.acceptFriendRequest(${req.fromPlayerId}).then(loadSocialData)">✓</button> <button class="small-btn" onclick="SocialAPI.declineFriendRequest(${req.fromPlayerId}).then(loadSocialData)">✕</button>`;
+        container.appendChild(li);
+    });
+}
+
+async function removeFriendUI(friendPlayerId) {
+    await SocialAPI.removeFriend(friendPlayerId);
+    loadFriends();
+}

@@ -44,6 +44,22 @@ services:
     networks:
       - game-network
 
+  # The Social Service
+  social:
+    build: ./services/social
+    container_name: social_service
+    expose:
+      - "8005"
+    environment:
+      - JWT_SECRET=${JWT_SECRET}
+      - AUTH_URL=http://authentification:8003
+      - MONGO_URL=mongodb://mongo:27017
+    depends_on:
+      - authentification
+      - mongo
+    networks:
+      - game-network
+
   # The Gateway
   gateway:
     build: ./services/gateway
@@ -55,10 +71,12 @@ services:
       - ENGINE_URL=http://engine:8002
       - FILES_URL=http://files:8001
       - AUTH_URL=http://authentification:8003
+      - SOCIAL_URL=http://social:8005
     depends_on:
       - engine
       - files
       - authentification
+      - social
     networks:
       - game-network
 

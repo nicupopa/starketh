@@ -171,6 +171,18 @@
             </div>
         </div>
     </div>
+
+    <div id="modal-challenge" class="modal hidden">
+        <div class="modal-content">
+            <h2>⚔️ INCOMING CHALLENGE</h2>
+            <p id="challenge-from-text">wants to challenge you!</p>
+            <div class="modal-buttons">
+                <button id="btn-accept-challenge" class="primary-btn">ACCEPT</button>
+                <button id="btn-decline-challenge" class="danger-btn">DECLINE</button>
+            </div>
+        </div>
+    </div>
+
     <canvas id="space-bg"></canvas>
 
     <div id="side-menu" class="side-panel">
@@ -189,12 +201,15 @@
         <div id="friend-search-container" class="hidden">
             <input type="text" id="input-friend-search" placeholder="Search by username..." />
             <button id="btn-submit-search" class="ui-button small-btn">Search</button>
+            <div id="friend-search-results"></div>
         </div>
-    
-        <ul id="friends-list-container">
-            <li>PlayerOne <span class="status-dot online"></span></li>
-            <li>PlayerTwo <span class="status-dot offline"></span></li>
-        </ul>
+
+        <div id="pending-requests-section">
+            <h3 style="font-size:0.85em; color:#888; margin: 10px 0 5px 0;">Pending Requests</h3>
+            <ul id="pending-requests-container"></ul>
+        </div>
+
+        <ul id="friends-list-container"></ul>
     </div>    
 
     <script src="js/api.js"></script>
@@ -205,5 +220,7 @@
     <script src="js/auth_ui.js"></script>
     <script src="js/socket.io.js?v=3"></script>
     <script src="js/socket.js?v=3"></script>
+    <script src="js/social_api.js"></script>
+    <script src="js/social.js"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@ const bcrypt = require('bcrypt');
 
 const url = process.env.MONGO_URL || 'mongodb://mongo:27017';
 const client = new MongoClient(url);
-const dbName = 'starketh';
+const dbName = 'starketh_auth';
 
 const SECRET = process.env.JWT_SECRET;
 const REFRESH_SECRET = process.env.JWT_SECRET + "_REFRESH";
@@ -156,4 +156,29 @@ function renewToken(refreshToken) {
     }
 }
 
-module.exports = { init, registerUser, loginUser, renewToken, getSecurityQuestion, resetPassword };
+// called by social service
+// chain: social/logic.js -> callAuth() -> GET /internal/search-users
+
+// returns >10 users whose username matches
+async function searchUsers(query, callerUsername) {
+    if (!usersCollection) throw new Error("Database not initialized");
+    if (!query || typeof query !== 'string') throw new Error("Invalid query");
+
+    const results = await usersCollection.find(
+        { username: { $regex: query, $options: 'i' } },
+        { projection: { username: 1, playerId: 1, _id: 0 } }
+    ).limit(10).toArray();
+
+    return results.filter(u => u.username !== callerUsername);
+}
+
+// gives { username, playerId }
+// called by social/logic.js -> sendFriendRequest() 
+async function getUserByUsername(username) {
+    if (!usersCollection) throw new Error("Database not initialized");
+    const user = await usersCollection.findOne({ username }, { projection: { username: 1, playerId: 1, _id: 0 } });
+    if (!user) throw new Error("User not found");
+    return { username: user.username, playerId: user.playerId };
+}
+
+module.exports = { init, registerUser, loginUser, renewToken, getSecurityQuestion, resetPassword, searchUsers, getUserByUsername };

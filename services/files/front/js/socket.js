@@ -101,8 +101,13 @@ function onUndoDone(cb){
     socket.on("undoDone",cb);
 }
 
+function joinChallenge(challengeRoomId, userName) {
+    if (!socket) throw new Error("socket is null so not connect");
+    socket.emit('joinChallenge', challengeRoomId, userName);
+}
 
-window.SocketClient = {connectBackground,connect,findMatch,onMatchFound,onMoveDone,makeMove,onEndTurn,endTurn,undo,onUndoDone};
+
+window.SocketClient = {connectBackground,connect,findMatch,onMatchFound,onMoveDone,makeMove,onEndTurn,endTurn,undo,onUndoDone,joinChallenge};
 
 // make sure it knows when user logsoff
 window.addEventListener('beforeunload', () => {

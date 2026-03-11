@@ -8,6 +8,9 @@ let waitingUserName = null ;
 // store online users
 const onlineUsers = new Map();
 
+// challengeRoomId -> { socket, username } for the first player to join
+const pendingChallengeRooms = new Map();
+
 //todo: matchmakeing with elo 
 
 const onlineGameControler = new GameControler();
@@ -82,6 +85,31 @@ function init(io){
             }
              })
 
+        // join a challenge (initiated by social service)
+        socket.on('joinChallenge', (challengeRoomId, userName) => {
+            if (pendingChallengeRooms.has(challengeRoomId)) {
+                // if second player arriving —> create the game
+                const first = pendingChallengeRooms.get(challengeRoomId);
+                pendingChallengeRooms.delete(challengeRoomId);
+
+                const roomId = challengeRoomId;
+                first.socket.join(roomId);
+                socket.join(roomId);
+
+                const gamestate = onlineGameControler.createOnlineGame(first.socket.id, socket.id, first.userName, userName);
+                socketIdMatchPlayerId[first.socket.id] = 1;
+                socketIdMatchPlayerId[socket.id] = 2;
+                roomIdWithGame[roomId] = gamestate;
+
+                console.log(`[CHALLENGE] Game created for room ${roomId}: ${first.userName} vs ${userName}`);
+                io.to(roomId).emit('matchFound', { gamestate, roomId });
+            } else {
+                // if first player —> wait for opponent
+                pendingChallengeRooms.set(challengeRoomId, { socket, userName });
+                console.log(`[CHALLENGE] ${userName} waiting in room ${challengeRoomId}`);
+            }
+        });
+
         // register when user lgos in
         socket.on('authenticateSocket', (username) => {
             if (username) {
@@ -97,6 +125,14 @@ function init(io){
         socket.on('disconnect',() => {
             if(waiting && waiting.id === socket.id){
                 waiting = null;
+            }
+
+            // clean up pending challenege room
+            for (const [roomId, data] of pendingChallengeRooms.entries()) {
+                if (data.socket.id === socket.id) {
+                    pendingChallengeRooms.delete(roomId);
+                    break;
+                }
             }
 
             if (socket.userName) {

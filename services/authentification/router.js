@@ -71,7 +71,27 @@ async function handleRequest(req, res, body) {
             res.end(JSON.stringify(result));
         }
 
-        // 404 not found
+        // INTERNAL ROUTES (NOT EXPOSED BY GWAY)
+
+        // SEARCH USERS
+        else if (req.url.startsWith('/internal/search-users') && req.method === 'GET') {
+            const params = new URLSearchParams(req.url.split('?')[1] || '');
+            const q = params.get('q');
+            const caller = params.get('caller');
+            const result = await logic.searchUsers(q, caller);
+            res.writeHead(200);
+            res.end(JSON.stringify(result));
+        }
+
+        // GET USER BY USERNAME
+        else if (req.url.startsWith('/internal/user') && req.method === 'GET') {
+            const params = new URLSearchParams(req.url.split('?')[1] || '');
+            const username = params.get('username');
+            const result = await logic.getUserByUsername(username);
+            res.writeHead(200);
+            res.end(JSON.stringify(result));
+        }
+
         else {
             res.writeHead(404);
             res.end(JSON.stringify({ error: "Route not found" }));
@@ -85,8 +105,10 @@ async function handleRequest(req, res, body) {
             res.writeHead(401);
         } else if (err.message === "User exists") {
             res.writeHead(409);
-        } else if (err.message === "Invalid input format" || err.message === "Missing info") {
+        } else if (err.message === "Invalid input format" || err.message === "Missing info" || err.message === "Invalid query") {
             res.writeHead(400);
+        } else if (err.message === "User not found" || err.message === "Request not found") {
+            res.writeHead(404);
         } else if (err.message === "Database not initialized") {
             res.writeHead(503);
         } else {
