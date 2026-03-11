@@ -10,6 +10,10 @@ const GameRenderer = {
         let gameState = data.gameState ? data.gameState : data;
         if(rId){this.roomId= rId 
             console.log("je suis une game online avec pour room id :",this.roomId);}
+            //new event cause need roomId to disconect on the click best solution for now but the real probleme is deeper in our architecture 
+            window.dispatchEvent(new CustomEvent("roomIdChanged", {
+            detail: { rId }
+            }));
         const winner = gameState.winner ? gameState.winner : null;
         const end = gameState.end ? gameState.end : false;
         this.idOfMyGame = gameState.game.id;

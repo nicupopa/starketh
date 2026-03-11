@@ -217,6 +217,10 @@ addListener('btn-online',() => {
     console.log("click online button");
     Auth.playOnline();
 
+        SocketClient.onPlayerDisconnect((result) =>{
+        GameRenderer.render(result);
+    } );
+
     SocketClient.onMoveDone(({result}) => 
     {
 
@@ -238,6 +242,13 @@ addListener('btn-cancel-queue', () => {
 });
 
 
+let currentRoomId = null;
+
+window.addEventListener("roomIdChanged", (e) => {
+    console.log("recu un nouveau rid", e.detail.rId);
+  currentRoomId = e.detail.rId;
+});
+
 // Game buttons
 // Quit Button
 addListener('btn-quit', () => {
@@ -250,10 +261,17 @@ addListener('btn-quit', () => {
     }
 });
 
+
 // Modal buttons
 addListener('btn-confirm-quit', () => {
     document.getElementById('modal-quit').classList.add('hidden');
+    console.log("current r id ",currentRoomId);
+    if(currentRoomId){
+    SocketClient.quitOnlineMatch(currentRoomId);
+    }
     showScreen('menu');
+
+
 });
 
 addListener('btn-cancel-quit', () => {

@@ -21,6 +21,16 @@ function cancelMatch() {
     }
 }
 
+function quitOnlineMatch(roomId){
+    if (!socketEngine) return;
+    try {
+        console.log("want to disconnect")
+        socketEngine.disconnect(roomId);
+    } catch (err) {
+        console.warn("Could not disconnect engine socket cleanly:", err);
+    }
+}
+
 function findMatch(){
         const userName = window.currentUser;
         if(!socketEngine){
@@ -100,6 +110,16 @@ function onUndoDone(cb){
     socketEngine.on("undoDone",cb);
 }
 
+function onPlayerDisconnect(cb){
+    console.log("get a deconection of the game by a player");
+    if(!socketEngine){
+        throw new Error("socketEngine is null so not connect");
+    }
+    socketEngine.on('playerDisconnected',cb);
+}
+
+
+
 //fonction for my socket chat 
 
 function connectGlobalChat(){
@@ -150,4 +170,4 @@ function disconnectFromChat(){
 
 
 
-window.SocketClient = {connectEngine, cancelMatch, findMatch, onMatchFound, onMoveDone, makeMove, onEndTurn, endTurn, undo, onUndoDone, connectGlobalChat, onConnectGlobalToChat, newGlobalChat, onNewGlobalChat,disconnectFromChat};
+window.SocketClient = {connectEngine, cancelMatch, findMatch, onMatchFound, onMoveDone, makeMove, onEndTurn, endTurn, undo, onUndoDone, connectGlobalChat, onConnectGlobalToChat, newGlobalChat, onNewGlobalChat,disconnectFromChat,onPlayerDisconnect,quitOnlineMatch};
