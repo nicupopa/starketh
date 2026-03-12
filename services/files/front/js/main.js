@@ -85,6 +85,8 @@ addListener('btn-submit-search', async () => {
         container.innerHTML = '<p style="color:#888; font-size:0.85em;">No users found</p>';
         return;
     }
+
+    // build array of users for shwoing
     results.forEach(user => {
         const div = document.createElement('div');
         div.className = 'search-result-item';
@@ -169,6 +171,15 @@ function initSocialUI() {
         SocketClient.onMatchFound(({ gamestate, roomId }) => {
             GameRenderer.render(gamestate, roomId);
             showScreen('game');
+        });
+        SocketClient.onMoveDone(({ result }) => {
+            GameRenderer.render(result);
+        });
+        SocketClient.onEndTurn((result) => {
+            GameRenderer.render(result);
+        });
+        SocketClient.onUndoDone((result) => {
+            GameRenderer.render(result);
         });
     });
 

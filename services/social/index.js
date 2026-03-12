@@ -13,10 +13,11 @@ const server = http.createServer(async function (req, res) {
 
     if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
 
-    // parse body
+    // parse what came
     const buffers = [];
     for await (const chunk of req) { buffers.push(chunk); }
 
+    // concat inro js object
     let body = {};
     if (buffers.length) {
         try {
@@ -30,6 +31,7 @@ const server = http.createServer(async function (req, res) {
     await router.handleRequest(req, res, body);
 });
 
+// social websocket server
 const io = new Server(server, {
     path: '/social.io',
     cors: { origin: '*' }

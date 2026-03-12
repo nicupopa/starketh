@@ -35,6 +35,7 @@ function callAuth(method, path, body = null) {
             method,
             headers: { 'Content-Type': 'application/json' }
         };
+        // how many bytes we expect
         if (payload) options.headers['Content-Length'] = Buffer.byteLength(payload);
 
         const req = http.request(options, (res) => {
@@ -119,6 +120,7 @@ async function acceptFriendRequest(fromPlayerId, toPlayerId, toUsername) {
 
     const { fromUsername } = request;
 
+    // only create social profile if request accepted
     await getOrCreateProfile(fromPlayerId, fromUsername);
     await getOrCreateProfile(toPlayerId, toUsername);
 
