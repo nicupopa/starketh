@@ -1,6 +1,6 @@
 let socketEngine = null ;
 let socketChat = null;
-const baseUrl = "http://localhost:8000/";
+const baseUrl = "http://87.106.86.23:80";
 
 function connectEngine(){
     const token = window.currentAccessToken;
