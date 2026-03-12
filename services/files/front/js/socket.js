@@ -1,6 +1,6 @@
 let socketEngine = null ;
 let socketChat = null;
-const baseUrl = "http://http://startketh.ps8.pns.academy:80/";
+const baseUrl = "http://startketh.ps8.pns.academy:80/";
 
 function connectEngine(){
     const token = window.currentAccessToken;
