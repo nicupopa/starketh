@@ -81,10 +81,22 @@ function init(io){
              })
 
         
-        socket.on('disconnect',() => {
-            if(waiting && waiting.id === socket.id){
+        socket.on('disconnect',(roomId) => {
+            console.log("diconnect call",roomId);
+            console.log("waiting:",waiting.id,"s",socket.id);
+            if(waiting && waiting.id == socket.id){
                 waiting = null;
+                return;
             }
+            if(roomId){
+                const gameState = roomIdWithGame[roomId];
+                //take the other player
+                const playerId = socketIdMatchPlayerId[socket] == 1 ? 2:1;
+                const result = onlineGameControler.setWinner(gameState,playerId);
+                io.to(roomId).emit('playerDisconnected',result);
+                delete roomIdWithGame[roomId];
+            }
+            
         });
 
 

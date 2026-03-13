@@ -51,7 +51,7 @@ const Auth = {
         // if  logged in verify with the backend
         //const response = await API.send('playOnline');
         console.log("clicker pour jouer online");
-        SocketClient.connect();
+        SocketClient.connectEngine();
         console.log("username");
         SocketClient.findMatch();
         showScreen('waiting');

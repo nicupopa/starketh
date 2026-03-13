@@ -147,6 +147,10 @@ class Game {
         return null;
     }
 
+    getPieces(){
+        return this.pieces;
+    }
+
     getOppenentPlayer(playerId){
         if(this.player1.id == playerId){
             return this.player2;

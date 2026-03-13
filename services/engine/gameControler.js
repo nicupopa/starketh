@@ -121,7 +121,7 @@ class GameControler{
     }
 
     endTurn(id,gamestate=null){
-        var game = gamestate?gamestate :this.getGameState(id);
+        var game = gamestate ?? this.getGameState(id);
         const result = game.endTurn();
 
         if (!result) {

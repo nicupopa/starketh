@@ -64,9 +64,9 @@
 }
 
 .settings-icon {
-    position: absolute;
-    bottom: 40px;
-    left: 40px;
+    position: fixed;
+    bottom: 24px;
+    left: 24px;
     width: 50px;
     height: 50px;
     
@@ -78,6 +78,31 @@
     filter: drop-shadow(0 0 5px rgba(255, 232, 31, 0.4));
     
     z-index: 10;
+}
+
+.chat-icone {
+    font-size: 32px;
+    line-height: 1;
+}
+
+#btn-chat {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    width: 52px;
+    height: 52px;
+    border: none;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 232, 31, 0.95);
+    color: #111;
+    cursor: pointer;
+    z-index: 30;
+    padding: 0;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .settings-icon svg {

@@ -166,8 +166,8 @@ class GameStates{
         };
 
 
-        //cannot fire after a swap 
-        if(this.getLastMove().move.move == "SWAP_WITH_SCARAB"){
+        //cannot fire after a swap with sphinx
+        if(this.getLastMove().move.move == "SWAP_WITH_SCARAB" && this.getGame().getPieceById( this.getLastMove().move.pieceId).name.includes("Sphinx")){
             if(this.getCurrentPlayer().id == this.getGame().player1.id){
                 this.currentPlayer = this.getGame().player2;
             }else{
