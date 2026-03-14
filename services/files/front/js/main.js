@@ -19,6 +19,12 @@ function showScreen(name) {
     if (screens[name]) {
         screens[name].classList.remove('hidden');
     }
+
+    // auto-close side panels during screen transition
+    const friendsPanel = document.getElementById('friends-panel');
+    if (friendsPanel) friendsPanel.classList.remove('open');
+    const sideMenu = document.getElementById('side-menu');
+    if (sideMenu) sideMenu.classList.remove('open');
 }
 
 function addListener(id, action) {
@@ -30,12 +36,27 @@ function addListener(id, action) {
     }
 }
 
+// go back to main menu logic
+addListener('top-logo', () => {
+    showScreen('menu');
+});
+
+// initialize history state
+history.pushState({ page: 'menu' }, '', window.location.href);
+
+window.addEventListener('popstate', (event) => {
+    // route the user back to the main menu
+    showScreen('menu');
+    // push the state again so the next back button click also stays on page
+    history.pushState({ page: 'menu' }, '', window.location.href);
+});
+
 // Main menu buttons
 
 addListener('btn-local', async () => {
     console.log("Local Game Clicked");
     const gameState = await API.send('createGame');
-    if (gameState ) {
+    if (gameState) {
         GameRenderer.render(gameState);
         showScreen('game');
     }
@@ -95,21 +116,18 @@ addListener('btn-submit-search', async () => {
     });
 });
 
-addListener('btn-online',() => {
+addListener('btn-online', () => {
     console.log("click online button");
     Auth.playOnline();
 
-    SocketClient.onMoveDone(({result}) => 
-    {
+    SocketClient.onMoveDone(({ result }) => {
 
         GameRenderer.render(result);
     });
-    SocketClient.onEndTurn((result)=>
-    {
+    SocketClient.onEndTurn((result) => {
         GameRenderer.render(result);
     })
-    SocketClient.onUndoDone((result) => 
-    {
+    SocketClient.onUndoDone((result) => {
         GameRenderer.render(result);
     })
 })
@@ -121,7 +139,7 @@ addListener('btn-online',() => {
 addListener('btn-quit', () => {
     console.log("Quit clicked - opening modal");
     const modal = document.getElementById('modal-quit');
-    if(modal) {
+    if (modal) {
         modal.classList.remove('hidden');
     } else {
         console.error("ERROR: modal-quit not found in HTML");
@@ -227,7 +245,7 @@ async function loadFriends() {
         const li = document.createElement('li');
         li.dataset.username = friend.username;
         const statusClass = friend.online ? 'online' : 'offline';
-        li.innerHTML = `<span>${friend.username}</span> <span class="status-dot ${statusClass}"></span> <button class="btn-challenge small-btn" ${friend.online ? '' : 'disabled'} onclick="SocialSocket.sendChallenge('${friend.username}')">⚔</button> <button class="small-btn" onclick="removeFriendUI(${friend.playerId})">✕</button>`;
+        li.innerHTML = `<span style="flex-grow: 1; font-weight: bold;">${friend.username}</span> <span class="status-dot ${statusClass}" style="margin-right: 15px;"></span> <button class="btn-challenge btn-blue-outline" ${friend.online ? '' : 'disabled'} onclick="SocialSocket.sendChallenge('${friend.username}')">Challenge</button> <button class="btn-red-outline" style="margin-left: 5px;" onclick="removeFriendUI(${friend.playerId})">Remove</button>`;
         container.appendChild(li);
     });
 }
@@ -235,12 +253,17 @@ async function loadFriends() {
 async function loadPendingRequests() {
     const requests = await SocialAPI.getPendingRequests();
     const container = document.getElementById('pending-requests-container');
-    if (!container) return;
+    const section = document.getElementById('pending-requests-section');
+    if (!container || !section) return;
     container.innerHTML = '';
-    if (!Array.isArray(requests) || requests.length === 0) return;
+    if (!Array.isArray(requests) || requests.length === 0) {
+        section.classList.add('hidden');
+        return;
+    }
+    section.classList.remove('hidden');
     requests.forEach(req => {
         const li = document.createElement('li');
-        li.innerHTML = `<span>${req.fromUsername}</span> <button class="small-btn" onclick="SocialAPI.acceptFriendRequest(${req.fromPlayerId}).then(loadSocialData)">✓</button> <button class="small-btn" onclick="SocialAPI.declineFriendRequest(${req.fromPlayerId}).then(loadSocialData)">✕</button>`;
+        li.innerHTML = `<span style="flex-grow: 1; font-weight: bold;">${req.fromUsername}</span> <button class="btn-blue-outline" onclick="SocialAPI.acceptFriendRequest(${req.fromPlayerId}).then(loadSocialData)">Accept</button> <button class="btn-red-outline" style="margin-left: 5px;" onclick="SocialAPI.declineFriendRequest(${req.fromPlayerId}).then(loadSocialData)">Reject</button>`;
         container.appendChild(li);
     });
 }

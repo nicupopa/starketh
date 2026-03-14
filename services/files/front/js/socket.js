@@ -1,24 +1,24 @@
-let socket = null ;
+let socket = null;
 
 
-function connect(){
+function connect() {
     const token = window.currentAccessToken;
-    if(socket)return;
+    if (socket) return;
     socket = io({ reconnection: false });
-    console.log("connecting to our url ",socket.io.uri);
+    console.log("connecting to our url ", socket.io.uri);
 }
 
 function connectBackground() {
     // if already exists do nothing
     if (socket) return;
-    
-    socket = io({ reconnection: false }); 
+
+    socket = io({ reconnection: false });
     console.log("Background socket connecting to Gateway...");
 
     // wait for connection
     socket.on("connect", () => {
         console.log("Background Socket connected successfully!");
-        
+
         // map user as soon as we connect
         if (window.currentUser) {
             socket.emit('authenticateSocket', window.currentUser);
@@ -26,79 +26,79 @@ function connectBackground() {
     });
 }
 
-function findMatch(){
-        const userName = window.currentUser;
+function findMatch() {
+    const userName = window.currentUser;
 
-        if(!socket){
+    if (!socket) {
         throw new Error("socket is null so not connect");
-        
+
     }
-    socket.emit("findMatch",userName);
-        
-        
+    socket.emit("findMatch", userName);
+
+
 }
 
 
-function makeMove(roomId,pieceId,move,x,y){
+function makeMove(roomId, pieceId, move, x, y) {
     const token = window.currentAccessToken;
 
-    if(!socket){
+    if (!socket) {
         throw new Error("socket is null so not connect");
     }
-    console.log("moveOnlineSend",move);
-    socket.emit("makeMove",roomId,pieceId,move,x,y,token);
+    console.log("moveOnlineSend", move);
+    socket.emit("makeMove", roomId, pieceId, move, x, y, token);
 }
 
-function endTurn(roomId){
-        const token = window.currentAccessToken;
-        if(!socket){
+function endTurn(roomId) {
+    const token = window.currentAccessToken;
+    if (!socket) {
         throw new Error("socket is null so not connect");
     }
     console.log("end turn send");
-    socket.emit("endTurn",roomId,token);
+    socket.emit("endTurn", roomId, token);
 }
 
-function undo(roomId){
-        const token = window.currentAccessToken;
+function undo(roomId) {
+    const token = window.currentAccessToken;
 
-    if(!socket){
+    if (!socket) {
         throw new Error("socket is null so not connect");
     }
     console.log("undo send");
-    socket.emit("undo",roomId,token);
+    socket.emit("undo", roomId, token);
 }
 
-function onMoveDone(cb){
-        if(!socket){
+function onMoveDone(cb) {
+    if (!socket) {
         throw new Error("socket is null so not connect");
     }
 
-    socket.on("moveDone",cb);
+    socket.on("moveDone", cb);
 }
 
-function onMatchFound(cb){
-    if(!socket){
+function onMatchFound(cb) {
+    if (!socket) {
         throw new Error("socket is null so not connect");
-        
+
     }
-    socket.on("matchFound",cb);
+    socket.on("matchFound", cb);
 
 }
 
-function onEndTurn(cb){
-    if(!socket){
+function onEndTurn(cb) {
+    if (!socket) {
         throw new Error("socket is null so not connect");
-        
+
     }
-    socket.on("turnEnd",cb);
+    socket.on("turnEnd", cb);
 }
 
-function onUndoDone(cb){
-    if(!socket){
+function onUndoDone(cb) {
+    if (!socket) {
         throw new Error("socket is null so not connect");
-        
+
     }
-    socket.on("undoDone",cb);
+    socket.on("undoDone", cb);
 }
 
 function joinChallenge(challengeRoomId, userName) {
@@ -107,7 +107,7 @@ function joinChallenge(challengeRoomId, userName) {
 }
 
 
-window.SocketClient = {connectBackground,connect,findMatch,onMatchFound,onMoveDone,makeMove,onEndTurn,endTurn,undo,onUndoDone,joinChallenge};
+window.SocketClient = { connectBackground, connect, findMatch, onMatchFound, onMoveDone, makeMove, onEndTurn, endTurn, undo, onUndoDone, joinChallenge };
 
 // make sure it knows when user logsoff
 window.addEventListener('beforeunload', () => {
