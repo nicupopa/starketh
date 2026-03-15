@@ -203,7 +203,7 @@ function joinChallenge(challengeRoomId, userName) {
 }
 
 
-window.SocketClient = { connectEngine,findMatch, onMatchFound, onMoveDone, makeMove, onEndTurn, endTurn, undo, onUndoDone,onPlayerDisconnect, joinChallenge ,connectGlobalChat,disconnectFromChat,onNewGlobalChat,onConnectGlobalToChat,newGlobalChat,onNewGlobalChat,joinChallenge};//connectBackground, connect
+window.SocketClient = { connectEngine,quitOnlineMatch,findMatch, onMatchFound, onMoveDone, makeMove, onEndTurn, endTurn, undo, onUndoDone,onPlayerDisconnect, joinChallenge ,connectGlobalChat,disconnectFromChat,onNewGlobalChat,onConnectGlobalToChat,newGlobalChat,onNewGlobalChat,joinChallenge};//connectBackground, connect
 
 // make sure it knows when user logsoff
 window.addEventListener('beforeunload', () => {

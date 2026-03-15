@@ -22,7 +22,7 @@ function init(io) {
         console.log("connection with socket ", socket.id);
         socket.on('findMatch', (userName) => {
             console.log(userName);
-            if (waiting) {
+            if (waiting && waiting!= socket) {
                 const roomId = `room-${waiting.id}-${socket.id}`;
                 //to do on check après les token;
                 //const token = socket.handshake.auth.token;
