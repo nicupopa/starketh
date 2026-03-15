@@ -1,6 +1,6 @@
 let socialSocket = null;
 
-let urlSocial = "http://localhost:8000/privateChat" ;
+let urlSocial = "http://localhost:8000/social"; ;
 
 function connectSocialSocket() {
     if (socialSocket) return;
@@ -87,6 +87,7 @@ const SocialSocket = {
     disconnect: disconnectSocialSocket,
 
     sendChallenge: function(toUsername) {
+        console.log('sending challenge to ',toUsername);
         if (socialSocket) socialSocket.emit('sendChallenge', toUsername);
     },
     acceptChallenge: function(fromUsername) {

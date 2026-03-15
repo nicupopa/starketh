@@ -49,7 +49,7 @@ io.of('/engine').on('connection',(socket) => {
 
 io.of('/globalChat').on('connection',(socket) => {
     console.log("ici dans la gateway pour chat");
-    const url = process.env.CHAT_URL || 'http://chat:8005';
+    const url = process.env.CHAT_URL || 'http://chat:8006';
     //io client is here to simulate a new client io in the back cannot redirect by namesapce without it 
     const chatSocket = ioClient(url , {
     path: "/socket.io", // chemin normal côté backend
@@ -69,21 +69,25 @@ io.of('/globalChat').on('connection',(socket) => {
   });
 })
 
-io.of('/privateChat').on('connection',(socket) => {
-    console.log("ici dans la gateway pour private chat");
-    const url = process.env.CHAT_URL || 'http://chat:8005';
+io.of('/social').on('connection',(socket) => {
+    console.log("ici dans la gateway pour social");
+    const url = process.env.SOCIAL_URL || 'http://social:8005';
     //io client is here to simulate a new client io in the back cannot redirect by namesapce without it 
-    const privateChatSocket = ioClient(url );
-
+    const token = socket.handshake.auth?.token;
+    const socialSocket = ioClient(url,{
+        auth: { token },
+    } );
+    
     socket.onAny((event, ...args) => {
-        privateChatSocket.emit(event, ...args);
+        console.log("event from client to social ",event,args);
+        socialSocket.emit(event, ...args);
     });
     
-    privateChatSocket.onAny((event, ...args) => {
+    socialSocket.onAny((event, ...args) => {
+        console.log("event from social to client ",event,args);
         socket.emit(event, ...args);
   });
 })
-
 
 
 //server.on('upgrade',(req,socket,head) =>{

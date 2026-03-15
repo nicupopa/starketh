@@ -268,6 +268,7 @@ const Auth = {
             //}
             //// connect social socket when logged in
             if (typeof SocialSocket !== 'undefined') {
+                console.log(window.currentAccessToken);
                 SocialSocket.connect();
                 if (typeof initSocialUI === 'function') initSocialUI();
             }

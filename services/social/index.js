@@ -33,7 +33,6 @@ const server = http.createServer(async function (req, res) {
 
 // social websocket server
 const io = new Server(server, {
-    path: '/social.io',
     cors: { origin: '*' }
 });
 

@@ -44,7 +44,7 @@ async function handleRequest(req, res, proxy) {
         proxy.web(req, res, { target: ENGINE_URL });
         return;
     }
-    else if (parsedUrl.pathname.startsWith('/social.io')) {
+    else if (parsedUrl.pathname.startsWith('/social')) {
         proxy.web(req, res, { target: SOCIAL_URL });
         return;
     }
