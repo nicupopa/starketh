@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 //const { readUsedSize } = require("chart.js/helpers");
 
 console.log("Main.js loaded");
@@ -22,16 +21,6 @@ const chatElements = {
 
 let chatListenersReady = false;
 
-// Navigation Logic
-function showScreen(name) {
-    Object.values(screens).forEach(screen => {
-        if (screen) screen.classList.add('hidden');
-    });
-
-    if (screens[name]) {
-        screens[name].classList.remove('hidden');
-    }
-}
 
 function normalizeChatPayload(payload) {
     if (!payload) return null;
@@ -278,18 +267,10 @@ addListener('btn-confirm-quit', () => {
 addListener('btn-cancel-quit', () => {
     document.getElementById('modal-quit').classList.add('hidden');
 });
-=======
 //const { readUsedSize } = require("chart.js/helpers");
 
 console.log("Main.js loaded");
 
-// Select Screens
-const screens = {
-    menu: document.getElementById('main-menu'),
-    game: document.getElementById('game-window'),
-    friends: document.getElementById('friend-window'),
-    waiting: document.getElementById('waiting-screen')
-};
 
 // Navigation Logic
 function showScreen(name) {
@@ -553,4 +534,3 @@ async function removeFriendUI(friendPlayerId) {
     await SocialAPI.removeFriend(friendPlayerId);
     loadFriends();
 }
->>>>>>> 58400034025910b6ecfc6e6f81f5269542e60be1

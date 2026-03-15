@@ -263,10 +263,10 @@ const Auth = {
             this.startRenewalLoop();
             
             // connect engine socket when logged in
-            if (typeof SocketClient !== 'undefined') {
-                SocketClient.connectBackground();
-            }
-            // connect social socket when logged in
+            //if (typeof SocketClient !== 'undefined') {
+            //    SocketClient.connectBackground();
+            //}
+            //// connect social socket when logged in
             if (typeof SocialSocket !== 'undefined') {
                 SocialSocket.connect();
                 if (typeof initSocialUI === 'function') initSocialUI();

@@ -1,12 +1,13 @@
 let socialSocket = null;
 
+let urlSocial = "http://localhost:8000/privateChat" ;
+
 function connectSocialSocket() {
     if (socialSocket) return;
     const token = window.currentAccessToken;
     if (!token) return;
 
-    socialSocket = io({
-        path: '/social.io',
+    socialSocket = io(urlSocial, {
         auth: { token },
         reconnection: true,
         reconnectionAttempts: 5,

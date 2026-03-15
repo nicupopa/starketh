@@ -69,6 +69,21 @@ io.of('/globalChat').on('connection',(socket) => {
   });
 })
 
+io.of('/privateChat').on('connection',(socket) => {
+    console.log("ici dans la gateway pour private chat");
+    const url = process.env.CHAT_URL || 'http://chat:8005';
+    //io client is here to simulate a new client io in the back cannot redirect by namesapce without it 
+    const privateChatSocket = ioClient(url );
+
+    socket.onAny((event, ...args) => {
+        privateChatSocket.emit(event, ...args);
+    });
+    
+    privateChatSocket.onAny((event, ...args) => {
+        socket.emit(event, ...args);
+  });
+})
+
 
 
 //server.on('upgrade',(req,socket,head) =>{
