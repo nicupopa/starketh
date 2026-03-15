@@ -5,6 +5,7 @@ const path = require('path');
 const ENGINE_URL = process.env.ENGINE_URL || "http://engine:8002";
 const FILES_URL = process.env.FILES_URL || "http://files:8001";
 const AUTH_URL = process.env.AUTH_URL || "http://authentification:8003";
+const SOCIAL_URL = process.env.SOCIAL_URL || "http://social:8005";
 
 async function handleRequest(req, res, proxy) {
     const parsedUrl = url.parse(req.url, true);
@@ -25,13 +26,29 @@ async function handleRequest(req, res, proxy) {
                 proxy.web(req, res, { target: ENGINE_URL });
             });
         }
+
+        // social service
+        else if (splitPath[2] === "social") {
+            validateAuth(req, res, () => {
+                req.url = req.url.replace('/api/social', '');
+                proxy.web(req, res, { target: SOCIAL_URL });
+            });
+        }
         
         else {
             res.writeHead(404);
             res.end("Unknown API");
         }
     } 
-        else if (!parsedUrl.pathname.startsWith('/socket.io')) {
+    else if (parsedUrl.pathname.startsWith('/socket.io')) {
+        proxy.web(req, res, { target: ENGINE_URL });
+        return;
+    }
+    else if (parsedUrl.pathname.startsWith('/social.io')) {
+        proxy.web(req, res, { target: SOCIAL_URL });
+        return;
+    }
+    else {
         proxy.web(req, res, { target: FILES_URL });
     }
 }

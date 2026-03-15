@@ -4,6 +4,7 @@ const SECRET = process.env.JWT_SECRET;
 if (!SECRET) throw new Error("CRITICAL ERROR: JWT_SECRET is missing");
 
 function validateAuth(req, res, next) {
+    // check if user is authorized
     const authHeader = req.headers['authorization'];
     
     if (!authHeader) {

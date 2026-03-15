@@ -241,6 +241,16 @@ const Auth = {
 
         window.currentAccessToken = null;
         window.currentUser = null;
+
+        // disconnect sockets
+        if (typeof socket !== 'undefined' && socket !== null) {
+            socket.disconnect();
+            socket = null;
+        }
+        if (typeof SocialSocket !== 'undefined') {
+            SocialSocket.disconnect();
+        }
+
         location.reload(); 
     },
 
@@ -251,6 +261,16 @@ const Auth = {
         this.updateUI();
         if (window.currentAccessToken) {
             this.startRenewalLoop();
+            
+            // connect engine socket when logged in
+            if (typeof SocketClient !== 'undefined') {
+                SocketClient.connectBackground();
+            }
+            // connect social socket when logged in
+            if (typeof SocialSocket !== 'undefined') {
+                SocialSocket.connect();
+                if (typeof initSocialUI === 'function') initSocialUI();
+            }
         }
     },
 
