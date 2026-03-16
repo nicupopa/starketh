@@ -16,10 +16,10 @@
     align-items: center;
     gap: 2vw;
     padding: 0 4vw;
-    
+
 }
 
-.slot{
+.slot {
     width: 38px;
     height: 38px;
     position: absolute;
@@ -72,7 +72,8 @@
     left: 65%;
 }
 
-#reserve-left, #reserve-right {
+#reserve-left,
+#reserve-right {
     position: relative;
     width: 450px;
     display: flex;
@@ -113,24 +114,24 @@
     grid-template-columns: repeat(10, 50px);
     grid-template-rows: repeat(10, 50px);
     gap: 4px;
-    
+
     background: rgba(255, 255, 255, 0.05);
     padding: 15px;
     border-radius: 4px;
-    
+
     border: 1px solid rgba(255, 232, 31, 0.3);
     box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
-    
+
     position: relative;
 }
 
 .case {
     width: 50px;
     height: 50px;
-    
+
     background-color: rgba(0, 0, 0, 0.5);
     border: 1px solid rgba(255, 255, 255, 0.1);
-    
+
     display: flex;
     justify-content: center;
     align-items: center;
@@ -153,7 +154,7 @@
     filter: brightness(1.2);
 }
 
-.imgForGame:hover{
+.imgForGame:hover {
     cursor: pointer;
 }
 
@@ -164,21 +165,21 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    box-shadow: inset 0 0 5px rgba(0,0,0,0.5);
-    transition: transform 0.3s ease-in-out; 
+    box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.5);
+    transition: transform 0.3s ease-in-out;
 }
 
 .player-1 {
     background: radial-gradient(circle at 30% 30%, #ff6b6b, #8a1313);
     border: 1px solid #ff4757;
-    box-shadow: 0 0 10px #ff4757, inset 0 0 5px rgba(255,255,255,0.2);
+    box-shadow: 0 0 10px #ff4757, inset 0 0 5px rgba(255, 255, 255, 0.2);
     text-shadow: 0 0 2px black;
 }
 
 .player-2 {
     background: radial-gradient(circle at 30% 30%, #54a0ff, #0c2461);
     border: 1px solid #2e86de;
-    box-shadow: 0 0 10px #2e86de, inset 0 0 5px rgba(255,255,255,0.2);
+    box-shadow: 0 0 10px #2e86de, inset 0 0 5px rgba(255, 255, 255, 0.2);
     text-shadow: 0 0 2px black;
 }
 

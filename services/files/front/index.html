@@ -1,27 +1,30 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>StarKeth</title>
-    
+
     <link rel="stylesheet" href="css/style.css?v=2">
     <link rel="stylesheet" href="css/menu.css?v=2">
     <link rel="stylesheet" href="css/game.css?v=2">
 </head>
+
 <body>
 
     <div id="auth-screen" style="display: none;">
         <div class="auth-container">
             <h1>STARKETH</h1>
-            
+
             <div id="login-form">
                 <h2>Login</h2>
                 <input type="text" id="login-username" placeholder="Username" />
                 <input type="password" id="login-password" placeholder="Password" />
                 <button onclick="Auth.login()">ENTER</button>
                 <p>New here? <a href="#" onclick="Auth.toggle('register')">Create an account</a></p>
-                <p><a href="#" onclick="Auth.toggle('recovery')" style="font-size: 0.8em; color: #ffeb3b;">Forgot Password?</a></p>
+                <p><a href="#" onclick="Auth.toggle('recovery')" style="font-size: 0.8em; color: #ffeb3b;">Forgot
+                        Password?</a></p>
                 <p id="login-error" class="error-msg"></p>
             </div>
 
@@ -29,7 +32,7 @@
                 <h2>Register</h2>
                 <input type="text" id="reg-username" placeholder="Choose Username" />
                 <input type="password" id="reg-password" placeholder="Choose Password" />
-                
+
                 <select id="reg-question" class="auth-select">
                     <option value="" disabled selected>Select Security Question</option>
                     <option value="pet">What was the name of your first pet?</option>
@@ -46,7 +49,7 @@
 
             <div id="recovery-form" style="display: none;">
                 <h2>Account Recovery</h2>
-                
+
                 <div id="rec-step-1">
                     <p style="margin-bottom: 15px;">Enter your username to find your question.</p>
                     <input type="text" id="rec-username" placeholder="Username" />
@@ -68,15 +71,15 @@
     </div>
 
     <div id="game-app" style="display: block;">
-        
+
         <header id="top-bar">
-            <div class="logo">StarKeth</div>
-            
+            <div id="top-logo" class="logo">StarKeth</div>
+
             <div class="top-bar-right">
                 <span id="user-pseudo" class="nav-text">pseudo</span>
-                <span id="user-score" class="nav-text">1990 pt</span>
                 <div id="user-profile-pic" class="profile-circle"></div>
-                <button onclick="Auth.logout()" style="background: #f44336; border:none; color:white; padding: 5px 10px; margin-right:10px; cursor:pointer;">Logout</button>
+                <button onclick="Auth.logout()"
+                    style="background: #f44336; border:none; color:white; padding: 5px 10px; margin-right:10px; cursor:pointer;">Logout</button>
                 <div id="btn-burger-menu" class="burger-icon">☰</div>
             </div>
         </header>
@@ -84,15 +87,16 @@
         <div id="main-menu" class="screen">
             <div class="menu-content">
                 <h1 class="game-title">StarKeth</h1>
-                
+
                 <div class="button-group">
                     <button id="btn-local" class="menu-btn">Local</button>
-                    <button id="btn-online" class="menu-btn" >Online</button>
+                    <button id="btn-online" class="menu-btn">Online</button>
                 </div>
 
                 <div id="btn-settings" class="settings-icon">
                     <svg viewBox="0 0 512 512">
-                        <path fill="currentColor" d="M487.4 315.7l-42.6-24.6c4.3-23.2 4.3-47 0-70.2l42.6-24.6c4.9-2.8 7.1-8.6 5.5-14-11.1-35.6-30-67.8-54.7-94.6-3.8-4.1-10-5.1-14.8-2.3L380.8 110c-17.9-15.4-38.5-27.3-60.8-35.1V25.8c0-5.6-3.9-10.5-9.4-11.7-36.7-8.2-74.3-7.8-109.2 0-5.5 1.2-9.4 6.1-9.4 11.7V75c-22.2 7.9-42.8 19.8-60.8 35.1L88.7 85.5c-4.9-2.8-11-1.9-14.8 2.3-24.7 26.7-43.6 58.9-54.7 94.6-1.7 5.4.6 11.2 5.5 14L67.3 221c-4.3 23.2-4.3 47 0 70.2l-42.6 24.6c-4.9 2.8-7.1 8.6-5.5 14 11.1 35.6 30 67.8 54.7 94.6 3.8 4.1 10 5.1 14.8 2.3l42.6-24.6c17.9 15.4 38.5 27.3 60.8 35.1v49.2c0 5.6 3.9 10.5 9.4 11.7 36.7 8.2 74.3 7.8 109.2 0 5.5-1.2 9.4-6.1 9.4-11.7v-49.2c22.2-7.9 42.8-19.8 60.8-35.1l42.6 24.6c4.9 2.8 11 1.9 14.8-2.3 24.7-26.7 43.6-58.9 54.7-94.6 1.5-5.5-.7-11.3-5.6-14.1zM256 336c-44.1 0-80-35.9-80-80s35.9-80 80-80 80 35.9 80 80-35.9 80-80 80z"/>
+                        <path fill="currentColor"
+                            d="M487.4 315.7l-42.6-24.6c4.3-23.2 4.3-47 0-70.2l42.6-24.6c4.9-2.8 7.1-8.6 5.5-14-11.1-35.6-30-67.8-54.7-94.6-3.8-4.1-10-5.1-14.8-2.3L380.8 110c-17.9-15.4-38.5-27.3-60.8-35.1V25.8c0-5.6-3.9-10.5-9.4-11.7-36.7-8.2-74.3-7.8-109.2 0-5.5 1.2-9.4 6.1-9.4 11.7V75c-22.2 7.9-42.8 19.8-60.8 35.1L88.7 85.5c-4.9-2.8-11-1.9-14.8 2.3-24.7 26.7-43.6 58.9-54.7 94.6-1.7 5.4.6 11.2 5.5 14L67.3 221c-4.3 23.2-4.3 47 0 70.2l-42.6 24.6c-4.9 2.8-7.1 8.6-5.5 14 11.1 35.6 30 67.8 54.7 94.6 3.8 4.1 10 5.1 14.8 2.3l42.6-24.6c17.9 15.4 38.5 27.3 60.8 35.1v49.2c0 5.6 3.9 10.5 9.4 11.7 36.7 8.2 74.3 7.8 109.2 0 5.5-1.2 9.4-6.1 9.4-11.7v-49.2c22.2-7.9 42.8-19.8 60.8-35.1l42.6 24.6c4.9 2.8 11 1.9 14.8-2.3 24.7-26.7 43.6-58.9 54.7-94.6 1.5-5.5-.7-11.3-5.6-14.1zM256 336c-44.1 0-80-35.9-80-80s35.9-80 80-80 80 35.9 80 80-35.9 80-80 80z" />
                     </svg>
                 </div>
                 <button id="btn-chat" class="chat-icone" >
@@ -193,15 +197,57 @@
             </form>
         </div>
     </div>
+
+    <div id="modal-challenge" class="modal hidden">
+        <div class="modal-content">
+            <h2>⚔️ INCOMING CHALLENGE</h2>
+            <p id="challenge-from-text">wants to challenge you!</p>
+            <div class="modal-buttons">
+                <button id="btn-accept-challenge" class="primary-btn">ACCEPT</button>
+                <button id="btn-decline-challenge" class="danger-btn">DECLINE</button>
+            </div>
+        </div>
+    </div>
+
     <canvas id="space-bg"></canvas>
+
+    <div id="side-menu" class="side-panel">
+        <button id="btn-close-side-menu" class="close-btn">&times;</button>
+        <h2 class="panel-title">Menu</h2>
+
+        <button id="btn-open-friends" class="menu-btn ui-button">Friends</button>
+    </div>
+
+    <div id="friends-panel" class="side-panel">
+        <button id="btn-close-friends-panel" class="close-btn">&times;</button>
+        <h2 class="panel-title">Friends List</h2>
+
+        <button id="btn-toggle-search" class="menu-btn ui-button">Add Friend</button>
+
+        <div id="friend-search-container" class="hidden">
+            <input type="text" id="input-friend-search" placeholder="Search by username..." />
+            <button id="btn-submit-search" class="ui-button small-btn">Search</button>
+            <div id="friend-search-results"></div>
+        </div>
+
+        <div id="pending-requests-section">
+            <h3 style="font-size:0.85em; color:#888; margin: 10px 0 5px 0;">Pending Requests</h3>
+            <ul id="pending-requests-container"></ul>
+        </div>
+
+        <ul id="friends-list-container"></ul>
+    </div>
 
     <script src="js/api.js"></script>
     <script src="js/game.js"></script>
     <script src="js/main.js"></script>
     <script src="js/background.js"></script>
-    
+
     <script src="js/auth_ui.js"></script>
-    <script src="js/socket.io.js"></script>
-    <script src="js/socket.js"></script>
+    <script src="js/socket.io.js?v=3"></script>
+    <script src="js/socket.js?v=3"></script>
+    <script src="js/social_api.js"></script>
+    <script src="js/social.js"></script>
 </body>
+
 </html>

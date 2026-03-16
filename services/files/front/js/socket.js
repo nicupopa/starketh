@@ -1,14 +1,46 @@
 let socketEngine = null ;
 let socketChat = null;
-const baseUrl = "http://startketh.ps8.pns.academy:80/";
+let socketSocial = null;
+const baseUrl = "http://localhost:8000/";
 
 function connectEngine(){
     const token = window.currentAccessToken;
     const url = baseUrl + "engine" ;
     console.log("socket url :",url);
     if (socketEngine) return;
-    socketEngine = io(url, {reconnection:false});
+    socketEngine = io(url, {reconnection: true,
+        reconnectionAttempts: 5,
+        reconnectionDelay: 2000});
   console.log("connecting to our url ",socketEngine.io.uri);
+}
+
+function connectSocial(){
+    const token = window.currentAccessToken;
+    const url = baseUrl + "/social" ;
+    console.log("socket url :",url);
+    if (socketSocial) return;
+    socketSocial = io(url, {reconnection: true,
+        reconnectionAttempts: 5,
+        reconnectionDelay: 2000});
+  console.log("connecting to our url ",socketSocial.io.uri);
+}   
+function connectBackground(){
+    // if already exists do nothing
+    if (socketSocial) return;
+
+        if(!socketSocial){
+    socketSocial = io(baseUrl+"/social", { reconnection: false });
+    console.log("Background socket connecting to Gateway...");
+
+    // wait for connection
+    socketSocial.on("connect", () => {
+        console.log("Background Socket connected successfully!");
+
+        // map user as soon as we connect
+        if (window.currentUser) {
+            socketSocial.emit('authenticateSocket', window.currentUser);
+        }});
+    }
 }
 
 function cancelMatch() {
@@ -43,7 +75,7 @@ function findMatch(){
 }
 
 
-function makeMove(roomId,pieceId,move,x,y){
+function makeMove(roomId, pieceId, move, x, y) {
     const token = window.currentAccessToken;
 
     if(!socketEngine){
@@ -63,8 +95,8 @@ function endTurn(roomId){
     socketEngine.emit("endTurn",roomId,token);
 }
 
-function undo(roomId){
-        const token = window.currentAccessToken;
+function undo(roomId) {
+    const token = window.currentAccessToken;
 
     if(!socketEngine){
         throw new Error("socketEngine is null so not connect");
@@ -169,5 +201,17 @@ function disconnectFromChat(){
 
 
 
+function joinChallenge(challengeRoomId, userName) {
+    if (!socketEngine) throw new Error("socketEngine is null so not connect");
+    socketEngine.emit('joinChallenge', challengeRoomId, userName);
+}
 
-window.SocketClient = {connectEngine, cancelMatch, findMatch, onMatchFound, onMoveDone, makeMove, onEndTurn, endTurn, undo, onUndoDone, connectGlobalChat, onConnectGlobalToChat, newGlobalChat, onNewGlobalChat,disconnectFromChat,onPlayerDisconnect,quitOnlineMatch};
+
+window.SocketClient = { connectEngine,quitOnlineMatch,findMatch,cancelMatch, onMatchFound, onMoveDone, makeMove, onEndTurn, endTurn, undo, onUndoDone,onPlayerDisconnect, joinChallenge ,connectGlobalChat,disconnectFromChat,onNewGlobalChat,onConnectGlobalToChat,newGlobalChat,onNewGlobalChat,joinChallenge,connectBackground};//connectBackground, connect
+
+// make sure it knows when user logsoff
+window.addEventListener('beforeunload', () => {
+    if (socket) {
+        socket.disconnect();
+    }
+});
