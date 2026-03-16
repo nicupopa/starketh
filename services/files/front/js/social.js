@@ -1,6 +1,6 @@
 let socialSocket = null;
 
-let urlSocial = "http://localhost:8000/social"; ;
+let urlSocial = "http://startketh.ps8.pns.academy:80/social"; ;
 
 function connectSocialSocket() {
     if (socialSocket) return;
@@ -52,7 +52,7 @@ function connectSocialSocket() {
         // both players join room
         if (window.SocketClient) {
             SocketClient.connectEngine();
-            //SocketClient.connectBackground();
+            SocketClient.connectBackground();
             SocketClient.joinChallenge(challengeRoomId, window.currentUser);
         }
     });
