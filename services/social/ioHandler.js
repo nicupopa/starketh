@@ -9,11 +9,9 @@ const pendingChallenges = new Map();
 
 function init(io) {
     io.on('connection', (socket) => {
-        console.log('try to connect');
         // validate JWT 
         let username;
         let playerId;
-        console.log(socket.handshake.auth);
         try {
             const decoded = validateToken(socket.handshake.auth.token
                 ? `Bearer ${socket.handshake.auth.token}`
@@ -25,7 +23,6 @@ function init(io) {
             socket.disconnect(true);
             return;
         }
-        console.log('iciii dans social ');
         console.log(`[SOCIAL] ${username} connected (socket: ${socket.id})`);
 
         // register user as online
@@ -127,6 +124,7 @@ async function notifyFriends(username, playerId, event, payload) {
         const friends = await logic.getFriends(playerId, onlineUsers);
         for (const friend of friends) {
             const friendSocket = onlineUsers.get(friend.username);
+            console.log("notify friend ",friend.username," with event ",event);
             if (friendSocket) {
                 friendSocket.emit(event, payload);
             }

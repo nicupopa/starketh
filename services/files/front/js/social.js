@@ -51,7 +51,8 @@ function connectSocialSocket() {
         SocialSocket._trigger('challengeReady', { challengeRoomId });
         // both players join room
         if (window.SocketClient) {
-            SocketClient.connectBackground();
+            SocketClient.connectEngine();
+            //SocketClient.connectBackground();
             SocketClient.joinChallenge(challengeRoomId, window.currentUser);
         }
     });

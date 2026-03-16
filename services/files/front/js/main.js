@@ -448,6 +448,7 @@ function initSocialUI() {
 
     SocialSocket.on('challengeReady', () => {
         showScreen('waiting');
+        SocketClient.connectEngine();
         SocketClient.onMatchFound(({ gamestate, roomId }) => {
             GameRenderer.render(gamestate, roomId);
             showScreen('game');

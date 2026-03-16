@@ -8,7 +8,9 @@ function connectEngine(){
     const url = baseUrl + "engine" ;
     console.log("socket url :",url);
     if (socketEngine) return;
-    socketEngine = io(url, {reconnection:false});
+    socketEngine = io(url, {reconnection: true,
+        reconnectionAttempts: 5,
+        reconnectionDelay: 2000});
   console.log("connecting to our url ",socketEngine.io.uri);
 }
 
@@ -17,7 +19,9 @@ function connectSocial(){
     const url = baseUrl + "/social" ;
     console.log("socket url :",url);
     if (socketSocial) return;
-    socketSocial = io(url, {reconnection:false});
+    socketSocial = io(url, {reconnection: true,
+        reconnectionAttempts: 5,
+        reconnectionDelay: 2000});
   console.log("connecting to our url ",socketSocial.io.uri);
 }   
 function connectBackground(){
@@ -198,12 +202,12 @@ function disconnectFromChat(){
 
 
 function joinChallenge(challengeRoomId, userName) {
-    if (!socketSocial) throw new Error("socket is null so not connect");
-    socketSocial.emit('joinChallenge', challengeRoomId, userName);
+    if (!socketEngine) throw new Error("socketEngine is null so not connect");
+    socketEngine.emit('joinChallenge', challengeRoomId, userName);
 }
 
 
-window.SocketClient = { connectEngine,quitOnlineMatch,findMatch,cancelMatch, onMatchFound, onMoveDone, makeMove, onEndTurn, endTurn, undo, onUndoDone,onPlayerDisconnect, joinChallenge ,connectGlobalChat,disconnectFromChat,onNewGlobalChat,onConnectGlobalToChat,newGlobalChat,onNewGlobalChat,joinChallenge};//connectBackground, connect
+window.SocketClient = { connectEngine,quitOnlineMatch,findMatch,cancelMatch, onMatchFound, onMoveDone, makeMove, onEndTurn, endTurn, undo, onUndoDone,onPlayerDisconnect, joinChallenge ,connectGlobalChat,disconnectFromChat,onNewGlobalChat,onConnectGlobalToChat,newGlobalChat,onNewGlobalChat,joinChallenge,connectBackground};//connectBackground, connect
 
 // make sure it knows when user logsoff
 window.addEventListener('beforeunload', () => {
