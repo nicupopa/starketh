@@ -183,7 +183,7 @@ addListener('btn-local', async () => {
     console.log("Local Game Clicked");
     closeChatPopup();
     const gameState = await API.send('createGame');
-    if (gameState ) {
+    if (gameState) {
         GameRenderer.render(gameState);
         showScreen('game');
     }
@@ -197,31 +197,23 @@ addListener('btn-settings', () => {
     alert("Settings menu opening...");
 });
 
-// Burger menu
-addListener('btn-burger-menu', () => {
-    alert("Menu options!");
-});
-
-addListener('btn-online',() => {
+addListener('btn-online', () => {
     closeChatPopup();
     console.log("click online button");
     Auth.playOnline();
 
-        SocketClient.onPlayerDisconnect((result) =>{
+    SocketClient.onPlayerDisconnect((result) => {
         GameRenderer.render(result);
-    } );
+    });
 
-    SocketClient.onMoveDone(({result}) => 
-    {
+    SocketClient.onMoveDone(({ result }) => {
 
         GameRenderer.render(result);
     });
-    SocketClient.onEndTurn((result)=>
-    {
+    SocketClient.onEndTurn((result) => {
         GameRenderer.render(result);
     })
-    SocketClient.onUndoDone((result) => 
-    {
+    SocketClient.onUndoDone((result) => {
         GameRenderer.render(result);
     })
 })
@@ -236,7 +228,7 @@ let currentRoomId = null;
 
 window.addEventListener("roomIdChanged", (e) => {
     console.log("recu un nouveau rid", e.detail.rId);
-  currentRoomId = e.detail.rId;
+    currentRoomId = e.detail.rId;
 });
 
 // Game buttons
@@ -244,7 +236,7 @@ window.addEventListener("roomIdChanged", (e) => {
 addListener('btn-quit', () => {
     console.log("Quit clicked - opening modal");
     const modal = document.getElementById('modal-quit');
-    if(modal) {
+    if (modal) {
         modal.classList.remove('hidden');
     } else {
         console.error("ERROR: modal-quit not found in HTML");
@@ -255,9 +247,9 @@ addListener('btn-quit', () => {
 // Modal buttons
 addListener('btn-confirm-quit', () => {
     document.getElementById('modal-quit').classList.add('hidden');
-    console.log("current r id ",currentRoomId);
-    if(currentRoomId){
-    SocketClient.quitOnlineMatch(currentRoomId);
+    console.log("current r id ", currentRoomId);
+    if (currentRoomId) {
+        SocketClient.quitOnlineMatch(currentRoomId);
     }
     showScreen('menu');
 
