@@ -145,7 +145,7 @@ function handleChatSubmit(event) {
         SocketClient.newGlobalChat(window.currentUser || 'Guest', message);
         chatElements.input.value = '';
     } catch (err) {
-        renderChatMessage({ userName: 'System', message: 'Le chat n’est pas disponible pour le moment.' });
+        renderChatMessage({ userName: 'System', message: 'chat not available for now.' });
         console.error('CHAT ERROR:', err);
     }
 }
@@ -427,6 +427,7 @@ addListener('btn-decline-challenge', () => {
 
 // social ui init
 let _socialUIInitialized = false;
+let _privateChatInitialized = false;
 function initSocialUI() {
     if (_socialUIInitialized) return;
     _socialUIInitialized = true;
@@ -499,8 +500,14 @@ async function loadFriends() {
     friends.forEach(friend => {
         const li = document.createElement('li');
         li.dataset.username = friend.username;
-        const statusClass = friend.online ? 'online' : 'offline';                                                                                                                                                            //remove friend.online ? '' : 'disabled to test challenge button event it's no't working '                                                       
-        li.innerHTML = `<span style="flex-grow: 1; font-weight: bold;">${friend.username}</span> <span class="status-dot ${statusClass}" style="margin-right: 15px;"></span> <button class="btn-challenge btn-blue-outline" ${''} onclick="SocialSocket.sendChallenge('${friend.username}')">Challenge</button> <button class="btn-red-outline" style="margin-left: 5px;" onclick="removeFriendUI(${friend.playerId})">Remove</button>`;
+        const statusClass = friend.online ? 'online' : 'offline';                                                                                                                                                                                                       //remove friend.online ? '' : 'disabled to test challenge button event it's no't working '                                                       
+        li.innerHTML = `<span style="flex-grow: 1; font-weight: bold;">${friend.username}</span> <span class="status-dot ${statusClass}" style="margin-right: 15px;"></span> <button class="btn-green-chat">Chat</button> <button class="btn-challenge btn-blue-outline" ${''} onclick="SocialSocket.sendChallenge('${friend.username}')">Challenge</button> <button class="btn-red-outline" style="margin-left: 5px;" onclick="removeFriendUI(${friend.playerId})">Remove</button>`;
+        const chatBtn = li.querySelector('.btn-green-chat');
+        if (chatBtn) {
+            chatBtn.addEventListener('click', () => {
+                openPrivateChat(friend.username, friend.playerId);
+            });
+        }
         container.appendChild(li);
     });
 }
@@ -527,3 +534,52 @@ async function removeFriendUI(friendPlayerId) {
     await SocialAPI.removeFriend(friendPlayerId);
     loadFriends();
 }
+
+
+function initPrivateChatUI() {
+    if (_privateChatInitialized) return;
+    _privateChatInitialized = true;
+
+    const modal = document.getElementById('privateChat-popup');
+    const popup = modal ? modal.querySelector('private-chat-popup') : null;
+    if (!modal || !popup) return;
+
+    popup.addEventListener('private-chat-close', () => {
+        modal.classList.add('hidden');
+    });
+
+    popup.addEventListener('private-chat-send', (event) => {
+        const detail = event.detail || {};
+        console.log('[PRIVATE CHAT] send', detail);
+        // TODO: branch socket emit here when private chat backend is ready.
+    });
+
+    modal.addEventListener('click', (event) => {
+        if (event.target === modal) {
+            modal.classList.add('hidden');
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !modal.classList.contains('hidden')) {
+            modal.classList.add('hidden');
+        }
+    });
+}
+
+function openPrivateChat(toUsername, toPlayerId) {
+    initPrivateChatUI();
+
+    const modal = document.getElementById('privateChat-popup');
+    const popup = modal ? modal.querySelector('private-chat-popup') : null;
+    if (!modal || !popup || typeof popup.open !== 'function') return;
+
+    popup.open({
+        toUsername,
+        toPlayerId,
+        currentUser: window.currentUser || 'You'
+    });
+    modal.classList.remove('hidden');
+}
+
+initPrivateChatUI();
