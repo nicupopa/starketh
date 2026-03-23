@@ -2,26 +2,30 @@ const canvas = document.getElementById('space-bg');
 const ctx = canvas.getContext('2d');
 
 let width, height;
+const stars = [];
+const numStars = 200;
+const speed = 2;
+
+function initStars() {
+    stars.length = 0; // Clear existing stars
+    for (let i = 0; i < numStars; i++) {
+        stars.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            z: Math.random() * width
+        });
+    }
+}
+
 function resize() {
     width = window.innerWidth;
     height = window.innerHeight;
     canvas.width = width;
     canvas.height = height;
+    initStars();
 }
 window.addEventListener('resize', resize);
 resize();
-
-const stars = [];
-const numStars = 200;
-const speed = 2;
-
-for (let i = 0; i < numStars; i++) {
-    stars.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        z: Math.random() * width
-    });
-}
 
 function animate() {
     ctx.fillStyle = "rgba(0, 0, 0, 0.2)";
