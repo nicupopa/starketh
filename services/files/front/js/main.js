@@ -94,7 +94,7 @@ function ensureChatListeners() {
     if (chatListenersReady) return;
     chatListenersReady = true;
 
-    SocketClient.connectGlobalChat();
+    SocketClient.connectChat();
 
     SocketClient.onConnectGlobalToChat((history) => {
         renderChatHistory(history);
@@ -145,7 +145,7 @@ function handleChatSubmit(event) {
         SocketClient.newGlobalChat(window.currentUser || 'Guest', message);
         chatElements.input.value = '';
     } catch (err) {
-        renderChatMessage({ userName: 'System', message: 'Le chat n’est pas disponible pour le moment.' });
+        renderChatMessage({ userName: 'System', message: 'chat not available for now.' });
         console.error('CHAT ERROR:', err);
     }
 }
@@ -499,8 +499,14 @@ async function loadFriends() {
     friends.forEach(friend => {
         const li = document.createElement('li');
         li.dataset.username = friend.username;
-        const statusClass = friend.online ? 'online' : 'offline';                                                                                                                                                            //remove friend.online ? '' : 'disabled to test challenge button event it's no't working '                                                       
-        li.innerHTML = `<span style="flex-grow: 1; font-weight: bold;">${friend.username}</span> <span class="status-dot ${statusClass}" style="margin-right: 15px;"></span> <button class="btn-challenge btn-blue-outline" ${''} onclick="SocialSocket.sendChallenge('${friend.username}')">Challenge</button> <button class="btn-red-outline" style="margin-left: 5px;" onclick="removeFriendUI(${friend.playerId})">Remove</button>`;
+        const statusClass = friend.online ? 'online' : 'offline';                                                                                                                                                                                                       //remove friend.online ? '' : 'disabled to test challenge button event it's no't working '                                                       
+        li.innerHTML = `<span style="flex-grow: 1; font-weight: bold;">${friend.username}</span> <span class="status-dot ${statusClass}" style="margin-right: 15px;"></span> <button class="btn-green-chat">Chat</button> <button class="btn-challenge btn-blue-outline" ${''} onclick="SocialSocket.sendChallenge('${friend.username}')">Challenge</button> <button class="btn-red-outline" style="margin-left: 5px;" onclick="removeFriendUI(${friend.playerId})">Remove</button>`;
+        const chatBtn = li.querySelector('.btn-green-chat');
+        if (chatBtn) {
+            chatBtn.addEventListener('click', () => {
+                openPrivateChat(friend.username, friend.playerId);
+            });
+        }
         container.appendChild(li);
     });
 }
@@ -527,3 +533,68 @@ async function removeFriendUI(friendPlayerId) {
     await SocialAPI.removeFriend(friendPlayerId);
     loadFriends();
 }
+
+let privateChatInitialized = false;
+function initPrivateChatUI() {
+    SocketClient.connectChat();
+
+    if (privateChatInitialized) return;
+    privateChatInitialized = true;
+
+    const modal = document.getElementById('privateChat-popup');
+    const popup = modal ? modal.querySelector('private-chat-popup') : null;
+    if (!modal || !popup) return;
+
+    popup.addEventListener('private-chat-close', () => {
+        modal.classList.add('hidden');
+    });
+
+    popup.addEventListener('private-chat-send', (event) => {
+        const detail = event.detail || {};
+        const toUsername = detail.toUsername;
+        const message = detail.message;
+        if (toUsername && message) {
+            SocketClient.newPrivateMessage(window.currentUser, toUsername, message);
+        }
+    });
+
+    modal.addEventListener('click', (event) => {
+        if (event.target === modal) {
+            modal.classList.add('hidden');
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !modal.classList.contains('hidden')) {
+            modal.classList.add('hidden');
+        }
+    });
+}
+
+function openPrivateChat(toUsername, toPlayerId) {
+    initPrivateChatUI();
+    const modal = document.getElementById('privateChat-popup');
+    const popup = modal ? modal.querySelector('private-chat-popup') : null;
+    if (!modal || !popup || typeof popup.open !== 'function') return;
+
+    popup.open({
+        toUsername,
+        toPlayerId,
+        currentUser: window.currentUser || 'You',
+        messageHistory: []
+    });
+    modal.classList.remove('hidden');
+
+    SocketClient.onConnectToPrivateChat((messageHistory) => {
+        popup.open({
+            toUsername,
+            toPlayerId,
+            currentUser: window.currentUser || 'You',
+            messageHistory: messageHistory || []
+        });
+    });
+
+    SocketClient.connectPrivateChat(window.currentUser, toUsername);
+}
+
+initPrivateChatUI();
