@@ -1,4 +1,5 @@
 const { MongoClient } = require("mongodb");
+const { io: ioClient } = require('socket.io-client');
 
 
 const url = process.env.MONGO_URL || 'mongodb://mongo:27017';
@@ -12,6 +13,14 @@ let privateMessageCollection;
 
 async function init(io){
     //we connect us to the global chat db
+    let notificationSocket = ioClient(process.env.NOTIFICATION_URL || 'http://notification:8007', {
+        reconnection : true,
+        reconnectionAttempts : 5,
+        reconnectionDelay : 2000
+    });
+    console.log("want send the connection to notif ");
+    notificationSocket.emit("serviceConnectToNotification", "chat");
+    console.log("send the connection to notif ");
     await client.connect();
     console.log('chat Service connected to MongoDB');
     const db = client.db(dbName);
@@ -19,6 +28,7 @@ async function init(io){
     privateMessageCollection = db.collection('privateChat')
     let clientConnectToGlobalChat = []
     const clientConnectToPrivateChat = {};
+    const clientConnectToNotification = {};
     io.on('connection',  (socket) => {
 
 
@@ -68,9 +78,17 @@ async function init(io){
                 timestamp: message.createdAt
             };
             //if the other personne is connect we send it else idk for the moment but notification in the future for sure
-            if(userSendToSocket)
+            if(userSendToSocket){
                 userSendToSocket.emit('newPrivateMessage',privateMessage);
-        } )
+            }else{
+                //dont want anything more cause the notifcation service know the socket so the type of the notif it is 
+                socket.emit("privateMessageNotification",{
+                    from: username,
+                    to: userSendTo
+                            });
+                // tod notification for new private message
+            }
+        });
 
         socket.on('disconnectFromFriendChat',(username) => {
             delete clientConnectToPrivateChat[username];
