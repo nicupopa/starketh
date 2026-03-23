@@ -67,7 +67,7 @@ io.of('/globalChat').on('connection',(socket) => {
     chatSocket.onAny((event, ...args) => {
         socket.emit(event, ...args);
   });
-})
+});
 
 io.of('/social').on('connection',(socket) => {
     console.log("ici dans la gateway pour social");
@@ -87,7 +87,23 @@ io.of('/social').on('connection',(socket) => {
         console.log("event from social to client ",event,args);
         socket.emit(event, ...args);
   });
-})
+
+
+});
+
+io.of('/notification').on('connection',(socket) => {
+    console.log("ici dans la gateway pour notification");
+    const url = process.env.NOTIFICATION_URL || 'http://notification:8007';
+    const notificationSocket = ioClient(url , {});
+    
+    socket.onAny((event, ...args) => {
+        notificationSocket.emit(event, ...args);
+    });
+
+    notificationSocket.onAny((event, ...args) => {
+        socket.emit(event, ...args);
+  });
+});
 
 
 //server.on('upgrade',(req,socket,head) =>{

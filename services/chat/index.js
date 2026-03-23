@@ -10,7 +10,7 @@ const server = http.createServer(function (request, response) {
     });
 
 const io = new Server(server);
-
+console.log("ici dans le chat service");
 ioChatHandler.init(io);
 
 
