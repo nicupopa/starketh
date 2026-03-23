@@ -6,6 +6,7 @@ const client = new MongoClient(url);
 const dbName = 'starketh';
 
 let usersCollection;
+let privateMessageCollection;
 
 
 
@@ -16,7 +17,7 @@ async function init(io){
     const db = client.db(dbName);
     usersCollection = db.collection('globalChat');
     privateMessageCollection = db.collection('privateChat')
-    const clientConnectToGlobalChat = []
+    let clientConnectToGlobalChat = []
     const clientConnectToPrivateChat = {};
     io.on('connection',  (socket) => {
 
@@ -39,29 +40,42 @@ async function init(io){
         socket.on('disconnect',() => {
             clientConnectToGlobalChat = clientConnectToGlobalChat.filter(so => so!= socket);
         })
+    
+
+        socket.on('connectToChatWithFriend',async (username,usernameSendTo) => {
+            const chatId = [username,usernameSendTo].sort().join(':');
+            const messageHistory = await privateMessageCollection.find(
+                { chatId },
+                { projection: { _id: 0, from: 1, createdAt: 1, message: 1 } }
+            ).sort({createdAt: -1}).limit(300).toArray();
+            const messages = messageHistory.map(({ from, createdAt, message }) => ({
+                author: from,
+                text: message,
+                timestamp: createdAt
+            }));
+            clientConnectToPrivateChat[username] = socket ;
+            socket.emit('privateMessage',messages);
+        })
+
+        socket.on('newPrivateMessage',(username,userSendTo,mess)=>{
+            const chatId = [username,userSendTo].sort().join(':');
+            const message = {chatId: chatId, from: username,to: userSendTo,createdAt : new Date(), message:mess};
+            privateMessageCollection.insertOne(message);
+            const userSendToSocket = clientConnectToPrivateChat[userSendTo]
+            const privateMessage = {
+                author: message.from,
+                text: message.message,
+                timestamp: message.createdAt
+            };
+            //if the other personne is connect we send it else idk for the moment but notification in the future for sure
+            if(userSendToSocket)
+                userSendToSocket.emit('newPrivateMessage',privateMessage);
+        } )
+
+        socket.on('disconnectFromFriendChat',(username) => {
+            delete clientConnectToPrivateChat[username];
+        })
     });
-
-    io.on('connectToChatWithFriend',async (username,usernameSendTo) => {
-        const chatId = [username,usernameSendTo].sort().join(':');
-        const messageHistory = await privateMessageCollection.find({chatId}).sort({createdAt: -1}).limit(300).toArray();
-        clientConnectToPrivateChat[username] = socket ;
-        socket.emit('privateMessage',messageHistory);
-    })
-
-    io.on('newPrivateMessage',(username,userSendTo,mess)=>{
-        const chatId = [username,userSendTo].sort().join(':');
-        const message = {chatId: chatId, from: username,to: userSendTo,createAt : new Date(), message:mess};
-        privateMessageCollection.insertOne(message);
-        const userSendToSocket = clientConnectToPrivateChat[userSendTo]
-        
-        //if the other personne is connect we send it else idk for the moment but notification in the future for sure
-        if(userSendToSocket)
-            socket.emit('newPrivateMessage',userSendToSocket);
-    } )
-
-    io.on('disconnectFromFriendChat',(username) => {
-        delete clientConnectToPrivateChat[username];
-    })
 }
 
 module.exports = {init};

@@ -24,6 +24,10 @@ class PrivateChatPopup extends HTMLElement {
         this.bindEvents();
         this.initialized = true;
 
+        SocketClient.onNewPrivateMessage((message) => {
+            this.addMessage(message);
+        });
+
         if (this.pendingOpenPayload) {
             const payload = this.pendingOpenPayload;
             this.pendingOpenPayload = null;
@@ -66,7 +70,6 @@ class PrivateChatPopup extends HTMLElement {
             this.addMessage({
                 author: this.state.currentUser,
                 text: message,
-                own: true,
                 timestamp: new Date()
             });
 
@@ -85,9 +88,9 @@ class PrivateChatPopup extends HTMLElement {
         });
     }
 
-    open({ toUsername, toPlayerId, currentUser }) {
+    open({ toUsername, toPlayerId, currentUser, messageHistory = [] }) {
         if (!this.initialized) {
-            this.pendingOpenPayload = { toUsername, toPlayerId, currentUser };
+            this.pendingOpenPayload = { toUsername, toPlayerId, currentUser, messageHistory };
             return;
         }
 
@@ -95,11 +98,16 @@ class PrivateChatPopup extends HTMLElement {
         this.state.toPlayerId = toPlayerId ?? null;
         this.state.currentUser = currentUser || 'You';
 
+  
+
         const targetEl = this.shadowRoot.querySelector('.target-name');
         if (targetEl) targetEl.textContent = this.state.toUsername;
 
         const messages = this.shadowRoot.querySelector('.chat-messages');
         if (messages) messages.innerHTML = '';
+            messageHistory.slice().reverse().forEach((msg) => {
+            this.addMessage(msg);
+            });
 
         const input = this.shadowRoot.querySelector('.input-message');
         if (input) input.focus();
@@ -110,14 +118,16 @@ class PrivateChatPopup extends HTMLElement {
             author: 'System',
             text,
             own: false,
-            system: true,
             timestamp: new Date()
         });
     }
 
-    addMessage({ author, text, own = false, system = false, timestamp = new Date() }) {
+    addMessage({ author, text, timestamp = new Date() }) {
         const container = this.shadowRoot.querySelector('.chat-messages');
         if (!container || !text) return;
+        let own = false, system = false;
+        if (author === this.state.currentUser) own = true;
+        if (author === 'System') system = true;
 
         const node = document.createElement('div');
         node.className = 'message' + (own ? ' own' : '') + (system ? ' system' : '');

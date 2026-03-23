@@ -94,7 +94,7 @@ function ensureChatListeners() {
     if (chatListenersReady) return;
     chatListenersReady = true;
 
-    SocketClient.connectGlobalChat();
+    SocketClient.connectChat();
 
     SocketClient.onConnectGlobalToChat((history) => {
         renderChatHistory(history);
@@ -427,7 +427,6 @@ addListener('btn-decline-challenge', () => {
 
 // social ui init
 let _socialUIInitialized = false;
-let _privateChatInitialized = false;
 function initSocialUI() {
     if (_socialUIInitialized) return;
     _socialUIInitialized = true;
@@ -535,10 +534,12 @@ async function removeFriendUI(friendPlayerId) {
     loadFriends();
 }
 
-
+let privateChatInitialized = false;
 function initPrivateChatUI() {
-    if (_privateChatInitialized) return;
-    _privateChatInitialized = true;
+    SocketClient.connectChat();
+
+    if (privateChatInitialized) return;
+    privateChatInitialized = true;
 
     const modal = document.getElementById('privateChat-popup');
     const popup = modal ? modal.querySelector('private-chat-popup') : null;
@@ -550,8 +551,11 @@ function initPrivateChatUI() {
 
     popup.addEventListener('private-chat-send', (event) => {
         const detail = event.detail || {};
-        console.log('[PRIVATE CHAT] send', detail);
-        // TODO: branch socket emit here when private chat backend is ready.
+        const toUsername = detail.toUsername;
+        const message = detail.message;
+        if (toUsername && message) {
+            SocketClient.newPrivateMessage(window.currentUser, toUsername, message);
+        }
     });
 
     modal.addEventListener('click', (event) => {
@@ -569,7 +573,6 @@ function initPrivateChatUI() {
 
 function openPrivateChat(toUsername, toPlayerId) {
     initPrivateChatUI();
-
     const modal = document.getElementById('privateChat-popup');
     const popup = modal ? modal.querySelector('private-chat-popup') : null;
     if (!modal || !popup || typeof popup.open !== 'function') return;
@@ -577,9 +580,21 @@ function openPrivateChat(toUsername, toPlayerId) {
     popup.open({
         toUsername,
         toPlayerId,
-        currentUser: window.currentUser || 'You'
+        currentUser: window.currentUser || 'You',
+        messageHistory: []
     });
     modal.classList.remove('hidden');
+
+    SocketClient.onConnectToPrivateChat((messageHistory) => {
+        popup.open({
+            toUsername,
+            toPlayerId,
+            currentUser: window.currentUser || 'You',
+            messageHistory: messageHistory || []
+        });
+    });
+
+    SocketClient.connectPrivateChat(window.currentUser, toUsername);
 }
 
 initPrivateChatUI();

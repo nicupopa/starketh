@@ -1,7 +1,7 @@
 let socketEngine = null ;
 let socketChat = null;
 let socketSocial = null;
-const baseUrl = "http://startketh.ps8.pns.academy:80/";
+const baseUrl = "http://localhost:8000/";
 
 function connectEngine(){
     const token = window.currentAccessToken;
@@ -154,7 +154,7 @@ function onPlayerDisconnect(cb){
 
 //fonction for my socket chat 
 
-function connectGlobalChat(){
+function connectChat(){
     const token = window.currentAccessToken;
     const url = baseUrl + "globalChat" ;
     console.log("socket url :",url);
@@ -206,12 +206,43 @@ function joinChallenge(challengeRoomId, userName) {
     socketEngine.emit('joinChallenge', challengeRoomId, userName);
 }
 
+//private chat function 
 
-window.SocketClient = { connectEngine,quitOnlineMatch,findMatch,cancelMatch, onMatchFound, onMoveDone, makeMove, onEndTurn, endTurn, undo, onUndoDone,onPlayerDisconnect, joinChallenge ,connectGlobalChat,disconnectFromChat,onNewGlobalChat,onConnectGlobalToChat,newGlobalChat,onNewGlobalChat,joinChallenge,connectBackground};//connectBackground, connect
+function connectPrivateChat(username, usernameSendTo){
+    if(!socketChat){
+        throw new Error("socketChat is null so not connect");
+    }
+    const token = window.currentAccessToken;
+    socketChat.emit("connectToChatWithFriend",username,usernameSendTo);
+}
+
+function onConnectToPrivateChat(cb){
+    if(!socketChat){
+        throw new Error("socketChat is null so not connect");
+    }
+    socketChat.once("privateMessage", cb);
+}
+
+
+function newPrivateMessage(username,userSendTo,message){
+    if(!socketChat){
+        throw new Error("socketChat is null so not connect");
+    }
+    socketChat.emit("newPrivateMessage",username,userSendTo,message);
+}
+
+function onNewPrivateMessage(cb){
+    if(!socketChat){
+        throw new Error("socketChat is null so not connect");
+    }
+    socketChat.on("newPrivateMessage", cb);
+}
+
+window.SocketClient = { connectEngine,quitOnlineMatch,findMatch,cancelMatch, onMatchFound, onMoveDone, makeMove, onEndTurn, endTurn, undo, onUndoDone,onPlayerDisconnect, joinChallenge ,connectChat,disconnectFromChat,onNewGlobalChat,onConnectGlobalToChat,newGlobalChat,onNewGlobalChat,joinChallenge,connectBackground,connectPrivateChat,onConnectToPrivateChat,newPrivateMessage,onNewPrivateMessage};//connectBackground, connect
 
 // make sure it knows when user logsoff
 window.addEventListener('beforeunload', () => {
-    if (socket) {
-        socket.disconnect();
-    }
+    if (socketEngine) socketEngine.disconnect();
+    if (socketChat) socketChat.disconnect();
+    if (socketSocial) socketSocial.disconnect();
 });
