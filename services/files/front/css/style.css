@@ -21,8 +21,7 @@ html {
     background-color: transparent;
     backdrop-filter: blur(5px);
     display: flex;
-    justify-content: center;
-    align-items: center;
+    overflow-y: auto;
     z-index: 2000;
 }
 
@@ -34,7 +33,11 @@ html {
     box-shadow: 0 0 30px rgba(0, 0, 0, 0.9), inset 0 0 15px rgba(255, 232, 31, 0.05);
     text-align: center;
     color: white;
-    width: 350px;
+    width: 100%;
+    max-width: 350px;
+    max-height: 85vh;
+    overflow-y: auto;
+    margin: auto;
 }
 
 .auth-container h1 {
@@ -263,8 +266,8 @@ html {
 .side-panel {
     position: fixed;
     top: 0;
-    right: -500px;
-    width: 450px;
+    right: -100vw;
+    width: min(450px, 100vw);
     height: 100vh;
 
     background-color: rgba(0, 0, 0, 0.95);
@@ -505,7 +508,7 @@ html {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    overflow-y: auto;
     padding-top: 60px;
 }
 
@@ -572,7 +575,6 @@ button {
 #waiting-screen {
     display: flex;
     align-items: center;
-    justify-content: center;
     min-height: 70vh;
 }
 
@@ -586,6 +588,7 @@ button {
     color: #00e5ff;
     font-family: "Courier New", monospace;
     letter-spacing: 1px;
+    margin: auto;
 }
 
 .waiting-title {
