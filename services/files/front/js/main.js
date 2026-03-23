@@ -332,7 +332,7 @@ addListener('btn-settings', () => {
 });
 
 // side menu
-addListener('btn-burger-menu', () => {
+addListener('user-profile-pic', () => {
     document.getElementById('side-menu').classList.add('open');
 });
 
