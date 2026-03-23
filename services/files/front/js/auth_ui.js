@@ -278,6 +278,11 @@ const Auth = {
     showLogin: function() {
         document.getElementById('game-app').style.display = 'none';
         document.getElementById('auth-screen').style.display = 'flex';
+        history.pushState({ page: 'login' }, '', window.location.href);
+    },
+
+    cancelLogin: function() {
+        history.back();
     },
 
     updateUI: function() {
@@ -286,6 +291,7 @@ const Auth = {
         const profileElement = document.getElementById('user-profile-pic');
         
         const logoutBtn = document.querySelector('.top-bar-right button');
+        const loginBtn = document.getElementById('btn-top-login');
         
         if (pseudoElement) {
             pseudoElement.innerText = username;
@@ -301,13 +307,12 @@ const Auth = {
             profileElement.style.fontWeight = "bold";
         }
 
-        // hide Logout button if guest
-        if (logoutBtn) {
-            if (window.currentAccessToken) {
-                logoutBtn.style.display = "inline-block";
-            } else {
-                logoutBtn.style.display = "none";
-            }
+        if (window.currentAccessToken) {
+            if (logoutBtn) logoutBtn.style.display = "inline-block";
+            if (loginBtn) loginBtn.style.display = "none";
+        } else {
+            if (logoutBtn) logoutBtn.style.display = "none";
+            if (loginBtn) loginBtn.style.display = "inline-block";
         }
     },
 

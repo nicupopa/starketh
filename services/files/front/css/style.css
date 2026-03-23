@@ -2,7 +2,8 @@
     box-sizing: border-box;
 }
 
-body, html {
+body,
+html {
     margin: 0;
     padding: 0;
     font-family: Arial, sans-serif;
@@ -13,9 +14,12 @@ body, html {
 
 #auth-screen {
     position: fixed;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background-color: transparent; 
-    backdrop-filter: blur(5px); 
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: transparent;
+    backdrop-filter: blur(5px);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -135,11 +139,11 @@ body, html {
     outline: none;
     box-sizing: border-box;
     cursor: pointer;
-    
+
     appearance: none;
     -webkit-appearance: none;
     -moz-appearance: none;
-    
+
     background-image: url('data:image/svg+xml;utf8,<svg fill="white" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>');
     background-repeat: no-repeat;
     background-position: right 10px center;
@@ -169,13 +173,13 @@ body, html {
 #top-bar {
     width: 100%;
     height: 70px;
-    
+
     background: transparent;
     backdrop-filter: blur(5px);
-    
+
     border-bottom: 2px solid #FFE81F;
     box-shadow: 0 5px 15px #f7e30480;
-    
+
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -200,11 +204,11 @@ body, html {
     display: flex;
     align-items: center;
     gap: 25px;
-    
+
     background: transparent;
     padding: 8px 40px;
     border-radius: 4px;
-    
+
     clip-path: polygon(10% 0, 100% 0, 100% 100%, 0% 100%);
     border-right: 3px solid #FFE81F;
 }
@@ -225,9 +229,9 @@ body, html {
     background-color: #333;
     border: 2px solid #FFE81F;
     border-radius: 50%;
-    
+
     box-shadow: 0 0 8px rgba(255, 232, 31, 0.6), inset 0 0 5px rgba(255, 232, 31, 0.3);
-    
+
     background-size: cover;
     background-position: center;
     cursor: pointer;
@@ -260,29 +264,29 @@ body, html {
 .side-panel {
     position: fixed;
     top: 0;
-    right: -500px; 
-    width: 450px; 
+    right: -500px;
+    width: 450px;
     height: 100vh;
-    
-    background-color: rgba(0, 0, 0, 0.95); 
+
+    background-color: rgba(0, 0, 0, 0.95);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    
+
     border-left: 2px solid #FFE81F;
     color: white;
     box-shadow: -10px 0 30px rgba(0, 0, 0, 0.9);
     transition: right 0.3s ease-in-out;
-    
-    z-index: 2000; 
-    
-    padding: 80px 40px 20px 40px; 
-    box-sizing: border-box; 
+
+    z-index: 2000;
+
+    padding: 80px 40px 20px 40px;
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
 }
 
 .side-panel.open {
-    right: 0; 
+    right: 0;
 }
 
 .panel-title {
@@ -351,7 +355,7 @@ body, html {
     margin-bottom: 0;
 }
 
-.side-panel .ui-button, 
+.side-panel .ui-button,
 .side-panel .menu-btn {
     width: 100%;
     box-sizing: border-box;
@@ -438,7 +442,7 @@ body, html {
 
 .btn-green-chat:hover {
     background-color: #27ae60;
-    color:black;
+    color: black;
     box-shadow: 0 0 10px rgba(39, 174, 96, 0.8), 0 0 20px rgba(39, 174, 96, 0.4);
     transform: scale(1.05);
 }
@@ -487,13 +491,13 @@ body, html {
     border-radius: 50%;
 }
 
-.status-dot.online { 
-    background-color: #00e5ff; 
+.status-dot.online {
+    background-color: #00e5ff;
     box-shadow: 0 0 8px #00e5ff;
 }
 
-.status-dot.offline { 
-    background-color: rgba(255, 255, 255, 0.2); 
+.status-dot.offline {
+    background-color: rgba(255, 255, 255, 0.2);
 }
 
 .screen {
@@ -546,7 +550,7 @@ button {
     text-align: center;
     box-shadow: 0 0 30px rgba(255, 71, 87, 0.4);
     min-width: 300px;
-    
+
     background-image: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
     background-size: 100% 2px, 3px 100%;
 }
@@ -567,53 +571,58 @@ button {
 }
 
 #waiting-screen {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 70vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 70vh;
 }
 
 .waiting-card {
-  padding: 24px 32px;
-  border-radius: 16px;
-  background: rgba(0, 0, 0, 0.6);
-  border: 1px solid rgba(255, 232, 31, 0.3);
-  box-shadow: 0 0 25px rgba(0,0,0,0.8);
-  text-align: center;
-  color: #00e5ff;
-  font-family: "Courier New", monospace;
-  letter-spacing: 1px;
+    padding: 24px 32px;
+    border-radius: 16px;
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(255, 232, 31, 0.3);
+    box-shadow: 0 0 25px rgba(0, 0, 0, 0.8);
+    text-align: center;
+    color: #00e5ff;
+    font-family: "Courier New", monospace;
+    letter-spacing: 1px;
 }
 
 .waiting-title {
-  font-size: 18px;
-  font-weight: bold;
-  margin-bottom: 8px;
-  color: #FFE81F;
-  text-shadow: 0 0 10px rgba(255, 232, 31, 0.6);
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: #FFE81F;
+    text-shadow: 0 0 10px rgba(255, 232, 31, 0.6);
 }
 
 .waiting-sub {
-  font-size: 14px;
-  opacity: 0.9;
+    font-size: 14px;
+    opacity: 0.9;
 }
 
 .waiting-dots {
-  margin-top: 12px;
+    margin-top: 12px;
 }
 
 .waiting-dots span {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin: 0 4px;
-  border-radius: 50%;
-  background: #00e5ff;
-  animation: blink 1.2s infinite;
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin: 0 4px;
+    border-radius: 50%;
+    background: #00e5ff;
+    animation: blink 1.2s infinite;
 }
 
-.waiting-dots span:nth-child(2) { animation-delay: 0.2s; }
-.waiting-dots span:nth-child(3) { animation-delay: 0.4s; }
+.waiting-dots span:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.waiting-dots span:nth-child(3) {
+    animation-delay: 0.4s;
+}
 
 .waiting-queue-btn {
     margin-top: 24px;
@@ -624,171 +633,190 @@ button {
 }
 
 @keyframes blink {
-  0%, 80%, 100% { opacity: 0.2; }
-  40% { opacity: 1; }
+
+    0%,
+    80%,
+    100% {
+        opacity: 0.2;
+    }
+
+    40% {
+        opacity: 1;
+    }
 }
 
 
-.primary-btn { background-color: #27ae60; color: white; }
-.secondary-btn { background-color: #7f8c8d; color: white; }
-.danger-btn { background-color: #c0392b; color: white; }
+.primary-btn {
+    background-color: #27ae60;
+    color: white;
+}
+
+.secondary-btn {
+    background-color: #7f8c8d;
+    color: white;
+}
+
+.danger-btn {
+    background-color: #c0392b;
+    color: white;
+}
 
 .chat-popup {
-  position: fixed;
-  right: 24px;
-  bottom: 88px;
-  width: min(360px, calc(100vw - 32px));
-  max-height: min(420px, calc(100vh - 120px));
-  display: flex;
-  flex-direction: column;
-  background: rgba(15, 22, 33, 0.95);
-  border: 2px solid rgba(255, 232, 31, 0.45);
-  border-radius: 12px;
-  z-index: 2500;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
-  overflow: hidden;
+    position: fixed;
+    right: 24px;
+    bottom: 88px;
+    width: min(360px, calc(100vw - 32px));
+    max-height: min(420px, calc(100vh - 120px));
+    display: flex;
+    flex-direction: column;
+    background: rgba(15, 22, 33, 0.95);
+    border: 2px solid rgba(255, 232, 31, 0.45);
+    border-radius: 12px;
+    z-index: 2500;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
 }
 
 .chat-popup-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 14px;
-  background: rgba(0, 0, 0, 0.35);
-  border-bottom: 1px solid rgba(255, 232, 31, 0.3);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    background: rgba(0, 0, 0, 0.35);
+    border-bottom: 1px solid rgba(255, 232, 31, 0.3);
 }
 
 .chat-popup-header h3 {
-  margin: 0;
-  color: #ffe81f;
-  font-size: 16px;
-  letter-spacing: 0.6px;
+    margin: 0;
+    color: #ffe81f;
+    font-size: 16px;
+    letter-spacing: 0.6px;
 }
 
 .chat-close-btn {
-  margin: 0;
-  padding: 0 10px;
-  width: 28px;
-  height: 28px;
-  font-size: 19px;
-  background: rgba(255, 255, 255, 0.12);
-  color: white;
-  border-radius: 4px;
+    margin: 0;
+    padding: 0 10px;
+    width: 28px;
+    height: 28px;
+    font-size: 19px;
+    background: rgba(255, 255, 255, 0.12);
+    color: white;
+    border-radius: 4px;
 }
 
 .chat-close-btn:hover {
-  background: rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.25);
 }
 
 .chat-messages {
-  height: 240px;
-  max-height: 240px;
-  padding: 10px 12px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  background: rgba(0, 0, 0, 0.35);
+    height: 240px;
+    max-height: 240px;
+    padding: 10px 12px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: rgba(0, 0, 0, 0.35);
 }
 
 .chat-message {
-  max-width: 85%;
-  padding: 8px 10px;
-  border-radius: 10px;
-  background: rgba(255, 232, 31, 0.12);
-  color: #fff;
-  border: 1px solid rgba(255, 232, 31, 0.3);
-  align-self: flex-start;
-  word-break: break-word;
+    max-width: 85%;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(255, 232, 31, 0.12);
+    color: #fff;
+    border: 1px solid rgba(255, 232, 31, 0.3);
+    align-self: flex-start;
+    word-break: break-word;
 }
 
 .chat-message.mine {
-  align-self: flex-end;
-  background: rgba(0, 229, 255, 0.16);
-  border-color: rgba(0, 229, 255, 0.4);
+    align-self: flex-end;
+    background: rgba(0, 229, 255, 0.16);
+    border-color: rgba(0, 229, 255, 0.4);
 }
 
 .chat-message.system {
-  align-self: center;
-  font-style: italic;
-  color: #ffe0e0;
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.25);
+    align-self: center;
+    font-style: italic;
+    color: #ffe0e0;
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.25);
 }
 
 .chat-author {
-  display: block;
-  margin-bottom: 3px;
-  color: #ffe81f;
-  font-size: 12px;
-  font-weight: bold;
+    display: block;
+    margin-bottom: 3px;
+    color: #ffe81f;
+    font-size: 12px;
+    font-weight: bold;
 }
 
 .chat-text {
-  display: block;
-  font-size: 14px;
-  line-height: 1.2;
+    display: block;
+    font-size: 14px;
+    line-height: 1.2;
 }
 
 .chat-time {
-  display: block;
-  font-size: 11px;
-  color: #a8a8a8;
-  margin-top: 4px;
-  text-align: right;
+    display: block;
+    font-size: 11px;
+    color: #a8a8a8;
+    margin-top: 4px;
+    text-align: right;
 }
 
 .chat-form {
-  display: flex;
-  gap: 8px;
-  padding: 10px 12px;
-  background: rgba(0, 0, 0, 0.35);
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px;
+    background: rgba(0, 0, 0, 0.35);
 }
 
 .chat-form input {
-  flex: 1;
-  margin: 0;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  color: white;
-  border-radius: 8px;
-  padding-left: 10%;
+    flex: 1;
+    margin: 0;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: white;
+    border-radius: 8px;
+    padding-left: 10%;
 
 }
 
 #chat-input {
-  padding-left: 1%;
+    padding-left: 1%;
 }
 
 .chat-send-btn {
-  margin: 0;
-  padding: 8px 12px;
-  background: #ffe81f;
-  color: black;
-  border-radius: 8px;
-  font-weight: bold;
+    margin: 0;
+    padding: 8px 12px;
+    background: #ffe81f;
+    color: black;
+    border-radius: 8px;
+    font-weight: bold;
 }
 
 .chat-send-btn:hover {
-  filter: brightness(1.07);
+    filter: brightness(1.07);
 }
 
 @media (max-width: 600px) {
-  .chat-popup {
-      width: calc(100vw - 18px);
-      right: 9px;
-      bottom: 84px;
-  }
+    .chat-popup {
+        width: calc(100vw - 18px);
+        right: 9px;
+        bottom: 84px;
+    }
 
-  .chat-messages {
-      height: 200px;
-      max-height: 200px;
-  }
+    .chat-messages {
+        height: 200px;
+        max-height: 200px;
+    }
 }
 
 
 
-.privateChat-popup{
+.privateChat-popup {
     position: fixed;
     right: 10%;
     top: 50%;
@@ -802,4 +830,17 @@ button {
     z-index: 2500;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
     overflow: hidden;
+}
+
+.auth-back-link {
+    display: inline-block;
+    margin-top: 25px;
+    font-size: 1.0em;
+    color: #aaaaaa;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.auth-back-link:hover {
+    color: #ffffff;
 }

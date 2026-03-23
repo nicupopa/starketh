@@ -299,6 +299,13 @@ addListener('top-logo', () => {
 history.pushState({ page: 'menu' }, '', window.location.href);
 
 window.addEventListener('popstate', (event) => {
+    // if auth screen is visible -> hide it
+    const authScreen = document.getElementById('auth-screen');
+    if (authScreen && authScreen.style.display !== 'none') {
+        authScreen.style.display = 'none';
+        document.getElementById('game-app').style.display = 'block';
+    }
+
     // route the user back to the main menu
     showScreen('menu');
     // push the state again so the next back button click also stays on page
