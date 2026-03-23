@@ -95,7 +95,6 @@ const Auth = {
                 window.currentUser = data.username;
                 window.currentPlayerId = data.playerId;
                 this.showGame();
-                alert(`Welcome, ${data.username}!`);
             } else {
                 errorMsg.innerText = data.error || "Login failed";
             }
@@ -290,7 +289,7 @@ const Auth = {
         const pseudoElement = document.getElementById('user-pseudo');
         const profileElement = document.getElementById('user-profile-pic');
         
-        const logoutBtn = document.querySelector('.top-bar-right button');
+        const logoutBtn = document.getElementById('btn-logout');
         const loginBtn = document.getElementById('btn-top-login');
         
         if (pseudoElement) {

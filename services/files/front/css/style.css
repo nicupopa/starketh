@@ -206,11 +206,10 @@ html {
     gap: 25px;
 
     background: transparent;
-    padding: 8px 40px;
+    padding: 8px 0px 8px 40px;
     border-radius: 4px;
 
     clip-path: polygon(10% 0, 100% 0, 100% 100%, 0% 100%);
-    border-right: 3px solid #FFE81F;
 }
 
 .nav-text {

@@ -79,8 +79,6 @@
             <div class="top-bar-right">
                 <span id="user-pseudo" class="nav-text">pseudo</span>
                 <div id="user-profile-pic" class="profile-circle"></div>
-                <button onclick="Auth.logout()"
-                    style="background: #f44336; border:none; color:white; padding: 5px 10px; margin-right:10px; cursor:pointer;">Logout</button>
                 <button id="btn-top-login" onclick="Auth.showLogin()"
                     style="background: #4CAF50; border:none; color:white; padding: 5px 10px; margin-right:10px; cursor:pointer; display:none;">Login</button>
                 <div id="btn-burger-menu" class="burger-icon">☰</div>
@@ -224,6 +222,9 @@
         <h2 class="panel-title">Menu</h2>
 
         <button id="btn-open-friends" class="menu-btn ui-button">Friends</button>
+        <button id="btn-logout" class="btn-red-outline"
+            style="margin-top: auto; font-size: 10px; padding: 12px; width: 100%; box-sizing: border-box; display: block;"
+            onclick="Auth.logout()">Logout</button>
     </div>
 
     <div id="friends-panel" class="side-panel">
