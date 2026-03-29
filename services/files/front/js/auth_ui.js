@@ -257,7 +257,7 @@ const Auth = {
     showGame: function() {
         document.getElementById('auth-screen').style.display = 'none';
         document.getElementById('game-app').style.display = 'block';
-        
+        SocketClient.connectNotification(window.currentUser);
         this.updateUI();
         if (window.currentAccessToken) {
             this.startRenewalLoop();

@@ -22,6 +22,7 @@ const chatElements = {
 let chatListenersReady = false;
 
 
+
 function normalizeChatPayload(payload) {
     if (!payload) return null;
     if (typeof payload === 'string') {
@@ -518,9 +519,17 @@ async function loadFriends() {
         const statusClass = friend.online ? 'online' : 'offline';                                                                                                                                                                                                       //remove friend.online ? '' : 'disabled to test challenge button event it's no't working '                                                       
         li.innerHTML = `<span style="flex-grow: 1; font-weight: bold;">${friend.username}</span> <span class="status-dot ${statusClass}" style="margin-right: 15px;"></span> <button class="btn-green-chat">Chat</button> <button class="btn-challenge btn-blue-outline" ${''} onclick="SocialSocket.sendChallenge('${friend.username}')">Challenge</button> <button class="btn-red-outline" style="margin-left: 5px;" onclick="removeFriendUI(${friend.playerId})">Remove</button>`;
         const chatBtn = li.querySelector('.btn-green-chat');
+        if(NotificationFunction.waitingNotificationFrom(friend.username)){
+            console.log("il y a une notification en attente de ",friend.username);
+            chatBtn.classList.add("has-notification");
+        }
         if (chatBtn) {
             chatBtn.addEventListener('click', () => {
                 openPrivateChat(friend.username, friend.playerId);
+                if(NotificationFunction.waitingNotificationFrom(friend.username)){
+                    NotificationFunction.readNotificationFrom(friend.username);
+                    chatBtn.classList.remove("has-notification");
+                }
             });
         }
         container.appendChild(li);
