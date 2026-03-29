@@ -90,19 +90,26 @@ function renderChatHistory(rawHistory) {
         .forEach(renderChatMessage);
 }
 
+let connectedToChat = false;
+
 function ensureChatListeners() {
     if (chatListenersReady) return;
     chatListenersReady = true;
 
-    SocketClient.connectChat();
-
-    SocketClient.onConnectGlobalToChat((history) => {
-        renderChatHistory(history);
+    SocketClient.onConnectGlobalToChat(last300 => {
+        connectedToChat = true;
+        console.log("Received chat history: ");
+        renderChatHistory(last300);
     });
 
     SocketClient.onNewGlobalChat((newMessage) => {
+        connectedToChat = true;
         renderChatMessage(newMessage);
     });
+
+    SocketClient.connectChat();
+    SocketClient.requestGlobalChatHistory();
+    console.log("connecting to chat");
 }
 
 function openChatPopup() {
@@ -114,7 +121,7 @@ function openChatPopup() {
         chatElements.input.focus();
     }
 
-    if (chatElements.messages && chatElements.messages.children.length === 0) {
+    if (chatElements.messages && chatElements.messages.children.length === 0 && !connectedToChat) {
         renderChatMessage({
             userName: 'System',
             message: 'Connexion chat en cours...'
@@ -438,6 +445,8 @@ function initSocialUI() {
     if (_socialUIInitialized) return;
     _socialUIInitialized = true;
 
+    loadSocialData();
+
     SocialSocket.on('incomingChallenge', (fromUsername) => {
         const modal = document.getElementById('modal-challenge');
         document.getElementById('challenge-from-text').innerText = `${fromUsername} wants to challenge you!`;
@@ -522,12 +531,11 @@ async function loadPendingRequests() {
     const requests = await SocialAPI.getPendingRequests();
     const container = document.getElementById('pending-requests-container');
     const section = document.getElementById('pending-requests-section');
+
+
     if (!container || !section) return;
     container.innerHTML = '';
-    if (!Array.isArray(requests) || requests.length === 0) {
-        section.classList.add('hidden');
-        return;
-    }
+  
     section.classList.remove('hidden');
     requests.forEach(req => {
         const li = document.createElement('li');

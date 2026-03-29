@@ -94,6 +94,7 @@ const Auth = {
                 window.currentAccessToken = data.token;
                 window.currentUser = data.username;
                 window.currentPlayerId = data.playerId;
+                SocketClient.connectNotification(window.currentUser);
                 this.showGame();
             } else {
                 errorMsg.innerText = data.error || "Login failed";
