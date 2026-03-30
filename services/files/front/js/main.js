@@ -571,6 +571,7 @@ function initPrivateChatUI() {
 
     popup.addEventListener('private-chat-close', () => {
         modal.classList.add('hidden');
+        SocketClient.disconnectFromChat();
     });
 
     popup.addEventListener('private-chat-send', (event) => {

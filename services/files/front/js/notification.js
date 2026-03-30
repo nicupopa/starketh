@@ -70,6 +70,7 @@ function readNotificationFrom(username){
 
     if(notif[username]){
         SocketClient.readNotification(notif[username]?.id);
+        
         delete notif[username];
     }
     if(friendNotifd[username]){
@@ -81,7 +82,6 @@ function readNotificationFrom(username){
     if(Object.keys(friendNotifd).length === 0){
         hideNotifDotFriend();
     }
-    console.log("Marking notification from ",username," as read",notif[username]);
 }
 
 

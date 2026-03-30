@@ -41,7 +41,8 @@ async function init(io) {
             await notificationCollectionPromise;
             console.log(`notification service received newNotification from ${fromUser} to ${toUser}`);
             const sender = clientSocket.get(socket.id);
-            const uniqueId = `${sender?.username || fromUser || "unknown"}-${notificationNumber}`;
+            const uniqueId = sender?.username + "-" + notificationNumber;
+    
             console.log(`Received new notification from ${fromUser} to ${toUser}, assigning ID: ${uniqueId}`);
             
             const notification = {
@@ -62,10 +63,10 @@ async function init(io) {
             }
 
             console.log(`User ${toUser} has no notification socket, storing notification in MongoDB`);
+            await notificationCollection.findOne({ id: notification.id });
+   
+            await notificationCollection.drop();
             await notificationCollection.insertOne(notification);
-            notificationNumber++;
-
-            
         });
 
         socket.on("readNotification", async (notificationId) => {

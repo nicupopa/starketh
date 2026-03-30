@@ -251,6 +251,14 @@ function onNewPrivateMessage(cb){
     socketChat.on("newPrivateMessage", cb);
 }
 
+function disconnectFromPrivateChat(){
+    try{
+        socketChat.emit("disconnectFromPrivateChat");
+    }catch(err){
+        console.log("probleme with the deconection",err);
+    }
+}
+
 //notification function
 function connectNotification(username){
     const token = window.currentAccessToken;
@@ -298,7 +306,7 @@ function readNotification(notificationId){
 }
 
 
-window.SocketClient = { connectEngine,quitOnlineMatch,findMatch,cancelMatch, onMatchFound, onMoveDone, makeMove, onEndTurn, endTurn, undo, onUndoDone,onPlayerDisconnect, joinChallenge ,connectChat,requestGlobalChatHistory,disconnectFromChat,onNewGlobalChat,onConnectGlobalToChat,newGlobalChat,onNewGlobalChat,joinChallenge,connectBackground,connectPrivateChat,onConnectToPrivateChat,newPrivateMessage,onNewPrivateMessage,connectNotification,onConnectToNotification,onNewNotification,readNotification};//connectBackground, connect
+window.SocketClient = { connectEngine,quitOnlineMatch,findMatch,cancelMatch, onMatchFound, onMoveDone, makeMove, onEndTurn, endTurn, undo, onUndoDone,onPlayerDisconnect, joinChallenge ,connectChat,requestGlobalChatHistory,disconnectFromChat,onNewGlobalChat,onConnectGlobalToChat,newGlobalChat,onNewGlobalChat,joinChallenge,connectBackground,connectPrivateChat,disconnectFromPrivateChat,onConnectToPrivateChat,newPrivateMessage,onNewPrivateMessage,connectNotification,onConnectToNotification,onNewNotification,readNotification};//connectBackground, connect
 
 // make sure it knows when user logsoff
 window.addEventListener('beforeunload', () => {
