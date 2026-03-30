@@ -32,7 +32,7 @@ async function init(io) {
                 clientSocket.set(socket.id, { socket, username });
             }
 
-            const notif = await notificationCollection.find({ toUser: username }).toArray();
+            const notif = await notificationCollection.find({ toUser: username,read: false }).toArray();
             console.log(`Sending notification history to ${username}: `, notif);
             socket.emit("notificationHistory", notif);
         });
@@ -43,6 +43,7 @@ async function init(io) {
             const sender = clientSocket.get(socket.id);
             const uniqueId = `${sender?.username || fromUser || "unknown"}-${notificationNumber}`;
             console.log(`Received new notification from ${fromUser} to ${toUser}, assigning ID: ${uniqueId}`);
+            
             const notification = {
                 id: uniqueId,
                 from: fromUser,
@@ -65,6 +66,13 @@ async function init(io) {
             notificationNumber++;
 
             
+        });
+
+        socket.on("readNotification", async (notificationId) => {
+            await notificationCollectionPromise;
+            console.log(`Marking notification ${notificationId} as read`);
+            await notificationCollection.updateOne({ id: notificationId }, { $set: { read: true } });
+            console.log(`Notification ${notificationId} marked as read in MongoDB`,notificationId);
         });
 
         socket.on("disconnect", () => {

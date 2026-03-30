@@ -290,8 +290,15 @@ function onNewNotification(cb){
     socketNotification.on("newNotification", cb);
 }
 
+function readNotification(notificationId){
+    if(!socketNotification){
+        throw new Error("socketNotification is null so not connect");
+    }
+    socketNotification.emit("readNotification", notificationId);    
+}
 
-window.SocketClient = { connectEngine,quitOnlineMatch,findMatch,cancelMatch, onMatchFound, onMoveDone, makeMove, onEndTurn, endTurn, undo, onUndoDone,onPlayerDisconnect, joinChallenge ,connectChat,requestGlobalChatHistory,disconnectFromChat,onNewGlobalChat,onConnectGlobalToChat,newGlobalChat,onNewGlobalChat,joinChallenge,connectBackground,connectPrivateChat,onConnectToPrivateChat,newPrivateMessage,onNewPrivateMessage,connectNotification,onConnectToNotification,onNewNotification};//connectBackground, connect
+
+window.SocketClient = { connectEngine,quitOnlineMatch,findMatch,cancelMatch, onMatchFound, onMoveDone, makeMove, onEndTurn, endTurn, undo, onUndoDone,onPlayerDisconnect, joinChallenge ,connectChat,requestGlobalChatHistory,disconnectFromChat,onNewGlobalChat,onConnectGlobalToChat,newGlobalChat,onNewGlobalChat,joinChallenge,connectBackground,connectPrivateChat,onConnectToPrivateChat,newPrivateMessage,onNewPrivateMessage,connectNotification,onConnectToNotification,onNewNotification,readNotification};//connectBackground, connect
 
 // make sure it knows when user logsoff
 window.addEventListener('beforeunload', () => {
