@@ -22,6 +22,7 @@ const chatElements = {
 let chatListenersReady = false;
 
 
+
 function normalizeChatPayload(payload) {
     if (!payload) return null;
     if (typeof payload === 'string') {
@@ -90,19 +91,26 @@ function renderChatHistory(rawHistory) {
         .forEach(renderChatMessage);
 }
 
+let connectedToChat = false;
+
 function ensureChatListeners() {
     if (chatListenersReady) return;
     chatListenersReady = true;
 
-    SocketClient.connectChat();
-
-    SocketClient.onConnectGlobalToChat((history) => {
-        renderChatHistory(history);
+    SocketClient.onConnectGlobalToChat(last300 => {
+        connectedToChat = true;
+        console.log("Received chat history: ");
+        renderChatHistory(last300);
     });
 
     SocketClient.onNewGlobalChat((newMessage) => {
+        connectedToChat = true;
         renderChatMessage(newMessage);
     });
+
+    SocketClient.connectChat();
+    SocketClient.requestGlobalChatHistory();
+    console.log("connecting to chat");
 }
 
 function openChatPopup() {
@@ -114,7 +122,7 @@ function openChatPopup() {
         chatElements.input.focus();
     }
 
-    if (chatElements.messages && chatElements.messages.children.length === 0) {
+    if (chatElements.messages && chatElements.messages.children.length === 0 && !connectedToChat) {
         renderChatMessage({
             userName: 'System',
             message: 'Connexion chat en cours...'
@@ -438,6 +446,8 @@ function initSocialUI() {
     if (_socialUIInitialized) return;
     _socialUIInitialized = true;
 
+    loadSocialData();
+
     SocialSocket.on('incomingChallenge', (fromUsername) => {
         const modal = document.getElementById('modal-challenge');
         document.getElementById('challenge-from-text').innerText = `${fromUsername} wants to challenge you!`;
@@ -509,9 +519,17 @@ async function loadFriends() {
         const statusClass = friend.online ? 'online' : 'offline';                                                                                                                                                                                                       //remove friend.online ? '' : 'disabled to test challenge button event it's no't working '                                                       
         li.innerHTML = `<span style="flex-grow: 1; font-weight: bold;">${friend.username}</span> <span class="status-dot ${statusClass}" style="margin-right: 15px;"></span> <button class="btn-green-chat">Chat</button> <button class="btn-challenge btn-blue-outline" ${''} onclick="SocialSocket.sendChallenge('${friend.username}')">Challenge</button> <button class="btn-red-outline" style="margin-left: 5px;" onclick="removeFriendUI(${friend.playerId})">Remove</button>`;
         const chatBtn = li.querySelector('.btn-green-chat');
+        if(NotificationFunction.waitingNotificationFrom(friend.username)){
+            console.log("il y a une notification en attente de ",friend.username);
+            chatBtn.classList.add("has-notification");
+        }
         if (chatBtn) {
             chatBtn.addEventListener('click', () => {
                 openPrivateChat(friend.username, friend.playerId);
+                if(NotificationFunction.waitingNotificationFrom(friend.username)){
+                    NotificationFunction.readNotificationFrom(friend.username);
+                    chatBtn.classList.remove("has-notification");
+                }
             });
         }
         container.appendChild(li);
@@ -522,12 +540,11 @@ async function loadPendingRequests() {
     const requests = await SocialAPI.getPendingRequests();
     const container = document.getElementById('pending-requests-container');
     const section = document.getElementById('pending-requests-section');
+
+
     if (!container || !section) return;
     container.innerHTML = '';
-    if (!Array.isArray(requests) || requests.length === 0) {
-        section.classList.add('hidden');
-        return;
-    }
+  
     section.classList.remove('hidden');
     requests.forEach(req => {
         const li = document.createElement('li');
@@ -554,6 +571,7 @@ function initPrivateChatUI() {
 
     popup.addEventListener('private-chat-close', () => {
         modal.classList.add('hidden');
+        SocketClient.disconnectFromChat();
     });
 
     popup.addEventListener('private-chat-send', (event) => {

@@ -1,8 +1,9 @@
 let socketEngine = null ;
 let socketChat = null;
 let socketSocial = null;
-const baseUrl = "http://startketh.ps8.pns.academy/:80/";
-
+let socketNotification = null;
+let notificationUsername = null;
+const baseUrl = "http://localhost:8000/"; 
 function connectEngine(){
     const token = window.currentAccessToken;
     const url = baseUrl + "engine" ;
@@ -161,8 +162,20 @@ function connectChat(){
     if(socketChat)return;
      
     socketChat  = io(url, {reconnection:false});
-  console.log("connecting to our url ",socketChat.io.uri);
-    socketChat.emit("connectTochat");
+    console.log("connecting to our url ",socketChat.io.uri);
+}
+
+function requestGlobalChatHistory() {
+    if(!socketChat){
+        throw new Error("socketChat is null so not connect");
+    }
+    if (socketChat.connected) {
+        socketChat.emit("connectTochat");
+        return;
+    }
+    socketChat.once("connect", () => {
+        socketChat.emit("connectTochat");
+    });
 }
 
 
@@ -171,8 +184,8 @@ function onConnectGlobalToChat(cb){
     if(!socketChat){
         throw new Error("socketChat is null so not connect");
     }
+    console.log("on connect to global chat");
     socketChat.on("chatHistory", cb);
-    socketChat.on("getHistory", cb);
 }
 
 function newGlobalChat(userName,message){
@@ -238,11 +251,67 @@ function onNewPrivateMessage(cb){
     socketChat.on("newPrivateMessage", cb);
 }
 
-window.SocketClient = { connectEngine,quitOnlineMatch,findMatch,cancelMatch, onMatchFound, onMoveDone, makeMove, onEndTurn, endTurn, undo, onUndoDone,onPlayerDisconnect, joinChallenge ,connectChat,disconnectFromChat,onNewGlobalChat,onConnectGlobalToChat,newGlobalChat,onNewGlobalChat,joinChallenge,connectBackground,connectPrivateChat,onConnectToPrivateChat,newPrivateMessage,onNewPrivateMessage};//connectBackground, connect
+function disconnectFromPrivateChat(){
+    try{
+        socketChat.emit("disconnectFromPrivateChat");
+    }catch(err){
+        console.log("probleme with the deconection",err);
+    }
+}
+
+//notification function
+function connectNotification(username){
+    const token = window.currentAccessToken;
+    const url = baseUrl + "notification" ;
+    if (username) {
+        notificationUsername = username;
+    }
+    console.log("socket url :",url);
+    if(!socketNotification){
+        socketNotification  = io(url, {reconnection:false});
+        console.log("connecting to our url for notif ",socketNotification.io.uri);
+        socketNotification.on("connect", () => {
+            if (notificationUsername) {
+                socketNotification.emit("clientConnection", notificationUsername);
+            }
+        });
+        return;
+    }
+
+    if (socketNotification.connected && notificationUsername) {
+        socketNotification.emit("clientConnection", notificationUsername);
+    }
+}
+
+
+function onConnectToNotification(cb){
+    if(!socketNotification){
+        throw new Error("socketNotification is null so not connect");
+    }
+    socketNotification.on("notificationHistory", cb);
+}
+
+function onNewNotification(cb){
+    if(!socketNotification){
+        throw new Error("socketNotification is null so not connect");
+    }
+    socketNotification.on("newNotification", cb);
+}
+
+function readNotification(notificationId){
+    if(!socketNotification){
+        throw new Error("socketNotification is null so not connect");
+    }
+    socketNotification.emit("readNotification", notificationId);    
+}
+
+
+window.SocketClient = { connectEngine,quitOnlineMatch,findMatch,cancelMatch, onMatchFound, onMoveDone, makeMove, onEndTurn, endTurn, undo, onUndoDone,onPlayerDisconnect, joinChallenge ,connectChat,requestGlobalChatHistory,disconnectFromChat,onNewGlobalChat,onConnectGlobalToChat,newGlobalChat,onNewGlobalChat,joinChallenge,connectBackground,connectPrivateChat,disconnectFromPrivateChat,onConnectToPrivateChat,newPrivateMessage,onNewPrivateMessage,connectNotification,onConnectToNotification,onNewNotification,readNotification};//connectBackground, connect
 
 // make sure it knows when user logsoff
 window.addEventListener('beforeunload', () => {
     if (socketEngine) socketEngine.disconnect();
     if (socketChat) socketChat.disconnect();
     if (socketSocial) socketSocial.disconnect();
+    if (socketNotification) socketNotification.disconnect();
 });

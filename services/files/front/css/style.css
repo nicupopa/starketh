@@ -226,6 +226,7 @@ html {
 }
 
 .profile-circle {
+    position: relative;
     width: 40px;
     height: 40px;
     background-color: #333;
@@ -238,6 +239,20 @@ html {
     background-position: center;
     cursor: pointer;
     transition: transform 0.2s;
+}
+
+.profile-circle.has-notification::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 10px;
+    height: 10px;
+    background: #ff3b30;
+    border: 2px solid #111;
+    border-radius: 50%;
+    transform: translate(35%, -35%);
+    box-shadow: 0 0 8px rgba(255, 59, 48, 0.8);
 }
 
 .profile-circle:hover {
@@ -359,6 +374,7 @@ html {
 
 .side-panel .ui-button,
 .side-panel .menu-btn {
+    position: relative;
     width: 100%;
     box-sizing: border-box;
     background-color: transparent;
@@ -426,6 +442,7 @@ html {
 }
 
 .btn-green-chat {
+    position: relative;
     background-color: transparent;
     color: #27ae60;
     border: 1px solid #27ae60;
@@ -440,6 +457,34 @@ html {
     cursor: pointer;
     transition: all 0.3s ease;
     box-shadow: 0 0 5px rgba(39, 174, 96, 0.2), inset 0 0 5px rgba(39, 174, 96, 0.1);
+}
+
+.btn-green-chat.has-notification::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 8px;
+    height: 8px;
+    background: #ff3b30;
+    border: 1px solid #111;
+    border-radius: 50%;
+    transform: translate(35%, -35%);
+    box-shadow: 0 0 8px rgba(255, 59, 48, 0.8);
+}
+
+#btn-open-friends.has-notification::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 8px;
+    height: 8px;
+    background: #ff3b30;
+    border: 1px solid #111;
+    border-radius: 50%;
+    transform: translate(35%, -35%);
+    box-shadow: 0 0 8px rgba(255, 59, 48, 0.8);
 }
 
 .btn-green-chat:hover {

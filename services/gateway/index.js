@@ -55,18 +55,38 @@ io.of('/globalChat').on('connection',(socket) => {
     path: "/socket.io", // chemin normal côté backend
     transports: ["websocket"]
     });
+    const pendingEvents = [];
+
+    chatSocket.on("connect", () => {
+        while (pendingEvents.length > 0) {
+            const [event, args] = pendingEvents.shift();
+            chatSocket.emit(event, ...args);
+        }
+    });
+
+    chatSocket.on("connect_error", (err) => {
+        console.error("gateway could not connect to chat service:", err.message);
+    });
 
 
     //we only use it to emit things witout logic
     // relai client -> engine
     socket.onAny((event, ...args) => {
-        chatSocket.emit(event, ...args);
+        if (chatSocket.connected) {
+            chatSocket.emit(event, ...args);
+            return;
+        }
+        pendingEvents.push([event, args]);
     });
 
   // relai engine -> client
     chatSocket.onAny((event, ...args) => {
         socket.emit(event, ...args);
   });
+
+    socket.on("disconnect", () => {
+        chatSocket.disconnect();
+    });
 });
 
 io.of('/social').on('connection',(socket) => {

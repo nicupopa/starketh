@@ -94,6 +94,7 @@ const Auth = {
                 window.currentAccessToken = data.token;
                 window.currentUser = data.username;
                 window.currentPlayerId = data.playerId;
+                SocketClient.connectNotification(window.currentUser);
                 this.showGame();
             } else {
                 errorMsg.innerText = data.error || "Login failed";
@@ -256,7 +257,7 @@ const Auth = {
     showGame: function() {
         document.getElementById('auth-screen').style.display = 'none';
         document.getElementById('game-app').style.display = 'block';
-        
+        SocketClient.connectNotification(window.currentUser);
         this.updateUI();
         if (window.currentAccessToken) {
             this.startRenewalLoop();
