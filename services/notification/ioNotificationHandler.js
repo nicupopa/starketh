@@ -41,7 +41,7 @@ async function init(io) {
             await notificationCollectionPromise;
             console.log(`notification service received newNotification from ${fromUser} to ${toUser}`);
             const sender = clientSocket.get(socket.id);
-            const uniqueId = sender?.username + "-" + notificationNumber;
+            const uniqueId = sender?.username + "-" + Date.now();
     
             console.log(`Received new notification from ${fromUser} to ${toUser}, assigning ID: ${uniqueId}`);
             
