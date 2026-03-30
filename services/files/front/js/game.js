@@ -23,13 +23,35 @@ const GameRenderer = {
 
         if (!gameState || !gameState.game) return;
 
+
+        //put the good class at the beginning of the game to avoid bug of render on the first turn
+        if(gameState.turnNumber == 0 || gameState.turnNumber == 1){
+            if(this.roomId){
+                if(this.currentPlayerId == 2){
+                    document.getElementById('board-container').classList.add('player-two');
+                }
+            }
+            else{
+                if(this.currentPlayerId == 1){
+                    console.log("je suis le player 1");
+                    document.getElementById('board-container').classList.add('player-one');
+                }else{
+                    document.getElementById('board-container').classList.remove('player-one');
+                    console.log("je suis le player 2");
+                }
+            }
+        }
+
         // update player id
         this.currentPlayerId = gameState.currentPlayer.id;
 
+
         const boardContainer = document.getElementById('board-container');
         boardContainer.innerHTML = ''; 
-
+        
         const grid = gameState.game.board.board;
+
+        
 
         for (let y = 0; y < grid.length; y++) {
             for (let x = 0; x < grid[y].length; x++) {
@@ -134,7 +156,21 @@ const GameRenderer = {
                         caseElement.classList.remove("laser-path");
                     }     
                 }
-            },300);
+            },500);
+            if(this.roomId){
+            if(this.currentPlayerId == 2){
+                document.getElementById('board-container').classList.add('player-two');
+            }
+        }
+        else{
+            if(this.currentPlayerId == 1){
+                console.log("je suis le player 1");
+                document.getElementById('board-container').classList.add('player-one');
+            }else{
+                document.getElementById('board-container').classList.remove('player-one');
+                console.log("je suis le player 2");
+            }
+        }
         }
         const turnText = document.getElementById('player-turn');
         if(turnText && gameState.currentPlayer) {
@@ -163,6 +199,10 @@ const GameRenderer = {
                 if (orientation === "E") rotation = 90;
                 else if (orientation === "S") rotation = 180;
                 else if (orientation === "W") rotation = 270;
+
+                if(this.currentPlayerId == 1){
+                    rotation = rotation +180;
+                }
                 pieceElement.style.transform = `rotate(${rotation}deg)`;
                 pieceElement.style.transform = `rotate(${rotation}deg)`;
                 if(this.selectedReservePiece)console.log("seleceted reserverve piece", this.selectedReservePiece.id == pieceOnReservePlayer1[i].id);
@@ -299,7 +339,7 @@ const GameRenderer = {
             message.innerText = `${winner.name} has won the game!`;
             modal.classList.remove('hidden');
         }
-        
+
     },
 
     setupButtons: function() {
@@ -577,5 +617,6 @@ const GameRenderer = {
                 }
             }
     },
+    
 
 };

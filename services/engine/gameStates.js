@@ -31,6 +31,10 @@ class GameStates{
     }
 
 
+    getTurnNumber(){
+        return this.turnNumber;
+    }
+
     getLastMove(){
         return this.history.length > 0 ? this.history[this.history.length - 1] : null;
     }
