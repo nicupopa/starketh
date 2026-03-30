@@ -218,12 +218,21 @@
 
     <div id="side-menu" class="side-panel">
         <button id="btn-close-side-menu" class="close-btn">&times;</button>
-        <h2 class="panel-title">Menu</h2>
+        <h2 class="panel-title drawer-panel-title">Profile</h2>
 
+        <div class="drawer-profile-header">
+            <div id="side-profile-pic" class="profile-circle drawer-profile-pic"></div>
+            <div class="drawer-profile-copy">
+                <div id="side-username" class="drawer-username">Guest</div>
+                <div id="side-rank" class="drawer-rank">Visitor Protocol</div>
+            </div>
+        </div>
+
+        <div class="drawer-divider"></div>
         <button id="btn-open-friends" class="menu-btn ui-button">Friends</button>
-        <button id="btn-logout" class="btn-red-outline"
-            style="margin-top: auto; font-size: 10px; padding: 12px; width: 100%; box-sizing: border-box; display: block;"
-            onclick="Auth.logout()">Logout</button>
+        <button id="btn-statistics" class="menu-btn ui-button">Statistics</button>
+        <button id="btn-open-achievements" class="menu-btn ui-button">Achievements</button>
+        <button id="btn-logout" class="btn-red-outline drawer-logout-btn" onclick="Auth.logout()">Logout</button>
     </div>
 
     <div id="friends-panel" class="side-panel">
@@ -246,6 +255,17 @@
         <ul id="friends-list-container"></ul>
     </div>
 
+    <div id="achievements-panel" class="side-panel">
+        <button id="btn-close-achievements-panel" class="close-btn">&times;</button>
+        <h2 class="panel-title">Achievements</h2>
+        <button id="btn-back-achievements" class="menu-btn ui-button">Back</button>
+        <div id="achievements-progress" class="achievements-progress">0 / 20 unlocked</div>
+
+        <div class="achievements-panel-body">
+            <div id="achievements-list" class="achievements-list" aria-live="polite"></div>
+        </div>
+    </div>
+
     <script src="js/api.js"></script>
     <script src="js/game.js"></script>
     <script src="js/socket.io.js?v=3"></script>
@@ -257,6 +277,7 @@
     <script src="js/auth_ui.js"></script>
     <script src="js/social_api.js"></script>
     <script src="js/social.js"></script>
+    <script src="js/achievements.js"></script>
 
 </body>
 

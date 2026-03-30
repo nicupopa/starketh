@@ -2,6 +2,8 @@
 
 window.currentAccessToken = null;
 window.currentUser = null;
+window.currentAchievements = [];
+window.currentTier = null;
 
 
 const Auth = {
@@ -94,6 +96,8 @@ const Auth = {
                 window.currentAccessToken = data.token;
                 window.currentUser = data.username;
                 window.currentPlayerId = data.playerId;
+                window.currentAchievements = data.achievements || [];
+                window.currentTier = data.tier || 'Bronze';
                 SocketClient.connectNotification(window.currentUser);
                 this.showGame();
             } else {
@@ -212,6 +216,8 @@ const Auth = {
                 window.currentAccessToken = data.token;
                 window.currentUser = data.username;
                 window.currentPlayerId = data.playerId;
+                window.currentAchievements = data.achievements || [];
+                window.currentTier = data.tier || 'Bronze';
                 console.log("[AUTH] Token renewed successfully via Cookie");
                 return true;
             } else {
@@ -241,6 +247,8 @@ const Auth = {
 
         window.currentAccessToken = null;
         window.currentUser = null;
+        window.currentAchievements = [];
+        window.currentTier = null;
 
         // disconnect sockets
         if (typeof socket !== 'undefined' && socket !== null) {
@@ -287,11 +295,18 @@ const Auth = {
 
     updateUI: function() {
         const username = window.currentUser || "Guest";
+        const tier = window.currentAccessToken ? (window.currentTier || "Bronze") : "Visitor Protocol";
         const pseudoElement = document.getElementById('user-pseudo');
         const profileElement = document.getElementById('user-profile-pic');
+        const sideProfileElement = document.getElementById('side-profile-pic');
+        const sideUsernameElement = document.getElementById('side-username');
+        const sideRankElement = document.getElementById('side-rank');
         
         const logoutBtn = document.getElementById('btn-logout');
         const loginBtn = document.getElementById('btn-top-login');
+        const friendsBtn = document.getElementById('btn-open-friends');
+        const statisticsBtn = document.getElementById('btn-statistics');
+        const achievementsBtn = document.getElementById('btn-open-achievements');
         
         if (pseudoElement) {
             pseudoElement.innerText = username;
@@ -307,12 +322,40 @@ const Auth = {
             profileElement.style.fontWeight = "bold";
         }
 
+        if (sideProfileElement) {
+            sideProfileElement.innerText = username.charAt(0).toUpperCase();
+            sideProfileElement.style.backgroundColor = this.stringToColor(username);
+            sideProfileElement.style.color = "white";
+            sideProfileElement.style.display = "flex";
+            sideProfileElement.style.justifyContent = "center";
+            sideProfileElement.style.alignItems = "center";
+            sideProfileElement.style.fontWeight = "bold";
+        }
+
+        if (sideUsernameElement) {
+            sideUsernameElement.innerText = username;
+        }
+
+        if (sideRankElement) {
+            sideRankElement.innerText = tier;
+        }
+
         if (window.currentAccessToken) {
             if (logoutBtn) logoutBtn.style.display = "inline-block";
             if (loginBtn) loginBtn.style.display = "none";
+            if (friendsBtn) friendsBtn.style.display = "block";
+            if (statisticsBtn) statisticsBtn.style.display = "block";
+            if (achievementsBtn) achievementsBtn.style.display = "block";
         } else {
             if (logoutBtn) logoutBtn.style.display = "none";
             if (loginBtn) loginBtn.style.display = "inline-block";
+            if (friendsBtn) friendsBtn.style.display = "none";
+            if (statisticsBtn) statisticsBtn.style.display = "none";
+            if (achievementsBtn) achievementsBtn.style.display = "none";
+        }
+
+        if (window.AchievementsUI && typeof window.AchievementsUI.render === 'function') {
+            window.AchievementsUI.render();
         }
     },
 

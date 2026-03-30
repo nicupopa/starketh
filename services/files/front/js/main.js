@@ -287,6 +287,11 @@ function showScreen(name) {
     if (friendsPanel) friendsPanel.classList.remove('open');
     const sideMenu = document.getElementById('side-menu');
     if (sideMenu) sideMenu.classList.remove('open');
+    const achievementsPanel = document.getElementById('achievements-panel');
+    if (achievementsPanel) achievementsPanel.classList.remove('open');
+    if (window.AchievementsUI && typeof window.AchievementsUI.hideTooltip === 'function') {
+        window.AchievementsUI.hideTooltip();
+    }
 }
 
 function addListener(id, action) {
@@ -341,6 +346,8 @@ addListener('btn-settings', () => {
 
 // side menu
 addListener('user-profile-pic', () => {
+    const achievementsPanel = document.getElementById('achievements-panel');
+    if (achievementsPanel) achievementsPanel.classList.remove('open');
     document.getElementById('side-menu').classList.add('open');
 });
 
@@ -350,6 +357,8 @@ addListener('btn-close-side-menu', () => {
 
 // friends panel
 addListener('btn-open-friends', () => {
+    const achievementsPanel = document.getElementById('achievements-panel');
+    if (achievementsPanel) achievementsPanel.classList.remove('open');
     document.getElementById('friends-panel').classList.add('open');
     document.getElementById('side-menu').classList.remove('open');
     if (window.currentAccessToken) loadSocialData();
@@ -357,6 +366,33 @@ addListener('btn-open-friends', () => {
 
 addListener('btn-close-friends-panel', () => {
     document.getElementById('friends-panel').classList.remove('open');
+});
+
+addListener('btn-statistics', () => {
+    alert("Statistics console coming soon.");
+});
+
+addListener('btn-open-achievements', () => {
+    document.getElementById('achievements-panel').classList.add('open');
+    document.getElementById('side-menu').classList.remove('open');
+    if (window.AchievementsUI && typeof window.AchievementsUI.render === 'function') {
+        window.AchievementsUI.render();
+    }
+});
+
+addListener('btn-close-achievements-panel', () => {
+    document.getElementById('achievements-panel').classList.remove('open');
+    if (window.AchievementsUI && typeof window.AchievementsUI.hideTooltip === 'function') {
+        window.AchievementsUI.hideTooltip();
+    }
+});
+
+addListener('btn-back-achievements', () => {
+    document.getElementById('achievements-panel').classList.remove('open');
+    document.getElementById('side-menu').classList.add('open');
+    if (window.AchievementsUI && typeof window.AchievementsUI.hideTooltip === 'function') {
+        window.AchievementsUI.hideTooltip();
+    }
 });
 
 // add friends toggle
