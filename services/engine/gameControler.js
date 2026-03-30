@@ -101,7 +101,7 @@ class GameControler{
         return game;
     }
 
-    // helper for savegame details
+    // helper for savegame details — returns parsed ELO data for ioHandler
     async saveGameResult(game) {
         try {
             const response = await fetch('http://authentification:8003/save-game', {
@@ -114,24 +114,31 @@ class GameControler{
                     date: new Date()
                 })
             });
+            const data = await response.json();
             console.log("[ENGINE] Game result sent to database:", response.status);
+            return data; // { winner: {...}, loser: {...} } or null for draw
         } catch (error) {
             console.error("[ENGINE] Failed to save game:", error);
+            return null;
         }
     }
 
-    endTurn(id,gamestate=null){
-        var game = gamestate ?? this.getGameState(id);
+    endTurn(id, gamestate = null) {
+        const game = gamestate ?? this.getGameState(id);
         const result = game.endTurn();
 
         if (!result) {
             return { error: "Cannot end turn (No move made?)" };
         }
 
-        // check for winner
+        // check for winner — return eloData promise for ioHandler to await
         if (game.gameState === "WIN" || game.gameState === "DRAW" || result.winner) {
             console.log("Game Over! Saving history...");
-            this.saveGameResult(game);
+            // return a special envelope so ioHandler can await eloData
+            return {
+                result,
+                eloDataPromise: this.saveGameResult(game)
+            };
         }
 
         return result;

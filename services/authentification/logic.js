@@ -71,14 +71,16 @@ async function registerUser(username, password, question, answer) {
     // hash security Q/A
     const hashedAnswer = await bcrypt.hash(answer.trim().toLowerCase(), 10);
 
-    await usersCollection.insertOne({ 
-        username, 
+    await usersCollection.insertOne({
+        username,
         password: hashedPassword,
         playerId: playerId,
         securityQuestion: question,
-        securityAnswer: hashedAnswer
+        securityAnswer: hashedAnswer,
+        elo: 1000,
+        tier: 'Bronze'
     });
-    
+
     return { message: "User created" };
 }
 
@@ -98,12 +100,14 @@ async function loginUser(username, password) {
     if (!match) throw new Error("Invalid credentials");
 
     const playerId = user.playerId;
+    const elo = user.elo ?? 1000;
+    const tier = user.tier ?? getTier(elo);
 
     // generate tokens
     const accessToken = jwt.sign({ sub: username, id: playerId }, SECRET, { expiresIn: '1h' });
     const refreshToken = jwt.sign({ sub: username, id: playerId }, REFRESH_SECRET, { expiresIn: '7d' });
 
-    return { accessToken, refreshToken, username, playerId };
+    return { accessToken, refreshToken, username, playerId, elo, tier };
 }
 
 // get question for user
@@ -156,6 +160,17 @@ function renewToken(refreshToken) {
     }
 }
 
+// renew + return live ELO/tier from DB (used by /renew route)
+async function renewTokenWithElo(refreshToken) {
+    const base = renewToken(refreshToken); // validates JWT, throws on bad token
+    if (!usersCollection) return { ...base, elo: 1000, tier: 'Bronze' };
+
+    const user = await usersCollection.findOne({ username: base.username }, { projection: { elo: 1, tier: 1, _id: 0 } });
+    const elo = user?.elo ?? 1000;
+    const tier = user?.tier ?? getTier(elo);
+    return { ...base, elo, tier };
+}
+
 // called by social service
 // chain: social/logic.js -> callAuth() -> GET /internal/search-users
 
@@ -173,7 +188,7 @@ async function searchUsers(query, callerUsername) {
 }
 
 // gives { username, playerId }
-// called by social/logic.js -> sendFriendRequest() 
+// called by social/logic.js -> sendFriendRequest()
 async function getUserByUsername(username) {
     if (!usersCollection) throw new Error("Database not initialized");
     const user = await usersCollection.findOne({ username }, { projection: { username: 1, playerId: 1, _id: 0 } });
@@ -181,4 +196,52 @@ async function getUserByUsername(username) {
     return { username: user.username, playerId: user.playerId };
 }
 
-module.exports = { init, registerUser, loginUser, renewToken, getSecurityQuestion, resetPassword, searchUsers, getUserByUsername };
+// ── ELO utilities ────────────────────────────────────────────────────────────
+
+function calcElo(ratingA, ratingB, scoreA) {
+    const expected = 1 / (1 + Math.pow(10, (ratingB - ratingA) / 400));
+    return Math.round(ratingA + 32 * (scoreA - expected));
+}
+
+function getTier(elo) {
+    if (elo >= 1500) return 'Gold';
+    if (elo >= 1200) return 'Silver';
+    return 'Bronze';
+}
+
+async function updateElo(winnerUsername, loserUsername) {
+    if (!usersCollection) throw new Error("Database not initialized");
+
+    const [winner, loser] = await Promise.all([
+        usersCollection.findOne({ username: winnerUsername }),
+        usersCollection.findOne({ username: loserUsername })
+    ]);
+    if (!winner || !loser) throw new Error("Player not found for ELO update");
+
+    const winnerElo = winner.elo ?? 1000;
+    const loserElo = loser.elo ?? 1000;
+
+    const newWinnerElo = calcElo(winnerElo, loserElo, 1); // win
+    const newLoserElo = calcElo(loserElo, winnerElo, 0);  // loss
+    const newWinnerTier = getTier(newWinnerElo);
+    const newLoserTier = getTier(newLoserElo);
+
+    await Promise.all([
+        usersCollection.updateOne({ username: winnerUsername }, { $set: { elo: newWinnerElo, tier: newWinnerTier } }),
+        usersCollection.updateOne({ username: loserUsername }, { $set: { elo: newLoserElo, tier: newLoserTier } })
+    ]);
+
+    return {
+        winner: { username: winnerUsername, elo: newWinnerElo, tier: newWinnerTier },
+        loser: { username: loserUsername, elo: newLoserElo, tier: newLoserTier }
+    };
+}
+
+// called by engine via POST /save-game
+async function saveGameResult(player1, player2, winner) {
+    if (!winner) return null; // draw — no ELO change
+    const loser = winner === player1 ? player2 : player1;
+    return await updateElo(winner, loser);
+}
+
+module.exports = { init, registerUser, loginUser, renewToken, renewTokenWithElo, getSecurityQuestion, resetPassword, searchUsers, getUserByUsername, saveGameResult };

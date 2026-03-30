@@ -97,6 +97,7 @@ const Auth = {
                 window.currentUser = data.username;
                 window.currentPlayerId = data.playerId;
                 window.currentAchievements = data.achievements || [];
+                window.currentElo = data.elo ?? 1000;
                 window.currentTier = data.tier || 'Bronze';
                 SocketClient.connectNotification(window.currentUser);
                 this.showGame();
@@ -217,6 +218,7 @@ const Auth = {
                 window.currentUser = data.username;
                 window.currentPlayerId = data.playerId;
                 window.currentAchievements = data.achievements || [];
+                window.currentElo = data.elo ?? 1000;
                 window.currentTier = data.tier || 'Bronze';
                 console.log("[AUTH] Token renewed successfully via Cookie");
                 return true;
@@ -337,7 +339,14 @@ const Auth = {
         }
 
         if (sideRankElement) {
-            sideRankElement.innerText = tier;
+            if (window.currentAccessToken) {
+                const tierColors = { Gold: '#FFE81F', Silver: '#c0c0c0', Bronze: '#cd7f32' };
+                const color = tierColors[tier] || '#cd7f32';
+                const elo = window.currentElo ?? 1000;
+                sideRankElement.innerHTML = `<span style="color:${color};font-weight:bold;">${tier}</span> &mdash; ${elo} ELO`;
+            } else {
+                sideRankElement.innerText = 'Visitor Protocol';
+            }
         }
 
         if (window.currentAccessToken) {

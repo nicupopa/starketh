@@ -305,8 +305,12 @@ function readNotification(notificationId){
     socketNotification.emit("readNotification", notificationId);    
 }
 
+function onEloUpdate(cb) {
+    if (!socketEngine) throw new Error("socketEngine is null — not connected");
+    socketEngine.on("eloUpdate", cb);
+}
 
-window.SocketClient = { connectEngine,quitOnlineMatch,findMatch,cancelMatch, onMatchFound, onMoveDone, makeMove, onEndTurn, endTurn, undo, onUndoDone,onPlayerDisconnect, joinChallenge ,connectChat,requestGlobalChatHistory,disconnectFromChat,onNewGlobalChat,onConnectGlobalToChat,newGlobalChat,onNewGlobalChat,joinChallenge,connectBackground,connectPrivateChat,disconnectFromPrivateChat,onConnectToPrivateChat,newPrivateMessage,onNewPrivateMessage,connectNotification,onConnectToNotification,onNewNotification,readNotification};//connectBackground, connect
+window.SocketClient = { connectEngine,quitOnlineMatch,findMatch,cancelMatch, onMatchFound, onMoveDone, makeMove, onEndTurn, endTurn, undo, onUndoDone,onPlayerDisconnect, joinChallenge ,connectChat,requestGlobalChatHistory,disconnectFromChat,onNewGlobalChat,onConnectGlobalToChat,newGlobalChat,onNewGlobalChat,joinChallenge,connectBackground,connectPrivateChat,disconnectFromPrivateChat,onConnectToPrivateChat,newPrivateMessage,onNewPrivateMessage,connectNotification,onConnectToNotification,onNewNotification,readNotification,onEloUpdate};//connectBackground, connect
 
 // make sure it knows when user logsoff
 window.addEventListener('beforeunload', () => {

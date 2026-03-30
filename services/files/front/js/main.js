@@ -476,7 +476,21 @@ addListener('btn-online', () => {
     SocketClient.onUndoDone((result) => {
         GameRenderer.render(result);
     })
+
+    // update rank after match finish
+    SocketClient.onEloUpdate(({ winner, loser }) => {
+        const me = window.currentUser;
+        const myData = (winner && winner.username === me) ? winner
+            : (loser && loser.username === me) ? loser
+                : null;
+        if (myData) {
+            window.currentElo = myData.elo;
+            window.currentTier = myData.tier;
+            Auth.updateUI();
+        }
+    });
 })
+
 
 
 // game buttons

@@ -59,18 +59,35 @@ function init(io) {
             }
         })
 
-        socket.on('endTurn', (roomId, token) => {
-            console.log("want to end the turn")
+        socket.on('endTurn', async (roomId, token) => {
+            console.log("want to end the turn");
             const gameState = roomIdWithGame[roomId];
             const currentPlayer = onlineGameControler.getCurrentPlayer(gameState);
             if (currentPlayer.id == socketIdMatchPlayerId[socket.id]) {
-                const result = onlineGameControler.endTurn(null, gameState);
+                const outcome = onlineGameControler.endTurn(null, gameState);
+
+                // controller returns { result, eloDataPromise } on game-over, plain result otherwise
+                const isGameOver = outcome && outcome.eloDataPromise;
+                const result = isGameOver ? outcome.result : outcome;
+
                 console.log(result);
                 io.to(roomId).emit('turnEnd', result);
+
+                // emit ELO update once the DB write resolves (networking stays in ioHandler)
+                if (isGameOver) {
+                    try {
+                        const eloData = await outcome.eloDataPromise;
+                        if (eloData) {
+                            io.to(roomId).emit('eloUpdate', eloData);
+                        }
+                    } catch (err) {
+                        console.error('[ENGINE] ELO update failed:', err.message);
+                    }
+                }
             } else {
                 io.to(roomId).emit('notAllow');
             }
-        })
+        });
 
         socket.on('undo', (roomId, token) => {
             const gameState = roomIdWithGame[roomId];
