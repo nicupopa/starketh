@@ -10,171 +10,214 @@ const screens = {
     waiting: document.getElementById('waiting-screen')
 };
 
-const chatElements = {
-    popup: document.getElementById('chat-popup'),
-    messages: document.getElementById('chat-messages'),
-    form: document.getElementById('chat-form'),
-    input: document.getElementById('chat-input'),
-    openBtn: document.getElementById('btn-chat'),
-    closeBtn: document.getElementById('btn-close-chat')
-};
-
 let chatListenersReady = false;
 
+// communication hub
+const ChatHub = {
+    isOpen: false,
+    activeTab: 'global',
+    friendTabs: [],
+    MAX_FRIEND_TABS: 3,
 
+    // helpers
+    get hub() { return document.getElementById('chat-hub'); },
+    get tabBar() { return document.getElementById('chat-hub-tabs'); },
+    get panes() { return document.getElementById('chat-hub-panes'); },
+    get input() { return document.getElementById('chat-hub-input'); },
 
-function normalizeChatPayload(payload) {
-    if (!payload) return null;
-    if (typeof payload === 'string') {
-        return {
-            userName: 'Unknown',
-            message: payload,
-            createdAt: new Date()
-        };
-    }
-    return {
-        userName: payload.userName || payload.username || payload.user || 'Unknown',
-        message: payload.message || payload.text || '',
-        createdAt: payload.createdAt || payload.timestamp || new Date()
-    };
-}
+    // open / close
+    toggle() { this.isOpen ? this.close() : this.open(); },
 
-function formatChatTime(value) {
-    if (!value) return '';
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return '';
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-}
+    open(tabName) {
+        this.isOpen = true;
+        this.hub.classList.remove('hidden');
+        this.switchTab(tabName || this.activeTab);
+        this.ensureSocketListeners();
+        if (this.input) this.input.focus();
+    },
 
-function renderChatMessage(raw) {
-    const msg = normalizeChatPayload(raw);
-    if (!msg || !msg.message) return;
+    close() {
+        this.isOpen = false;
+        this.hub.classList.add('hidden');
+    },
 
-    if (!chatElements.messages) return;
-
-    const messageNode = document.createElement('div');
-    messageNode.className = 'chat-message';
-
-    if (msg.userName === 'System') {
-        messageNode.classList.add('system');
-    } else if (msg.userName === window.currentUser) {
-        messageNode.classList.add('mine');
-    }
-
-    const authorEl = document.createElement('span');
-    authorEl.className = 'chat-author';
-    authorEl.textContent = msg.userName;
-
-    const textEl = document.createElement('span');
-    textEl.className = 'chat-text';
-    textEl.textContent = msg.message;
-
-    const timeEl = document.createElement('span');
-    timeEl.className = 'chat-time';
-    timeEl.textContent = formatChatTime(msg.createdAt);
-
-    messageNode.appendChild(authorEl);
-    messageNode.appendChild(textEl);
-    messageNode.appendChild(timeEl);
-
-    chatElements.messages.appendChild(messageNode);
-    chatElements.messages.scrollTop = chatElements.messages.scrollHeight;
-}
-
-function renderChatHistory(rawHistory) {
-    if (!chatElements.messages) return;
-    const history = Array.isArray(rawHistory) ? rawHistory : [];
-    chatElements.messages.innerHTML = '';
-    history
-        .slice()
-        .reverse()
-        .forEach(renderChatMessage);
-}
-
-let connectedToChat = false;
-
-function ensureChatListeners() {
-    if (chatListenersReady) return;
-    chatListenersReady = true;
-
-    SocketClient.onConnectGlobalToChat(last300 => {
-        connectedToChat = true;
-        console.log("Received chat history: ");
-        renderChatHistory(last300);
-    });
-
-    SocketClient.onNewGlobalChat((newMessage) => {
-        connectedToChat = true;
-        renderChatMessage(newMessage);
-    });
-
-    SocketClient.connectChat();
-    SocketClient.requestGlobalChatHistory();
-    console.log("connecting to chat");
-}
-
-function openChatPopup() {
-    if (!chatElements.popup) return;
-    chatElements.popup.classList.remove('hidden');
-    ensureChatListeners();
-
-    if (chatElements.input) {
-        chatElements.input.focus();
-    }
-
-    if (chatElements.messages && chatElements.messages.children.length === 0 && !connectedToChat) {
-        renderChatMessage({
-            userName: 'System',
-            message: 'Connexion chat en cours...'
+    // tab management
+    switchTab(name) {
+        this.activeTab = name;
+        this.tabBar.querySelectorAll('.chat-tab').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.tab === name);
         });
+        this.panes.querySelectorAll('.chat-pane').forEach(pane => {
+            pane.classList.toggle('active', pane.dataset.pane === name);
+        });
+    },
+
+    openFriendTab(username, playerId) {
+        if (this.friendTabs.includes(username)) {
+            this.open(username);
+            return;
+        }
+        if (this.friendTabs.length >= this.MAX_FRIEND_TABS) {
+            const oldest = this.friendTabs.shift();
+            this.destroyTab(oldest);
+        }
+        this.friendTabs.push(username);
+        this._createTabDOM(username);
+        this._createPaneDOM(username);
+        this.open(username);
+
+        // load private chat history
+        SocketClient.connectChat();
+        SocketClient.onConnectToPrivateChat((history) => {
+            if (!Array.isArray(history)) return;
+            history.slice().reverse().forEach(msg => {
+                const author = msg.author || msg.userName || msg.username || 'Unknown';
+                const text = msg.text || msg.message || '';
+                this.addMessage(username, { userName: author, message: text, createdAt: msg.timestamp || msg.createdAt });
+            });
+        });
+        SocketClient.connectPrivateChat(window.currentUser, username);
+    },
+
+    destroyTab(username) {
+        const btn = this.tabBar.querySelector(`[data-tab="${username}"]`);
+        const pane = this.panes.querySelector(`[data-pane="${username}"]`);
+        if (btn) btn.remove();
+        if (pane) pane.remove();
+        this.friendTabs = this.friendTabs.filter(u => u !== username);
+        if (this.activeTab === username) this.switchTab('global');
+    },
+
+    _createTabDOM(username) {
+        const btn = document.createElement('button');
+        btn.className = 'chat-tab';
+        btn.dataset.tab = username;
+        btn.innerHTML = `${username} <span class="chat-tab-close" title="Close">×</span>`;
+        btn.addEventListener('click', (e) => {
+            if (e.target.classList.contains('chat-tab-close')) {
+                e.stopPropagation();
+                this.destroyTab(username);
+            } else {
+                this.switchTab(username);
+            }
+        });
+        this.tabBar.appendChild(btn);
+    },
+
+    _createPaneDOM(username) {
+        const div = document.createElement('div');
+        div.className = 'chat-pane';
+        div.dataset.pane = username;
+        div.id = `pane-${username}`;
+        this.panes.appendChild(div);
+    },
+
+    // message rendering
+    addMessage(tabName, raw) {
+        const pane = this.panes.querySelector(`[data-pane="${tabName}"]`);
+        if (!pane) return;
+
+        const userName = raw.userName || raw.username || raw.user || raw.author || 'Unknown';
+        const message = raw.message || raw.text || '';
+        const ts = raw.createdAt || raw.timestamp || new Date();
+        if (!message) return;
+
+        const date = new Date(ts);
+        const time = isNaN(date) ? '' : date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        const node = document.createElement('div');
+        node.className = 'hub-message';
+        if (userName === 'System') node.classList.add('system');
+        else if (userName === window.currentUser) node.classList.add('mine');
+
+        const authorEl = document.createElement('span');
+        authorEl.className = 'hub-author';
+        authorEl.textContent = userName;
+
+        const textEl = document.createElement('span');
+        textEl.className = 'hub-text';
+        textEl.textContent = message;
+
+        const timeEl = document.createElement('span');
+        timeEl.className = 'hub-time';
+        timeEl.textContent = time;
+
+        node.appendChild(authorEl);
+        node.appendChild(textEl);
+        node.appendChild(timeEl);
+        pane.appendChild(node);
+        pane.scrollTop = pane.scrollHeight;
+    },
+
+    // socket wiring
+    ensureSocketListeners() {
+        if (chatListenersReady) return;
+        chatListenersReady = true;
+
+        SocketClient.connectChat();
+        SocketClient.requestGlobalChatHistory();
+
+        SocketClient.onConnectGlobalToChat((history) => {
+            if (!Array.isArray(history)) return;
+            history.slice().reverse().forEach(msg => this.addMessage('global', msg));
+        });
+
+        SocketClient.onNewGlobalChat((msg) => this.addMessage('global', msg));
+
+        SocketClient.onNewPrivateMessage((msg) => {
+            const from = msg.fromUsername || msg.author || msg.userName || msg.username || '';
+            if (from && this.panes.querySelector(`[data-pane="${from}"]`)) {
+                this.addMessage(from, msg);
+            }
+        });
+    },
+
+    // form submit
+    handleSubmit(event) {
+        event.preventDefault();
+        const input = this.input;
+        if (!input) return;
+        const message = input.value.trim();
+        if (!message) return;
+
+        if (!window.currentAccessToken) {
+            this.addMessage('global', { userName: 'System', message: 'Log in to send messages.' });
+            input.value = '';
+            return;
+        }
+
+        try {
+            if (this.activeTab === 'global') {
+                SocketClient.newGlobalChat(window.currentUser || 'Guest', message);
+            } else {
+                this.addMessage(this.activeTab, { userName: window.currentUser, message, createdAt: new Date() });
+                SocketClient.newPrivateMessage(window.currentUser, this.activeTab, message);
+            }
+        } catch (err) {
+            this.addMessage(this.activeTab, { userName: 'System', message: 'Chat unavailable.' });
+            console.error('CHAT ERROR:', err);
+        }
+        input.value = '';
     }
-}
+};
 
-function closeChatPopup() {
-    if (!chatElements.popup) return;
-    console.log("close pop up ");
-    chatElements.popup.classList.add('hidden');
-}
+// wire FAB toggle
+const _chatFab = document.getElementById('btn-chat');
+if (_chatFab) _chatFab.addEventListener('click', () => ChatHub.toggle());
 
-function handleChatSubmit(event) {
-    event.preventDefault();
-    if (!chatElements.input || !chatElements.form) return;
+// wire static Global tab click (friend tabs are wired dynamically in _createTabDOM)
+const _globalTab = document.querySelector('.chat-tab[data-tab="global"]');
+if (_globalTab) _globalTab.addEventListener('click', () => ChatHub.switchTab('global'));
 
-    const message = chatElements.input.value.trim();
-    if (!message) return;
+// wire form submit
+const _chatForm = document.getElementById('chat-hub-form');
+if (_chatForm) _chatForm.addEventListener('submit', (e) => ChatHub.handleSubmit(e));
 
-    if (!window.currentAccessToken) {
-        renderChatMessage({ userName: 'System', message: 'Connecte-toi pour envoyer un message.' });
-        chatElements.input.value = '';
-        return;
-    }
-
-    try {
-        SocketClient.newGlobalChat(window.currentUser || 'Guest', message);
-        chatElements.input.value = '';
-    } catch (err) {
-        renderChatMessage({ userName: 'System', message: 'chat not available for now.' });
-        console.error('CHAT ERROR:', err);
-    }
-}
-
-if (chatElements.openBtn) {
-    chatElements.openBtn.addEventListener('click', openChatPopup);
-}
-
-if (chatElements.closeBtn) {
-    chatElements.closeBtn.addEventListener('click', closeChatPopup);
-}
-
-if (chatElements.form) {
-    chatElements.form.addEventListener('submit', handleChatSubmit);
-}
-
-document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && chatElements.popup && !chatElements.popup.classList.contains('hidden')) {
-        closeChatPopup();
-    }
+// Escape closes hub
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && ChatHub.isOpen) ChatHub.close();
 });
+
 
 function addListener(id, action) {
     const element = document.getElementById(id);
@@ -189,7 +232,6 @@ function addListener(id, action) {
 
 addListener('btn-local', async () => {
     console.log("Local Game Clicked");
-    closeChatPopup();
     const gameState = await API.send('createGame');
     if (gameState) {
         GameRenderer.render(gameState);
@@ -206,7 +248,6 @@ addListener('btn-settings', () => {
 });
 
 addListener('btn-online', () => {
-    closeChatPopup();
     console.log("click online button");
     Auth.playOnline();
 
@@ -613,7 +654,7 @@ async function loadFriends() {
         const actionsPanel = li.querySelector('.friend-card-actions');
 
         if (NotificationFunction.waitingNotificationFrom(friend.username)) {
-            console.log("il y a une notification en attente de ",friend.username);
+            console.log("il y a une notification en attente de ", friend.username);
             chatBtn.classList.add("has-notification");
             li.classList.add('has-unread-message');
         }
@@ -647,7 +688,11 @@ async function loadFriends() {
         if (chatBtn) {
             chatBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
-                openPrivateChat(friend.username, friend.playerId);
+                // auto-dismiss panels so the hub has a clear view
+                document.getElementById('friends-panel').classList.remove('open');
+                document.getElementById('side-menu').classList.remove('open');
+                ChatHub.openFriendTab(friend.username, friend.playerId);
+                // clear unread badge (notification logic preserved)
                 if (NotificationFunction.waitingNotificationFrom(friend.username)) {
                     NotificationFunction.readNotificationFrom(friend.username);
                     chatBtn.classList.remove("has-notification");
@@ -682,7 +727,7 @@ async function loadPendingRequests() {
 
     if (!container || !section) return;
     container.innerHTML = '';
-  
+
     section.classList.remove('hidden');
     requests.forEach(req => {
         const li = document.createElement('li');
@@ -696,68 +741,3 @@ async function removeFriendUI(friendPlayerId) {
     loadFriends();
 }
 
-let privateChatInitialized = false;
-function initPrivateChatUI() {
-    SocketClient.connectChat();
-
-    if (privateChatInitialized) return;
-    privateChatInitialized = true;
-
-    const modal = document.getElementById('privateChat-popup');
-    const popup = modal ? modal.querySelector('private-chat-popup') : null;
-    if (!modal || !popup) return;
-
-    popup.addEventListener('private-chat-close', () => {
-        modal.classList.add('hidden');
-        SocketClient.disconnectFromChat();
-    });
-
-    popup.addEventListener('private-chat-send', (event) => {
-        const detail = event.detail || {};
-        const toUsername = detail.toUsername;
-        const message = detail.message;
-        if (toUsername && message) {
-            SocketClient.newPrivateMessage(window.currentUser, toUsername, message);
-        }
-    });
-
-    modal.addEventListener('click', (event) => {
-        if (event.target === modal) {
-            modal.classList.add('hidden');
-        }
-    });
-
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && !modal.classList.contains('hidden')) {
-            modal.classList.add('hidden');
-        }
-    });
-}
-
-function openPrivateChat(toUsername, toPlayerId) {
-    initPrivateChatUI();
-    const modal = document.getElementById('privateChat-popup');
-    const popup = modal ? modal.querySelector('private-chat-popup') : null;
-    if (!modal || !popup || typeof popup.open !== 'function') return;
-
-    popup.open({
-        toUsername,
-        toPlayerId,
-        currentUser: window.currentUser || 'You',
-        messageHistory: []
-    });
-    modal.classList.remove('hidden');
-
-    SocketClient.onConnectToPrivateChat((messageHistory) => {
-        popup.open({
-            toUsername,
-            toPlayerId,
-            currentUser: window.currentUser || 'You',
-            messageHistory: messageHistory || []
-        });
-    });
-
-    SocketClient.connectPrivateChat(window.currentUser, toUsername);
-}
-
-initPrivateChatUI();

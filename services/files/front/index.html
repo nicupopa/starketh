@@ -164,9 +164,7 @@
             <button id="btn-back-menu" class="secondary-btn">Back</button>
         </div>
 
-        <div id="privateChat-popup" class="modal hidden">
-            <private-chat-popup></private-chat-popup>
-        </div>
+
 
         <div id="modal-quit" class="modal hidden">
             <div class="modal-content">
@@ -190,15 +188,16 @@
             </div>
         </div>
 
-        <div id="chat-popup" class="chat-popup hidden" aria-live="polite" aria-label="Chat">
-            <div class="chat-popup-header">
-                <h3>Chat Global</h3>
-                <button id="btn-close-chat" class="chat-close-btn" aria-label="Fermer le chat">×</button>
+        <div id="chat-hub" class="chat-hub hidden" aria-live="polite" aria-label="Chat Hub">
+            <div id="chat-hub-tabs" class="chat-hub-tabs">
+                <button class="chat-tab active" data-tab="global">Global</button>
             </div>
-            <div id="chat-messages" class="chat-messages"></div>
-            <form id="chat-form" class="chat-form" autocomplete="off">
-                <input id="chat-input" type="text" maxlength="500" placeholder="Écrire un message..." />
-                <button type="submit" id="chat-send-btn" class="chat-send-btn">Envoyer</button>
+            <div id="chat-hub-panes" class="chat-hub-panes">
+                <div class="chat-pane active" data-pane="global" id="pane-global"></div>
+            </div>
+            <form id="chat-hub-form" class="chat-hub-form" autocomplete="off">
+                <input id="chat-hub-input" type="text" maxlength="500" placeholder="Message..." />
+                <button type="submit" class="chat-hub-send">Send</button>
             </form>
         </div>
     </div>
@@ -271,7 +270,7 @@
     <script src="js/socket.io.js?v=3"></script>
     <script src="js/socket.js?v=3"></script>
     <script src="js/notification.js"></script>
-    <script src="component/privatechatComponent/privateChatPopUp.js"></script>
+
     <script src="js/main.js"></script>
     <script src="js/background.js"></script>
     <script src="js/auth_ui.js"></script>
