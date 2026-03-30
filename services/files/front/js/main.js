@@ -527,11 +527,38 @@ function initSocialUI() {
     SocialSocket.on('friendRequestAccepted', () => loadSocialData());
 }
 
+function getFriendAvatarColor(username) {
+    if (typeof Auth !== 'undefined' && typeof Auth.stringToColor === 'function') {
+        return Auth.stringToColor(username);
+    }
+
+    let hash = 0;
+    for (let i = 0; i < username.length; i++) {
+        hash = username.charCodeAt(i) + ((hash << 5) - hash);
+    }
+
+    const color = (hash & 0x00FFFFFF).toString(16).toUpperCase();
+    return `#${'000000'.substring(0, 6 - color.length)}${color}`;
+}
+
 function updateFriendStatus(username, isOnline) {
     const el = document.querySelector(`#friends-list-container [data-username="${username}"]`);
     if (!el) return;
+
+    el.classList.toggle('is-online', isOnline);
+    el.classList.toggle('is-offline', !isOnline);
+
     const dot = el.querySelector('.status-dot');
-    if (dot) { dot.classList.toggle('online', isOnline); dot.classList.toggle('offline', !isOnline); }
+    if (dot) {
+        dot.classList.toggle('online', isOnline);
+        dot.classList.toggle('offline', !isOnline);
+    }
+
+    const statusLabel = el.querySelector('.friend-status-label');
+    if (statusLabel) {
+        statusLabel.textContent = isOnline ? 'Online' : 'Offline';
+    }
+
     const btn = el.querySelector('.btn-challenge');
     if (btn) btn.disabled = !isOnline;
 }
@@ -552,22 +579,97 @@ async function loadFriends() {
     friends.forEach(friend => {
         const li = document.createElement('li');
         li.dataset.username = friend.username;
-        const statusClass = friend.online ? 'online' : 'offline';                                                                                                                                                                                                       //remove friend.online ? '' : 'disabled to test challenge button event it's no't working '                                                       
-        li.innerHTML = `<span style="flex-grow: 1; font-weight: bold;">${friend.username}</span> <span class="status-dot ${statusClass}" style="margin-right: 15px;"></span> <button class="btn-green-chat">Chat</button> <button class="btn-challenge btn-blue-outline" ${''} onclick="SocialSocket.sendChallenge('${friend.username}')">Challenge</button> <button class="btn-red-outline" style="margin-left: 5px;" onclick="removeFriendUI(${friend.playerId})">Remove</button>`;
+        li.className = `friend-card ${friend.online ? 'is-online' : 'is-offline'}`;
+
+        const statusClass = friend.online ? 'online' : 'offline';
+        const avatarInitial = friend.username.charAt(0).toUpperCase();
+        const avatarColor = getFriendAvatarColor(friend.username);
+
+        li.innerHTML = `
+            <button type="button" class="friend-card-summary" aria-expanded="false">
+                <span class="friend-card-avatar" style="background-color: ${avatarColor};">${avatarInitial}</span>
+                <span class="friend-card-meta">
+                    <span class="friend-card-username">${friend.username}</span>
+                    <span class="friend-card-status">
+                        <span class="status-dot ${statusClass}"></span>
+                        <span class="friend-status-label">${friend.online ? 'Online' : 'Offline'}</span>
+                    </span>
+                </span>
+                <span class="friend-card-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="friend-card-actions" aria-hidden="true">
+                <div class="friend-card-actions-inner">
+                    <button type="button" class="btn-green-chat">Chat</button>
+                    <button type="button" class="btn-challenge btn-blue-outline">Challenge</button>
+                    <button type="button" class="btn-red-outline">Remove</button>
+                </div>
+            </div>
+        `;
+
+        const summaryBtn = li.querySelector('.friend-card-summary');
         const chatBtn = li.querySelector('.btn-green-chat');
-        if(NotificationFunction.waitingNotificationFrom(friend.username)){
+        const challengeBtn = li.querySelector('.btn-challenge');
+        const removeBtn = li.querySelector('.btn-red-outline');
+        const actionsPanel = li.querySelector('.friend-card-actions');
+
+        if (NotificationFunction.waitingNotificationFrom(friend.username)) {
             console.log("il y a une notification en attente de ",friend.username);
             chatBtn.classList.add("has-notification");
+            li.classList.add('has-unread-message');
         }
-        if (chatBtn) {
-            chatBtn.addEventListener('click', () => {
-                openPrivateChat(friend.username, friend.playerId);
-                if(NotificationFunction.waitingNotificationFrom(friend.username)){
-                    NotificationFunction.readNotificationFrom(friend.username);
-                    chatBtn.classList.remove("has-notification");
+
+        if (challengeBtn) {
+            challengeBtn.disabled = !friend.online;
+        }
+
+        if (summaryBtn) {
+            summaryBtn.addEventListener('click', () => {
+                const willExpand = !li.classList.contains('is-expanded');
+                const expandedCard = container.querySelector('li.friend-card.is-expanded');
+
+                if (expandedCard && expandedCard !== li) {
+                    expandedCard.classList.remove('is-expanded');
+
+                    const expandedSummary = expandedCard.querySelector('.friend-card-summary');
+                    const expandedActions = expandedCard.querySelector('.friend-card-actions');
+                    if (expandedSummary) expandedSummary.setAttribute('aria-expanded', 'false');
+                    if (expandedActions) expandedActions.setAttribute('aria-hidden', 'true');
+                }
+
+                li.classList.toggle('is-expanded', willExpand);
+                summaryBtn.setAttribute('aria-expanded', willExpand ? 'true' : 'false');
+                if (actionsPanel) {
+                    actionsPanel.setAttribute('aria-hidden', willExpand ? 'false' : 'true');
                 }
             });
         }
+
+        if (chatBtn) {
+            chatBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openPrivateChat(friend.username, friend.playerId);
+                if (NotificationFunction.waitingNotificationFrom(friend.username)) {
+                    NotificationFunction.readNotificationFrom(friend.username);
+                    chatBtn.classList.remove("has-notification");
+                    li.classList.remove('has-unread-message');
+                }
+            });
+        }
+
+        if (challengeBtn) {
+            challengeBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                SocialSocket.sendChallenge(friend.username);
+            });
+        }
+
+        if (removeBtn) {
+            removeBtn.addEventListener('click', async (e) => {
+                e.stopPropagation();
+                await removeFriendUI(friend.playerId);
+            });
+        }
+
         container.appendChild(li);
     });
 }
