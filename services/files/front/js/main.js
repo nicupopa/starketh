@@ -7,7 +7,9 @@ const screens = {
     menu: document.getElementById('main-menu'),
     game: document.getElementById('game-window'),
     friends: document.getElementById('friend-window'),
-    waiting: document.getElementById('waiting-screen')
+    waiting: document.getElementById('waiting-screen'),
+    settings: document.getElementById('settings-screen'),
+
 };
 
 let chatListenersReady = false;
@@ -239,13 +241,11 @@ addListener('btn-local', async () => {
     }
 });
 
-// addListener('btn-friends', () => {
-//     showScreen('friends');
-// });
+ addListener('btn-back-menu-from-settings', () => {
+     showScreen('menu');
+ });
 
-addListener('btn-settings', () => {
-    alert("Settings menu opening...");
-});
+
 
 addListener('btn-online', () => {
     console.log("click online button");
@@ -382,7 +382,7 @@ addListener('btn-local', async () => {
 // });
 
 addListener('btn-settings', () => {
-    alert("Settings menu opening...");
+    showScreen('settings');
 });
 
 // side menu
