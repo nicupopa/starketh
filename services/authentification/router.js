@@ -26,13 +26,13 @@ async function handleRequest(req, res, body) {
 
         // LOGIN
         else if (req.url === '/login' && req.method === 'POST') {
-            const { accessToken, refreshToken, username, playerId, elo, tier } = await logic.loginUser(body.username, body.password);
+            const { accessToken, refreshToken, username, playerId, elo, tier, achievements } = await logic.loginUser(body.username, body.password);
 
             // set secure cookie
             res.setHeader('Set-Cookie', `jwt=${refreshToken}; HttpOnly; Path=/; Max-Age=604800; SameSite=Lax`);
 
             res.writeHead(200);
-            res.end(JSON.stringify({ token: accessToken, username, playerId, elo, tier }));
+            res.end(JSON.stringify({ token: accessToken, username, playerId, elo, tier, achievements }));
         }
 
         // RENEW
@@ -48,7 +48,8 @@ async function handleRequest(req, res, body) {
                 username: result.username,
                 playerId: result.playerId,
                 elo: result.elo,
-                tier: result.tier
+                tier: result.tier,
+                achievements: result.achievements
             }));
         }
 
@@ -94,6 +95,13 @@ async function handleRequest(req, res, body) {
             res.end(JSON.stringify(result));
         }
 
+        // UNLOCK ACHIEVEMENT
+        else if (req.url === '/internal/unlock-achievement' && req.method === 'POST') {
+            const result = await logic.unlockAchievement(body.username, body.achievementId);
+            res.writeHead(200);
+            res.end(JSON.stringify(result));
+        }
+
         // SAVE GAME RESULT + UPDATE ELO (internal — called by engine service only)
         else if (req.url === '/save-game' && req.method === 'POST') {
             const { player1, player2, winner } = body;
@@ -116,7 +124,7 @@ async function handleRequest(req, res, body) {
             res.writeHead(401);
         } else if (err.message === "User exists") {
             res.writeHead(409);
-        } else if (err.message === "Invalid input format" || err.message === "Missing info" || err.message === "Invalid query") {
+        } else if (err.message === "Invalid input format" || err.message === "Missing info" || err.message === "Invalid query" || err.message === "Missing achievement info") {
             res.writeHead(400);
         } else if (err.message === "User not found" || err.message === "Request not found") {
             res.writeHead(404);

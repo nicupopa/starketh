@@ -1,13 +1,51 @@
 const { MongoClient } = require("mongodb");
 const { io: ioClient } = require('socket.io-client');
+const http = require('http');
 
 
 const url = process.env.MONGO_URL || 'mongodb://mongo:27017';
 const client = new MongoClient(url);
 const dbName = 'starketh';
+const AUTH_URL = process.env.AUTH_URL || 'http://authentification:8003';
 
 let usersCollection;
 let privateMessageCollection;
+
+function unlockAchievement(username, achievementId) {
+    return new Promise((resolve, reject) => {
+        const payload = JSON.stringify({ username, achievementId });
+        const options = {
+            hostname: AUTH_URL.replace('http://', '').split(':')[0],
+            port: AUTH_URL.split(':')[2] || 8003,
+            path: '/internal/unlock-achievement',
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Content-Length': Buffer.byteLength(payload)
+            }
+        };
+
+        const req = http.request(options, (res) => {
+            let data = '';
+            res.on('data', chunk => { data += chunk; });
+            res.on('end', () => {
+                try {
+                    const parsed = data ? JSON.parse(data) : {};
+                    if (res.statusCode >= 400) {
+                        return reject(new Error(parsed.error || 'Auth service error'));
+                    }
+                    resolve(parsed);
+                } catch (err) {
+                    reject(new Error('Invalid JSON from auth service'));
+                }
+            });
+        });
+
+        req.on('error', reject);
+        req.write(payload);
+        req.end();
+    });
+}
 
 
 
@@ -50,6 +88,12 @@ async function init(io){
                await usersCollection.insertOne(message);
                for(const s of clientConnectToGlobalChat){
                     s.emit("newGlobalChat",message);
+               }
+
+               try {
+                    await unlockAchievement(userName, 'holo_net_broadcaster');
+               } catch (err) {
+                    console.error('[CHAT] Failed to unlock holo_net_broadcaster:', err.message);
                }
         })
 

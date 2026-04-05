@@ -22,7 +22,12 @@ const Auth = {
         this.showGame();
     },
 
-    toggle: function(screen) {
+    toggle: function(screen, event) {
+        if (event) event.preventDefault();
+
+        document.getElementById('game-app').style.display = 'none';
+        document.getElementById('auth-screen').style.display = 'flex';
+
         document.getElementById('login-error').innerText = "";
         document.getElementById('reg-error').innerText = "";
         document.getElementById('rec-error').innerText = "";
@@ -267,6 +272,7 @@ const Auth = {
     showGame: function() {
         document.getElementById('auth-screen').style.display = 'none';
         document.getElementById('game-app').style.display = 'block';
+        history.replaceState({ page: 'menu' }, '', window.location.href);
         SocketClient.connectNotification(window.currentUser);
         this.updateUI();
         if (window.currentAccessToken) {
@@ -285,14 +291,23 @@ const Auth = {
         }
     },
 
-    showLogin: function() {
-        document.getElementById('game-app').style.display = 'none';
-        document.getElementById('auth-screen').style.display = 'flex';
-        history.pushState({ page: 'login' }, '', window.location.href);
+    showLogin: function(screen = 'login', event) {
+        if (event) event.preventDefault();
+        this.toggle(screen);
+
+        if (!history.state || history.state.page !== 'auth') {
+            history.pushState({ page: 'auth' }, '', window.location.href);
+        } else {
+            history.replaceState({ page: 'auth' }, '', window.location.href);
+        }
     },
 
-    cancelLogin: function() {
-        history.back();
+    cancelLogin: function(event) {
+        if (event) event.preventDefault();
+        this.showGame();
+        if (typeof showScreen === 'function') {
+            showScreen('menu');
+        }
     },
 
     updateUI: function() {

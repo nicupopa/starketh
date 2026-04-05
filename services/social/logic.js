@@ -76,6 +76,10 @@ function searchUsers(query, callerUsername) {
     return callAuth('GET', `/internal/search-users?q=${encodeURIComponent(query)}&caller=${encodeURIComponent(callerUsername)}`);
 }
 
+function unlockAchievement(username, achievementId) {
+    return callAuth('POST', '/internal/unlock-achievement', { username, achievementId });
+}
+
 async function sendFriendRequest(fromPlayerId, fromUsername, toUsername) {
     if (!friendRequestsCol || !socialProfilesCol) throw new Error("Database not initialized");
 
@@ -162,4 +166,4 @@ async function getFriends(playerId, onlineUsers) {
     }));
 }
 
-module.exports = { init, searchUsers, sendFriendRequest, getPendingRequests, acceptFriendRequest, declineFriendRequest, removeFriend, getFriends };
+module.exports = { init, searchUsers, sendFriendRequest, getPendingRequests, acceptFriendRequest, declineFriendRequest, removeFriend, getFriends, unlockAchievement };

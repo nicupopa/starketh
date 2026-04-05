@@ -350,20 +350,24 @@ addListener('top-logo', () => {
 });
 
 // initialize history state
-history.pushState({ page: 'menu' }, '', window.location.href);
+history.replaceState({ page: 'menu' }, '', window.location.href);
 
 window.addEventListener('popstate', (event) => {
-    // if auth screen is visible -> hide it
     const authScreen = document.getElementById('auth-screen');
-    if (authScreen && authScreen.style.display !== 'none') {
-        authScreen.style.display = 'none';
-        document.getElementById('game-app').style.display = 'block';
+    const gameApp = document.getElementById('game-app');
+
+    if (event.state && event.state.page === 'auth') {
+        if (gameApp) gameApp.style.display = 'none';
+        if (authScreen) authScreen.style.display = 'flex';
+        if (window.Auth && typeof Auth.toggle === 'function') {
+            Auth.toggle('login');
+        }
+        return;
     }
 
-    // route the user back to the main menu
+    if (authScreen) authScreen.style.display = 'none';
+    if (gameApp) gameApp.style.display = 'block';
     showScreen('menu');
-    // push the state again so the next back button click also stays on page
-    history.pushState({ page: 'menu' }, '', window.location.href);
 });
 
 // Main menu buttons
@@ -580,6 +584,21 @@ function initSocialUI() {
     SocialSocket.on('friendOnline', (username) => updateFriendStatus(username, true));
     SocialSocket.on('friendOffline', (username) => updateFriendStatus(username, false));
     SocialSocket.on('friendRequestAccepted', () => loadSocialData());
+    SocialSocket.on('achievementUnlocked', (achievementId) => {
+        if (!achievementId) return;
+
+        if (!Array.isArray(window.currentAchievements)) {
+            window.currentAchievements = [];
+        }
+
+        if (!window.currentAchievements.includes(achievementId)) {
+            window.currentAchievements.push(achievementId);
+        }
+
+        if (window.AchievementsUI && typeof window.AchievementsUI.render === 'function') {
+            window.AchievementsUI.render();
+        }
+    });
 }
 
 function getFriendAvatarColor(username) {
@@ -754,4 +773,3 @@ async function removeFriendUI(friendPlayerId) {
     await SocialAPI.removeFriend(friendPlayerId);
     loadFriends();
 }
-

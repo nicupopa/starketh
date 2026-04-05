@@ -3,6 +3,12 @@ const logic = require('./logic');
 const { notifyUser, onlineUsers } = require('./ioHandler');
 
 async function handleRequest(req, res, body) {
+    if (req.url === '/internal/achievement-unlocked' && req.method === 'POST') {
+        notifyUser(body.username, 'achievementUnlocked', { achievementId: body.achievementId });
+        res.writeHead(200);
+        return res.end(JSON.stringify({ delivered: true }));
+    }
+
     // read the trusted headers the gateway injected after its own jwt validation
     let caller;
     try {
@@ -40,6 +46,16 @@ async function handleRequest(req, res, body) {
         else if (req.url === '/friend-request/accept' && req.method === 'POST') {
             const result = await logic.acceptFriendRequest(body.fromPlayerId, caller.playerId, caller.username);
             notifyUser(result.fromUsername, 'friendRequestAccepted', { byUsername: caller.username });
+
+            const unlockResults = await Promise.allSettled([
+                logic.unlockAchievement(result.fromUsername, 'rebel_alliance'),
+                logic.unlockAchievement(caller.username, 'rebel_alliance')
+            ]);
+
+            unlockResults
+                .filter((entry) => entry.status === 'rejected')
+                .forEach((entry) => console.error('[SOCIAL] Failed to unlock rebel_alliance:', entry.reason.message));
+
             res.writeHead(200);
             return res.end(JSON.stringify(result));
         }
