@@ -55,30 +55,12 @@ const Auth = {
             return;
         }
 
-        // if  logged in verify with the backend
-        //const response = await API.send('playOnline');
-        console.log("clicker pour jouer online");
         SocketClient.connectEngine();
-        console.log("username");
+        if (typeof ensureGameSocketUIListeners === 'function') {
+            ensureGameSocketUIListeners();
+        }
         SocketClient.findMatch();
         showScreen('waiting');
-
-        SocketClient.onMatchFound(({gamestate,roomId})=> 
-            
-            {
-                console.log("match found here is the game",gamestate);
-                GameRenderer.render(gamestate,roomId);     
-                showScreen('game');
-            }
-        )
-
-
-        //if (response && response.message) {
-        //    alert(response.message); 
-        //} else {
-        //    alert("Session expired. Please log in again.");
-        //    this.logout();
-        //}
     },
 
     login: async function() {
@@ -257,10 +239,9 @@ const Auth = {
         window.currentAchievements = [];
         window.currentTier = null;
 
-        // disconnect sockets
-        if (typeof socket !== 'undefined' && socket !== null) {
-            socket.disconnect();
-            socket = null;
+        // disconnect sockets explicitly so presence clears immediately
+        if (window.SocketClient && typeof SocketClient.disconnectAll === 'function') {
+            SocketClient.disconnectAll();
         }
         if (typeof SocialSocket !== 'undefined') {
             SocialSocket.disconnect();

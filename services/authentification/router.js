@@ -104,11 +104,24 @@ async function handleRequest(req, res, body) {
 
         // SAVE GAME RESULT + UPDATE ELO (internal — called by engine service only)
         else if (req.url === '/save-game' && req.method === 'POST') {
-            const { player1, player2, winner } = body;
+            const { player1, player2, winner, durationMs, isPrivateMatch, playedAt, date } = body;
             if (!player1 || !player2) throw new Error("Missing player info");
-            const result = await logic.saveGameResult(player1, player2, winner || null);
+            const result = await logic.saveGameResult(player1, player2, winner || null, {
+                durationMs,
+                isPrivateMatch,
+                playedAt: playedAt || date
+            });
             res.writeHead(200);
             res.end(JSON.stringify(result || { message: 'Draw: no ELO change' }));
+        }
+
+        // HANDLE MATCH ABANDONMENT + COMPENSATION ELO (internal — called by engine service only)
+        else if (req.url === '/abandon-game' && req.method === 'POST') {
+            const { remainingPlayer, abandonedPlayer } = body;
+            if (!remainingPlayer || !abandonedPlayer) throw new Error("Missing player info");
+            const result = await logic.applyAbandonmentCompensation(remainingPlayer, abandonedPlayer);
+            res.writeHead(200);
+            res.end(JSON.stringify(result));
         }
 
         else {

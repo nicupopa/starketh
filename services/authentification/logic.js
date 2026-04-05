@@ -126,6 +126,92 @@ async function tryUnlockAchievement(username, achievementId) {
     }
 }
 
+function normalizeDayKey(value = new Date()) {
+    const date = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(date.getTime())) {
+        return new Date().toISOString().slice(0, 10);
+    }
+    return date.toISOString().slice(0, 10);
+}
+
+function diffDayKeys(previousDayKey, currentDayKey) {
+    if (!previousDayKey || !currentDayKey) return null;
+    const previousDate = new Date(`${previousDayKey}T00:00:00.000Z`);
+    const currentDate = new Date(`${currentDayKey}T00:00:00.000Z`);
+    if (Number.isNaN(previousDate.getTime()) || Number.isNaN(currentDate.getTime())) {
+        return null;
+    }
+    return Math.round((currentDate - previousDate) / 86400000);
+}
+
+async function maybeUnlockTierAchievements(username, elo) {
+    if (!username) return;
+
+    const unlocks = [];
+    if ((elo ?? 0) >= 1200) {
+        unlocks.push(tryUnlockAchievement(username, 'the_force_is_strong'));
+    }
+
+    if (unlocks.length > 0) {
+        await Promise.all(unlocks);
+    }
+}
+
+async function recordCompletedMatchProgress(username, options = {}) {
+    if (!usersCollection) throw new Error('Database not initialized');
+    if (!username) return null;
+
+    const user = await usersCollection.findOne({ username });
+    if (!user) return null;
+
+    const playedDay = normalizeDayKey(options.playedAt);
+    const previousDay = user.lastCompletedMatchDay || null;
+    const previousStreak = user.completedMatchDayStreak || 0;
+    const completedMatches = (user.completedMatches || 0) + 1;
+
+    let completedMatchDayStreak = 1;
+    if (previousDay === playedDay) {
+        completedMatchDayStreak = previousStreak > 0 ? previousStreak : 1;
+    } else {
+        const dayGap = diffDayKeys(previousDay, playedDay);
+        if (dayGap === 1) {
+            completedMatchDayStreak = previousStreak + 1;
+        }
+    }
+
+    await usersCollection.updateOne(
+        { username },
+        {
+            $set: {
+                completedMatches,
+                lastCompletedMatchDay: playedDay,
+                completedMatchDayStreak
+            }
+        }
+    );
+
+    const unlocks = [];
+    if (completedMatches >= 10) {
+        unlocks.push(tryUnlockAchievement(username, 'combat_training'));
+    }
+    if (options.isPrivateMatch) {
+        unlocks.push(tryUnlockAchievement(username, 'duel_of_the_fates'));
+    }
+    if (completedMatchDayStreak >= 3) {
+        unlocks.push(tryUnlockAchievement(username, 'smugglers_run'));
+    }
+
+    if (unlocks.length > 0) {
+        await Promise.all(unlocks);
+    }
+
+    return {
+        completedMatches,
+        completedMatchDayStreak,
+        playedDay
+    };
+}
+
 async function registerUser(username, password, question, answer) {
     if (typeof username !== 'string' || typeof password !== 'string') {
         throw new Error('Invalid input format');
@@ -150,6 +236,9 @@ async function registerUser(username, password, question, answer) {
         securityQuestion: question,
         securityAnswer: hashedAnswer,
         achievements: [],
+        completedMatches: 0,
+        lastCompletedMatchDay: null,
+        completedMatchDayStreak: 0,
         elo: 1000,
         tier: 'Bronze'
     });
@@ -297,22 +386,99 @@ async function updateElo(winnerUsername, loserUsername) {
         usersCollection.updateOne({ username: loserUsername }, { $set: { elo: newLoserElo, tier: newLoserTier } })
     ]);
 
+    await Promise.all([
+        maybeUnlockTierAchievements(winnerUsername, newWinnerElo),
+        maybeUnlockTierAchievements(loserUsername, newLoserElo)
+    ]);
+
     return {
         winner: { username: winnerUsername, elo: newWinnerElo, tier: newWinnerTier },
         loser: { username: loserUsername, elo: newLoserElo, tier: newLoserTier }
     };
 }
 
-async function saveGameResult(player1, player2, winner) {
-    await Promise.all([
+async function saveGameResult(player1, player2, winner, options = {}) {
+    const durationMs = typeof options.durationMs === 'number' ? options.durationMs : Number(options.durationMs);
+    const isPrivateMatch = Boolean(options.isPrivateMatch);
+    const playedAt = options.playedAt || options.date || new Date();
+
+    const unlocks = [
         tryUnlockAchievement(player1, 'cantina_patron'),
         tryUnlockAchievement(player2, 'cantina_patron'),
+        recordCompletedMatchProgress(player1, { playedAt, isPrivateMatch }),
+        recordCompletedMatchProgress(player2, { playedAt, isPrivateMatch }),
         winner ? tryUnlockAchievement(winner, 'first_strike') : Promise.resolve({ unlocked: false })
-    ]);
+    ];
+
+    if (winner && Number.isFinite(durationMs) && durationMs > 0 && durationMs < 60000) {
+        unlocks.push(tryUnlockAchievement(winner, 'punch_it_chewie'));
+    }
+
+    await Promise.all(unlocks);
 
     if (!winner) return null;
     const loser = winner === player1 ? player2 : player1;
     return await updateElo(winner, loser);
+}
+
+async function applyAbandonmentCompensation(remainingUsername, abandonedUsername) {
+    if (!usersCollection) throw new Error('Database not initialized');
+    if (!remainingUsername || !abandonedUsername) throw new Error('Missing player info');
+
+    const [remainingPlayer, abandonedPlayer] = await Promise.all([
+        usersCollection.findOne({ username: remainingUsername }),
+        usersCollection.findOne({ username: abandonedUsername })
+    ]);
+
+    if (!remainingPlayer || !abandonedPlayer) {
+        throw new Error('Player not found for ELO update');
+    }
+
+    const remainingElo = remainingPlayer.elo ?? 1000;
+    const abandonedElo = abandonedPlayer.elo ?? 1000;
+
+    const fullWinnerElo = calcElo(remainingElo, abandonedElo, 1);
+    const fullLoserElo = calcElo(abandonedElo, remainingElo, 0);
+
+    const fullGain = Math.max(0, fullWinnerElo - remainingElo);
+    const fullLoss = Math.max(0, abandonedElo - fullLoserElo);
+    const compensation = Math.max(1, Math.round(fullGain * 0.5));
+
+    const newRemainingElo = remainingElo + compensation;
+    const newAbandonedElo = abandonedElo - fullLoss;
+    const newRemainingTier = getTier(newRemainingElo);
+    const newAbandonedTier = getTier(newAbandonedElo);
+
+    await Promise.all([
+        usersCollection.updateOne(
+            { username: remainingUsername },
+            { $set: { elo: newRemainingElo, tier: newRemainingTier } }
+        ),
+        usersCollection.updateOne(
+            { username: abandonedUsername },
+            { $set: { elo: newAbandonedElo, tier: newAbandonedTier } }
+        )
+    ]);
+
+    await Promise.all([
+        maybeUnlockTierAchievements(remainingUsername, newRemainingElo),
+        maybeUnlockTierAchievements(abandonedUsername, newAbandonedElo)
+    ]);
+
+    return {
+        remainingPlayer: {
+            username: remainingUsername,
+            elo: newRemainingElo,
+            tier: newRemainingTier,
+            compensation
+        },
+        abandonedPlayer: {
+            username: abandonedUsername,
+            elo: newAbandonedElo,
+            tier: newAbandonedTier,
+            penalty: fullLoss
+        }
+    };
 }
 
 module.exports = {
@@ -326,5 +492,6 @@ module.exports = {
     searchUsers,
     getUserByUsername,
     saveGameResult,
+    applyAbandonmentCompensation,
     unlockAchievement
 };

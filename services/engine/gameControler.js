@@ -56,7 +56,7 @@ class GameControler{
         }
     }
 
-    createOnlineGame(id1,id2,userName1,userName2){
+    createOnlineGame(id1,id2,userName1,userName2, options = {}){
         const p1Name =  userName1;
         const p2Name =  userName2;
 
@@ -64,6 +64,8 @@ class GameControler{
         const player2 = new Player(2, p2Name); 
         
         var game = new GameStates(new Game(this.numberOfOnlineGame, player1.id, player1.name, player2.id, player2.name), player1);
+        game.startedAt = Date.now();
+        game.isPrivateMatch = Boolean(options.isPrivateMatch);
         
         console.log(`[GAME ENGINE] Created Game #${this.numberOfOnlineGame} for user: ${p1Name}`);
         
@@ -111,6 +113,8 @@ class GameControler{
                     player1: game.player1Name,
                     player2: game.player2Name,
                     winner: game.winner,
+                    durationMs: game.startedAt ? Math.max(0, Date.now() - game.startedAt) : null,
+                    isPrivateMatch: Boolean(game.isPrivateMatch),
                     date: new Date()
                 })
             });
@@ -119,6 +123,26 @@ class GameControler{
             return data; // { winner: {...}, loser: {...} } or null for draw
         } catch (error) {
             console.error("[ENGINE] Failed to save game:", error);
+            return null;
+        }
+    }
+
+    async saveAbandonmentResult(remainingPlayer, abandonedPlayer) {
+        try {
+            const response = await fetch('http://authentification:8003/abandon-game', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    remainingPlayer,
+                    abandonedPlayer,
+                    date: new Date()
+                })
+            });
+            const data = await response.json();
+            console.log("[ENGINE] Abandonment result sent to database:", response.status);
+            return data;
+        } catch (error) {
+            console.error("[ENGINE] Failed to save abandonment result:", error);
             return null;
         }
     }

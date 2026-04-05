@@ -7,7 +7,7 @@
         { id: 'first_strike', name: 'First Strike', description: 'Win your first match.', tier: 'Padawan' },
         { id: 'combat_training', name: 'Combat Training', description: 'Play 10 matches total.', tier: 'Jedi Knight' },
         { id: 'the_force_is_strong', name: 'The Force is Strong', description: 'Reach the Silver Tier (1200+ ELO).', tier: 'Jedi Knight' },
-        { id: 'punch_it_chewie', name: 'Punch It, Chewie!', description: 'Win a match in under 15 seconds.', tier: 'Jedi Knight' },
+        { id: 'punch_it_chewie', name: 'Punch It, Chewie!', description: 'Win a match in under 60 seconds.', tier: 'Jedi Knight' },
         { id: 'duel_of_the_fates', name: 'Duel of the Fates', description: 'Play a private match against someone on your Friends List.', tier: 'Jedi Knight' },
         { id: 'smugglers_run', name: 'Smuggler\'s Run', description: 'Log in and play at least one game for 3 consecutive days.', tier: 'Jedi Knight' },
         { id: 'never_tell_me_the_odds', name: 'Never Tell Me the Odds', description: 'Win 3 games in a row.', tier: 'Jedi Master' },

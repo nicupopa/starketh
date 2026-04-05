@@ -8,6 +8,7 @@ const screens = {
     game: document.getElementById('game-window'),
     friends: document.getElementById('friend-window'),
     waiting: document.getElementById('waiting-screen'),
+    abandonment: document.getElementById('abandonment-screen'),
     settings: document.getElementById('settings-screen'),
 
 };
@@ -20,6 +21,7 @@ const ChatHub = {
     activeTab: 'global',
     friendTabs: [],
     MAX_FRIEND_TABS: 3,
+    scrollSupportReady: false,
 
     // helpers
     get hub() { return document.getElementById('chat-hub'); },
@@ -35,6 +37,7 @@ const ChatHub = {
         this.hub.classList.remove('hidden');
         this.switchTab(tabName || this.activeTab);
         this.ensureSocketListeners();
+        this.ensureScrollSupport();
         if (this.input) this.input.focus();
     },
 
@@ -174,6 +177,27 @@ const ChatHub = {
         });
     },
 
+    ensureScrollSupport() {
+        if (this.scrollSupportReady || !this.hub || !this.panes) return;
+        this.scrollSupportReady = true;
+
+        document.addEventListener('wheel', (event) => {
+            if (!this.isOpen) return;
+            if (!event.target.closest('#chat-hub')) return;
+
+            const activePane = this.panes.querySelector('.chat-pane.active');
+            if (!activePane) return;
+            if (activePane.scrollHeight <= activePane.clientHeight) return;
+
+            const maxScrollTop = activePane.scrollHeight - activePane.clientHeight;
+            const nextScrollTop = Math.max(0, Math.min(maxScrollTop, activePane.scrollTop + event.deltaY));
+            if (nextScrollTop === activePane.scrollTop) return;
+
+            activePane.scrollTop = nextScrollTop;
+            event.preventDefault();
+        }, { passive: false, capture: true });
+    },
+
     // form submit
     handleSubmit(event) {
         event.preventDefault();
@@ -245,40 +269,94 @@ addListener('btn-local', async () => {
      showScreen('menu');
  });
 
-
-
-addListener('btn-online', () => {
-    console.log("click online button");
-    Auth.playOnline();
-
-    SocketClient.onPlayerDisconnect((result) => {
-        GameRenderer.render(result);
-    });
-
-    SocketClient.onMoveDone(({ result }) => {
-
-        GameRenderer.render(result);
-    });
-    SocketClient.onEndTurn((result) => {
-        GameRenderer.render(result);
-    })
-    SocketClient.onUndoDone((result) => {
-        GameRenderer.render(result);
-    })
-})
-
 addListener('btn-cancel-queue', () => {
     SocketClient.cancelMatch();
+    currentRoomId = null;
+    showScreen('menu');
+});
+
+addListener('btn-abandonment-ok', () => {
     showScreen('menu');
 });
 
 
 let currentRoomId = null;
+let gameSocketUiListenersReady = false;
 
 window.addEventListener("roomIdChanged", (e) => {
     console.log("recu un nouveau rid", e.detail.rId);
     currentRoomId = e.detail.rId;
 });
+
+function showAbandonmentPrompt(compensation) {
+    currentRoomId = null;
+    const quitModal = document.getElementById('modal-quit');
+    if (quitModal) {
+        quitModal.classList.add('hidden');
+    }
+
+    const message = document.getElementById('abandonment-message');
+    if (message) {
+        message.innerText = `Your opponent left the match. You have been awarded ${compensation} Elo.`;
+    }
+
+    showScreen('abandonment');
+}
+
+function ensureGameSocketUIListeners() {
+    if (gameSocketUiListenersReady) return;
+    gameSocketUiListenersReady = true;
+
+    if (window.SocketClient && typeof SocketClient.connectEngine === 'function') {
+        SocketClient.connectEngine();
+    }
+
+    SocketClient.onMatchFound(({ gamestate, roomId }) => {
+        currentRoomId = roomId;
+        GameRenderer.render(gamestate, roomId);
+        showScreen('game');
+    });
+
+    SocketClient.onMoveDone(({ result }) => {
+        GameRenderer.render(result);
+    });
+
+    SocketClient.onEndTurn((result) => {
+        GameRenderer.render(result);
+    });
+
+    SocketClient.onUndoDone((result) => {
+        GameRenderer.render(result);
+    });
+
+    SocketClient.onEloUpdate(({ winner, loser }) => {
+        const me = window.currentUser;
+        const myData = (winner && winner.username === me) ? winner
+            : (loser && loser.username === me) ? loser
+                : null;
+
+        if (myData) {
+            window.currentElo = myData.elo;
+            window.currentTier = myData.tier;
+            Auth.updateUI();
+        }
+    });
+
+    SocketClient.onMatchAbandoned(({ compensation, eloData }) => {
+        const remainingPlayer = eloData && eloData.remainingPlayer ? eloData.remainingPlayer : null;
+        if (remainingPlayer && remainingPlayer.username === window.currentUser) {
+            window.currentElo = remainingPlayer.elo;
+            window.currentTier = remainingPlayer.tier;
+            Auth.updateUI();
+        }
+
+        if (window.SocketClient && typeof SocketClient.disconnectEngine === 'function') {
+            SocketClient.disconnectEngine();
+        }
+
+        showAbandonmentPrompt(compensation || 1);
+    });
+}
 
 // Game buttons
 // Quit Button
@@ -300,6 +378,7 @@ addListener('btn-confirm-quit', () => {
     if (currentRoomId) {
         SocketClient.quitOnlineMatch(currentRoomId);
     }
+    currentRoomId = null;
     showScreen('menu');
 
 
@@ -391,6 +470,7 @@ addListener('btn-settings', () => {
 
 // side menu
 addListener('user-profile-pic', () => {
+    ChatHub.close();
     const achievementsPanel = document.getElementById('achievements-panel');
     if (achievementsPanel) achievementsPanel.classList.remove('open');
     document.getElementById('side-menu').classList.add('open');
@@ -468,31 +548,8 @@ addListener('btn-submit-search', async () => {
 
 addListener('btn-online', () => {
     console.log("click online button");
+    ensureGameSocketUIListeners();
     Auth.playOnline();
-
-    SocketClient.onMoveDone(({ result }) => {
-
-        GameRenderer.render(result);
-    });
-    SocketClient.onEndTurn((result) => {
-        GameRenderer.render(result);
-    })
-    SocketClient.onUndoDone((result) => {
-        GameRenderer.render(result);
-    })
-
-    // update rank after match finish
-    SocketClient.onEloUpdate(({ winner, loser }) => {
-        const me = window.currentUser;
-        const myData = (winner && winner.username === me) ? winner
-            : (loser && loser.username === me) ? loser
-                : null;
-        if (myData) {
-            window.currentElo = myData.elo;
-            window.currentTier = myData.tier;
-            Auth.updateUI();
-        }
-    });
 })
 
 
@@ -551,21 +608,9 @@ function initSocialUI() {
     });
 
     SocialSocket.on('challengeReady', () => {
-        showScreen('waiting');
         SocketClient.connectEngine();
-        SocketClient.onMatchFound(({ gamestate, roomId }) => {
-            GameRenderer.render(gamestate, roomId);
-            showScreen('game');
-        });
-        SocketClient.onMoveDone(({ result }) => {
-            GameRenderer.render(result);
-        });
-        SocketClient.onEndTurn((result) => {
-            GameRenderer.render(result);
-        });
-        SocketClient.onUndoDone((result) => {
-            GameRenderer.render(result);
-        });
+        ensureGameSocketUIListeners();
+        showScreen('waiting');
     });
 
     SocialSocket.on('challengeDeclined', (byUsername) => {

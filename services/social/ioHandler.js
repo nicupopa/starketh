@@ -1,15 +1,30 @@
 const { validateToken } = require('./authMiddleware');
 const logic = require('./logic');
 
-// username -> socket
+// username -> Set<socket>
 const onlineUsers = new Map();
 
-// challenger username -> { targetUsername, challengerSocket }
+// challenger username -> { targetUsername, socket }
 const pendingChallenges = new Map();
+
+function getUserSockets(username) {
+    return onlineUsers.get(username) || new Set();
+}
+
+function getAnySocket(username) {
+    const sockets = getUserSockets(username);
+    return sockets.values().next().value || null;
+}
+
+function emitToUser(username, event, payload) {
+    const sockets = getUserSockets(username);
+    for (const targetSocket of sockets) {
+        targetSocket.emit(event, payload);
+    }
+}
 
 function init(io) {
     io.on('connection', (socket) => {
-        // validate JWT 
         let username;
         let playerId;
         try {
@@ -19,19 +34,22 @@ function init(io) {
             username = decoded.username;
             playerId = decoded.playerId;
         } catch (err) {
-            console.log('[SOCIAL] Rejected unauthenticated socket connection',err.message);
+            console.log('[SOCIAL] Rejected unauthenticated socket connection', err.message);
             socket.disconnect(true);
             return;
         }
+
         console.log(`[SOCIAL] ${username} connected (socket: ${socket.id})`);
 
-        // register user as online
-        onlineUsers.set(username, socket);
+        const wasOffline = !onlineUsers.has(username);
+        const sockets = getUserSockets(username);
+        sockets.add(socket);
+        onlineUsers.set(username, sockets);
 
-        // notify all online friends that this user is online
-        notifyFriends(username, playerId, 'friendOnline', { username });
+        if (wasOffline) {
+            notifyFriends(username, playerId, 'friendOnline', { username });
+        }
 
-        // send callenge
         socket.on('sendChallenge', (toUsername) => {
             if (!onlineUsers.has(toUsername)) {
                 return socket.emit('challengeFailed', { reason: 'offline', toUsername });
@@ -40,15 +58,12 @@ function init(io) {
                 return socket.emit('challengeFailed', { reason: 'invalid', toUsername });
             }
 
-            // store pending challenge
             pendingChallenges.set(username, { targetUsername: toUsername, socket });
             console.log(`[SOCIAL] Challenge sent: ${username} -> ${toUsername}`);
 
-            const targetSocket = onlineUsers.get(toUsername);
-            targetSocket.emit('incomingChallenge', { fromUsername: username });
+            emitToUser(toUsername, 'incomingChallenge', { fromUsername: username });
         });
 
-        // accept challenge
         socket.on('acceptChallenge', (fromUsername) => {
             const challenge = pendingChallenges.get(fromUsername);
 
@@ -61,83 +76,67 @@ function init(io) {
 
             console.log(`[SOCIAL] Challenge accepted: ${fromUsername} vs ${username}, room: ${challengeRoomId}`);
 
-            // tell both players to join the room
             challenge.socket.emit('challengeReady', { challengeRoomId });
             socket.emit('challengeReady', { challengeRoomId });
         });
 
-        // decine challenge
         socket.on('declineChallenge', (fromUsername) => {
             pendingChallenges.delete(fromUsername);
-
-            const challengerSocket = onlineUsers.get(fromUsername);
-            if (challengerSocket) {
-                challengerSocket.emit('challengeDeclined', { byUsername: username });
-            }
+            emitToUser(fromUsername, 'challengeDeclined', { byUsername: username });
         });
 
-        // cancel
         socket.on('cancelChallenge', (toUsername) => {
             pendingChallenges.delete(username);
-
-            const targetSocket = onlineUsers.get(toUsername);
-            if (targetSocket) {
-                targetSocket.emit('challengeCancelled', { byUsername: username });
-            }
+            emitToUser(toUsername, 'challengeCancelled', { byUsername: username });
         });
 
-        // disconnect
         socket.on('disconnect', () => {
-            console.log(`[SOCIAL] ${username} disconnected`);
-            onlineUsers.delete(username);
+            console.log(`[SOCIAL] ${username} disconnected (socket: ${socket.id})`);
 
-            // cancel any pending challenge the user sent
+            const userSockets = onlineUsers.get(username);
+            if (userSockets) {
+                userSockets.delete(socket);
+                if (userSockets.size === 0) {
+                    onlineUsers.delete(username);
+                } else {
+                    onlineUsers.set(username, userSockets);
+                }
+            }
+
             if (pendingChallenges.has(username)) {
                 const { targetUsername } = pendingChallenges.get(username);
                 pendingChallenges.delete(username);
-                const targetSocket = onlineUsers.get(targetUsername);
-                if (targetSocket) {
-                    targetSocket.emit('challengeCancelled', { byUsername: username });
-                }
+                emitToUser(targetUsername, 'challengeCancelled', { byUsername: username });
             }
 
-            // cancel any pending challenge for this user
             for (const [challenger, data] of pendingChallenges.entries()) {
                 if (data.targetUsername === username) {
                     pendingChallenges.delete(challenger);
-                    const challengerSocket = onlineUsers.get(challenger);
-                    if (challengerSocket) {
-                        challengerSocket.emit('challengeFailed', { reason: 'offline', toUsername: username });
-                    }
+                    emitToUser(challenger, 'challengeFailed', { reason: 'offline', toUsername: username });
                 }
             }
 
-            // notify friends -> user offline
-            notifyFriends(username, playerId, 'friendOffline', { username });
+            if (!onlineUsers.has(username)) {
+                notifyFriends(username, playerId, 'friendOffline', { username });
+            }
         });
     });
 }
 
-// emit event to each friend that user is online
 async function notifyFriends(username, playerId, event, payload) {
     try {
         const friends = await logic.getFriends(playerId, onlineUsers);
         for (const friend of friends) {
-            const friendSocket = onlineUsers.get(friend.username);
-            console.log("notify friend ",friend.username," with event ",event);
-            if (friendSocket) {
-                friendSocket.emit(event, payload);
-            }
+            console.log('notify friend ', friend.username, ' with event ', event);
+            emitToUser(friend.username, event, payload);
         }
     } catch (err) {
         console.error(`[SOCIAL] notifyFriends failed for ${username}:`, err.message);
     }
 }
 
-// socket event for specific user
 function notifyUser(username, event, payload) {
-    const userSocket = onlineUsers.get(username);
-    if (userSocket) userSocket.emit(event, payload);
+    emitToUser(username, event, payload);
 }
 
-module.exports = { init, onlineUsers, notifyUser };
+module.exports = { init, onlineUsers, notifyUser, getAnySocket };
