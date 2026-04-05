@@ -5,15 +5,26 @@ const GameRenderer = {
     selectedReservePieceRepresentation:null,
     idOfMyGame:null,
     roomId:null,
+    playerOnlineId:null,
 
     render: function(data,rId=null) {
         let gameState = data.gameState ? data.gameState : data;
         if(rId){this.roomId= rId 
-            console.log("je suis une game online avec pour room id :",this.roomId);}
+            console.log("je suis une game online avec pour room id :",this.roomId);
             //new event cause need roomId to disconect on the click best solution for now but the real probleme is deeper in our architecture 
             window.dispatchEvent(new CustomEvent("roomIdChanged", {
             detail: { rId }
             }));
+            const onlinePlayers = [gameState.game.player1, gameState.game.player2].filter(Boolean);
+            const onlinePlayer = onlinePlayers.find(p => p.name === window.currentUser);
+            this.playerOnlineId = onlinePlayer ? onlinePlayer.id : null;
+            if(this.playerOnlineId == 1){
+                console.log("je suis le player 1");
+                document.getElementById('board-container').classList.add('player-one');
+            } else {
+                document.getElementById('board-container').classList.remove('player-one');
+            }
+        }
         const winner = gameState.winner ? gameState.winner : null;
         const end = gameState.end ? gameState.end : false;
         this.idOfMyGame = gameState.game.id;
@@ -27,8 +38,10 @@ const GameRenderer = {
         //put the good class at the beginning of the game to avoid bug of render on the first turn
         if(gameState.turnNumber == 0 || gameState.turnNumber == 1){
             if(this.roomId){
-                if(this.currentPlayerId == 2){
-                    document.getElementById('board-container').classList.add('player-two');
+                if(this.playerOnlineId == 1){
+                    document.getElementById('board-container').classList.add('player-one');
+                }else{
+                    document.getElementById('board-container').classList.remove('player-one');
                 }
             }
             else{
