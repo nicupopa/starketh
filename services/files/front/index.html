@@ -113,10 +113,84 @@
 
         </div>
         <div id="settings-screen" class="hidden">
-                    <h1>Games rules</h1>
-                    <p>StarKeth is a realy simple game where the purpose is to destroy the enemy's energie power</p>
-                    <p>To achieved that each player have a piece that throw laser </p>
-                    <p>You must strategically place your pieces to redirect it toward the enemy or block it  . </p>
+                    <h1>StarKeth Rules</h1>
+                    <p>StarKeth is a 1v1 laser strategy game played on a 10x10 board. Your goal is to destroy the enemy Pharaoh before your own is destroyed.</p>
+
+                    <h2>Board And Goal</h2>
+                    <p>Each piece occupies exactly one cell. At the end of every turn, the active player's Sphinx fires a laser. The beam travels in a straight line, bounces on mirrors, stops on shields, and destroys any vulnerable piece it hits.</p>
+                    <p>If both Pharaohs are destroyed on the same turn, or if no player has won after 100 player turns, the game ends in a draw.</p>
+
+                    <h2>Pieces</h2>
+                    <div class="settings-piece-item">
+                        <p><strong>Sphinx:</strong> the laser launcher. It cannot be destroyed and cannot move. It can rotate. If swapped with a Scarab, it keeps its orientation but does not fire on that turn.</p>
+                        <div class="settings-piece-images">
+                            <img src="assets/sphinxRouge.png" alt="Red Sphinx" class="imgForGame">
+                            <img src="assets/sphinxBleu.png" alt="Blue Sphinx" class="imgForGame">
+                        </div>
+                    </div>
+                    <div class="settings-piece-item">
+                        <p><strong>Anubis:</strong> a defensive piece. One face is protected by a shield, the other three faces are vulnerable.</p>
+                        <div class="settings-piece-images">
+                            <img src="assets/anubisRouge.png" alt="Red Anubis" class="imgForGame">
+                            <img src="assets/anubisBleu.png" alt="Blue Anubis" class="imgForGame">
+                        </div>
+                    </div>
+                    <div class="settings-piece-item">
+                        <p><strong>Pyramid:</strong> a mirror piece. It reflects the laser on two faces and is destroyed if hit on a non-reflective side.</p>
+                        <div class="settings-piece-images">
+                            <img src="assets/pyramideRouge.png" alt="Red Pyramid" class="imgForGame">
+                            <img src="assets/pyramideBleu.png" alt="Blue Pyramid" class="imgForGame">
+                        </div>
+                    </div>
+                    <div class="settings-piece-item">
+                        <p><strong>Scarab:</strong> a double-mirror piece. It reflects the laser from both sides of its diagonal mirror and cannot be destroyed by the laser.</p>
+                        <div class="settings-piece-images">
+                            <img src="assets/scarabRouge.png" alt="Red Scarab" class="imgForGame">
+                            <img src="assets/scarabBleu.png" alt="Blue Scarab" class="imgForGame">
+                        </div>
+                    </div>
+                    <div class="settings-piece-item">
+                        <p><strong>Pharaoh:</strong> the key piece. It cannot move and has no protection. If it is destroyed, the owner loses.</p>
+                        <div class="settings-piece-images">
+                            <img src="assets/pharaohRouge.png" alt="Red Pharaoh" class="imgForGame">
+                            <img src="assets/pharaohBleu.png" alt="Blue Pharaoh" class="imgForGame">
+                        </div>
+                    </div>
+
+                    <h2>Initial Setup</h2>
+                    <p>The first player starts from the reference side of the board. The second player's setup is the central symmetry of the first player's setup.</p>
+                    <p>The Sphinx is placed randomly on the first row and fires horizontally toward the side with the most free cells.</p>
+                    <p>The Pharaoh is placed randomly on the third row, but never on the first column, last column, the Sphinx column, or the mirrored opponent Sphinx column.</p>
+                    <p>The first Anubis is placed on the fifth row in the same column as the Pharaoh, facing the opponent. The second Anubis is placed on the third row in the mirrored Sphinx column, also facing the opponent.</p>
+                    <p>The Scarab is placed randomly on the fourth row with a random orientation.</p>
+                    <p>Each player also starts with 7 Pyramids in reserve outside the board.</p>
+
+                    <h2>Actions Per Turn</h2>
+                    <p>On your turn, you must perform exactly one action before the laser fires:</p>
+                    <p><strong>Rotate</strong> one of your Sphinx, Anubis, Scarab or Pyramid by 90 degrees.</p>
+                    <p><strong>Move</strong> one of your Anubis, Pyramid or Scarab by one orthogonal cell.</p>
+                    <p><strong>Place</strong> a Pyramid from your reserve on an empty cell, with the orientation of your choice.</p>
+                    <p><strong>Swap</strong> your Scarab with your Sphinx or your Pharaoh. Each swap target has its own cooldown of 4 of your turns.</p>
+
+                    <h2>Placement Restrictions</h2>
+                    <p>You cannot move onto an occupied cell.</p>
+                    <p>You cannot place a Pyramid on an occupied cell.</p>
+                    <p>You cannot place a Pyramid orthogonally adjacent to any Sphinx or to your Pharaoh.</p>
+
+                    <h2>Laser Rules</h2>
+                    <p>The laser path is not recomputed after a destruction. It behaves like a projectile moving forward along the original path.</p>
+                    <p>If a Pyramid or an Anubis is hit on a vulnerable side, it is destroyed and the laser continues as if the piece had never been there.</p>
+                    <p>If a Pyramid is destroyed, it is added to the opponent's reserve after 1 full turn delay, so it cannot be used immediately on the next turn.</p>
+
+                    <h2>Icons And Visual Guide</h2>
+                    <p><strong>Red pieces:</strong> player 1 side.</p>
+                    <p><strong>Blue pieces:</strong> player 2 side.</p>
+                    <p><img src="assets/sphinxRouge.png" alt="Red Sphinx" class="imgForGame"> / <img src="assets/sphinxBleu.png" alt="Blue Sphinx" class="imgForGame"> <strong>Sphinx:</strong> laser source.</p>
+                    <p><img src="assets/anubisRouge.png" alt="Red Anubis" class="imgForGame"> / <img src="assets/anubisBleu.png" alt="Blue Anubis" class="imgForGame"> <strong>Anubis:</strong> shielded on one side.</p>
+                    <p><img src="assets/pyramideRouge.png" alt="Red Pyramid" class="imgForGame"> / <img src="assets/pyramideBleu.png" alt="Blue Pyramid" class="imgForGame"> <strong>Pyramid:</strong> reflects on two faces.</p>
+                    <p><img src="assets/scarabRouge.png" alt="Red Scarab" class="imgForGame"> / <img src="assets/scarabBleu.png" alt="Blue Scarab" class="imgForGame"> <strong>Scarab:</strong> reflects from both mirror sides.</p>
+                    <p><img src="assets/pharaohRouge.png" alt="Red Pharaoh" class="imgForGame"> / <img src="assets/pharaohBleu.png" alt="Blue Pharaoh" class="imgForGame"> <strong>Pharaoh:</strong> protect it at all costs.</p>
+
                     <button id="btn-back-menu-from-settings" class="secondary-btn">Back</button>
                 </div>
         <div id="waiting-screen" class="screen hidden">

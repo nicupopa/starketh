@@ -515,9 +515,119 @@ html {
 #settings-screen{
     display: flex;
     flex-direction: column;
-    align-items: center;
-    padding-top: 80px;
+    align-items: flex-start;
+    gap: 10px;
+    width: min(900px, calc(100vw - 40px));
+    max-height: calc(100vh - 110px);
+    margin: 85px auto 24px;
+    padding: 28px 32px;
+    overflow-y: auto;
+    border: 1px solid rgba(255, 232, 31, 0.28);
+    border-radius: 14px;
+    background: rgba(5, 10, 24, 0.82);
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.45), inset 0 0 18px rgba(255, 232, 31, 0.06);
+    backdrop-filter: blur(8px);
     min-width: 300px;
+}
+
+#settings-screen h1{
+    margin: 0 0 8px;
+    align-self: center;
+    font-family: "Impact", "Arial Black", sans-serif;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #FFE81F;
+    text-shadow: 0 0 10px rgba(255, 232, 31, 0.35);
+}
+
+#settings-screen h2{
+    margin: 14px 0 4px;
+    color: #00e5ff;
+    font-family: "Courier New", Courier, monospace;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 18px;
+}
+
+#settings-screen p{
+    margin: 0;
+    width: 100%;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.88);
+}
+
+#settings-screen .settings-piece-item{
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.03);
+}
+
+#settings-screen .settings-piece-images{
+    display: flex;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+#settings-screen .settings-piece-images img{
+    width: 64px;
+    height: 64px;
+    padding: 6px;
+    border-radius: 10px;
+    background: radial-gradient(circle at center, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04));
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.22);
+}
+
+#settings-screen p img,
+#settings-screen p svg{
+    vertical-align: middle;
+    margin-right: 8px;
+}
+
+#settings-screen p img{
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+}
+
+#settings-screen .secondary-btn{
+    align-self: center;
+    margin-top: 10px;
+}
+
+#settings-screen::-webkit-scrollbar{
+    width: 10px;
+}
+
+#settings-screen::-webkit-scrollbar-track{
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 999px;
+}
+
+#settings-screen::-webkit-scrollbar-thumb{
+    background: rgba(255, 232, 31, 0.55);
+    border-radius: 999px;
+}
+
+@media (max-width: 768px) {
+    #settings-screen{
+        width: calc(100vw - 20px);
+        max-height: calc(100vh - 90px);
+        margin: 75px auto 12px;
+        padding: 20px 18px;
+    }
+
+    #settings-screen p img{
+        width: 30px;
+        height: 30px;
+    }
+
+    #settings-screen .settings-piece-images img{
+        width: 54px;
+        height: 54px;
+    }
 }
 
 .btn-green-chat:hover {
