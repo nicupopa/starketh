@@ -1,4 +1,5 @@
 const Compute = require("./compute.js");
+const DEFAULT_PLAYER_TIME_SECONDS = 300;
 
 class GameStates{
     game;
@@ -10,6 +11,8 @@ class GameStates{
     moovedone = false;
     history ;
     destroyPieces = [] ;
+    playerTimers;
+    lastTimerUpdateAt;
 
 
     constructor(game, currentPlayer){
@@ -19,6 +22,11 @@ class GameStates{
         this.end = false;
         this.cooldowns = {};
         this.history = [];
+        this.playerTimers = {
+            1: DEFAULT_PLAYER_TIME_SECONDS,
+            2: DEFAULT_PLAYER_TIME_SECONDS,
+        };
+        this.lastTimerUpdateAt = Date.now();
 
     }   
 
@@ -30,6 +38,10 @@ class GameStates{
         return this.history;
     }
 
+
+    getTurnNumber(){
+        return this.turnNumber;
+    }
 
     getLastMove(){
         return this.history.length > 0 ? this.history[this.history.length - 1] : null;
@@ -75,6 +87,31 @@ class GameStates{
 
     setEnd(end){
         this.end = end;
+    }
+
+    syncPlayerTimers(){
+        if (this.end || this.winner || !this.currentPlayer) {
+            return;
+        }
+
+        const now = Date.now();
+        const elapsedSeconds = Math.floor((now - this.lastTimerUpdateAt) / 1000);
+        if (elapsedSeconds <= 0) {
+            return;
+        }
+
+        const currentPlayerId = this.currentPlayer.id;
+        this.playerTimers[currentPlayerId] = Math.max(0, (this.playerTimers[currentPlayerId] ?? DEFAULT_PLAYER_TIME_SECONDS) - elapsedSeconds);
+        this.lastTimerUpdateAt += elapsedSeconds * 1000;
+
+        if (this.playerTimers[currentPlayerId] === 0) {
+            this.end = true;
+            this.winner = this.getOpponentPlayer(currentPlayerId);
+        }
+    }
+
+    resetTurnTimer(){
+        this.lastTimerUpdateAt = Date.now();
     }
 
     incrementTurn(){
@@ -166,14 +203,15 @@ class GameStates{
         };
 
 
-        //cannot fire after a swap 
-        if(this.getLastMove().move.move == "SWAP_WITH_SCARAB"){
+        //cannot fire after a swap with sphinx
+        if(this.getLastMove().move.move == "SWAP_WITH_SCARAB" && this.getGame().getPieceById( this.getLastMove().move.pieceId).name.includes("Sphinx")){
             if(this.getCurrentPlayer().id == this.getGame().player1.id){
                 this.currentPlayer = this.getGame().player2;
             }else{
                 this.currentPlayer = this.getGame().player1;
             }
             this.incrementTurn();
+            this.resetTurnTimer();
             this.resetMoove();
             return result;
         }
@@ -204,6 +242,7 @@ class GameStates{
             this.currentPlayer = this.getGame().player1;
         }
         this.incrementTurn();
+        this.resetTurnTimer();
         this.resetMoove();
         return result;
     }

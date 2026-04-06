@@ -2,6 +2,16 @@
 
 window.currentAccessToken = null;
 window.currentUser = null;
+window.currentAchievements = [];
+window.currentTier = null;
+window.currentTitleId = null;
+window.currentStats = {
+    totalMatches: 0,
+    wins: 0,
+    losses: 0,
+    currentWinStreak: 0,
+    highestWinStreak: 0
+};
 
 
 const Auth = {
@@ -9,6 +19,8 @@ const Auth = {
     registerUrl: '/api/auth/register',
     renewUrl: '/api/auth/renew',
     logoutUrl: '/api/auth/logout',
+    questionUrl: '/api/auth/get-question',
+    resetUrl: '/api/auth/reset-password',
     renewalTimer: null,
 
     init: async function() {
@@ -18,15 +30,28 @@ const Auth = {
         this.showGame();
     },
 
-    toggle: function(screen) {
+    toggle: function(screen, event) {
+        if (event) event.preventDefault();
+
+        document.getElementById('game-app').style.display = 'none';
+        document.getElementById('auth-screen').style.display = 'flex';
+
         document.getElementById('login-error').innerText = "";
         document.getElementById('reg-error').innerText = "";
-        
+        document.getElementById('rec-error').innerText = "";
+
+        document.getElementById('login-form').style.display = 'none';
+        document.getElementById('register-form').style.display = 'none';
+        document.getElementById('recovery-form').style.display = 'none';
+
         if (screen === 'register') {
-            document.getElementById('login-form').style.display = 'none';
             document.getElementById('register-form').style.display = 'block';
+        } else if (screen === 'recovery') {
+            document.getElementById('recovery-form').style.display = 'block';
+            document.getElementById('rec-step-1').style.display = 'block';
+            document.getElementById('rec-step-2').style.display = 'none';
+            document.getElementById('rec-username').value = "";
         } else {
-            document.getElementById('register-form').style.display = 'none';
             document.getElementById('login-form').style.display = 'block';
         }
     },
@@ -41,23 +66,14 @@ const Auth = {
         // if  logged in verify with the backend
         //const response = await API.send('playOnline');
         console.log("clicker pour jouer online");
-        SocketClient.connect();
+        SocketClient.connectEngine();
         console.log("username");
         SocketClient.findMatch();
         showScreen('waiting');
 
-        SocketClient.onMatchFound(({gamestate,roomId})=> 
-            
-            {
-                console.log("match found here is the game",gamestate);
-                GameRenderer.render(gamestate,roomId);     
-                showScreen('game');
-            }
-        )
-
 
         //if (response && response.message) {
-        //    alert(response.message); 
+        //    alert(response.message);
         //} else {
         //    alert("Session expired. Please log in again.");
         //    this.logout();
@@ -84,8 +100,19 @@ const Auth = {
                 window.currentAccessToken = data.token;
                 window.currentUser = data.username;
                 window.currentPlayerId = data.playerId;
+                window.currentAchievements = data.achievements || [];
+                window.currentElo = data.elo ?? 1000;
+                window.currentTier = data.tier || 'Bronze';
+                window.currentTitleId = data.equippedTitleId || null;
+                window.currentStats = data.stats || {
+                    totalMatches: 0,
+                    wins: 0,
+                    losses: 0,
+                    currentWinStreak: 0,
+                    highestWinStreak: 0
+                };
+                SocketClient.connectNotification(window.currentUser);
                 this.showGame();
-                alert(`Welcome, ${data.username}!`);
             } else {
                 errorMsg.innerText = data.error || "Login failed";
             }
@@ -98,13 +125,20 @@ const Auth = {
     register: async function() {
         const username = document.getElementById('reg-username').value;
         const password = document.getElementById('reg-password').value;
+        const question = document.getElementById('reg-question').value;
+        const answer = document.getElementById('reg-answer').value;
         const errorMsg = document.getElementById('reg-error');
+
+        if (!question || !answer) {
+            errorMsg.innerText = "Please select a security question and answer...";
+            return;
+        }
 
         try {
             const response = await fetch(this.registerUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ username, password })
+                body: JSON.stringify({ username, password, question, answer })
             });
 
             const data = await response.json();
@@ -117,6 +151,68 @@ const Auth = {
         } catch (err) {
             console.error(err);
             errorMsg.innerText = "Server connection failed.";
+        }
+    },
+
+    fetchQuestion: async function() {
+        const username = document.getElementById('rec-username').value;
+        const errorMsg = document.getElementById('rec-error');
+
+        if(!username) { errorMsg.innerText = "Enter username"; return; }
+
+        try {
+            const response = await fetch(this.questionUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username })
+            });
+            const data = await response.json();
+
+            if (response.ok) {
+                document.getElementById('rec-step-1').style.display = 'none';
+                document.getElementById('rec-step-2').style.display = 'block';
+
+                const questions = {
+                    "pet": "What was the name of your first pet?",
+                    "city": "In what city were you born?",
+                    "school": "What was the name of your first school?",
+                    "hero": "Who was your childhood hero?"
+                };
+
+                document.getElementById('rec-display-question').innerText = questions[data.question] || data.question;
+                errorMsg.innerText = "";
+            } else {
+                errorMsg.innerText = data.error || "User not found";
+            }
+        } catch (err) {
+            errorMsg.innerText = "Connection error";
+        }
+    },
+
+    resetPassword: async function() {
+        const username = document.getElementById('rec-username').value;
+        const answer = document.getElementById('rec-answer').value;
+        const newPassword = document.getElementById('rec-new-password').value;
+        const errorMsg = document.getElementById('rec-error');
+
+        if(!answer || !newPassword) { errorMsg.innerText = "Fill all fields"; return; }
+
+        try {
+            const response = await fetch(this.resetUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, answer, newPassword })
+            });
+            const data = await response.json();
+
+            if (response.ok) {
+                alert("Password updated! You can now log in.");
+                this.toggle('login');
+            } else {
+                errorMsg.innerText = data.error || "Reset failed";
+            }
+        } catch (err) {
+            errorMsg.innerText = "Connection error";
         }
     },
 
@@ -133,6 +229,17 @@ const Auth = {
                 window.currentAccessToken = data.token;
                 window.currentUser = data.username;
                 window.currentPlayerId = data.playerId;
+                window.currentAchievements = data.achievements || [];
+                window.currentElo = data.elo ?? 1000;
+                window.currentTier = data.tier || 'Bronze';
+                window.currentTitleId = data.equippedTitleId || null;
+                window.currentStats = data.stats || {
+                    totalMatches: 0,
+                    wins: 0,
+                    losses: 0,
+                    currentWinStreak: 0,
+                    highestWinStreak: 0
+                };
                 console.log("[AUTH] Token renewed successfully via Cookie");
                 return true;
             } else {
@@ -151,42 +258,96 @@ const Auth = {
         this.renewalTimer = setInterval(async () => {
             console.log("[AUTH] Performing scheduled refresh...");
             await this.checkAndRenew();
-        }, 50 * 60 * 1000); 
+        }, 50 * 60 * 1000);
     },
 
     logout: async function() {
         if (this.renewalTimer) clearInterval(this.renewalTimer);
-        
+
         // call backend
         await fetch(this.logoutUrl, { method: 'POST', credentials: 'include' });
 
         window.currentAccessToken = null;
         window.currentUser = null;
-        location.reload(); 
+        window.currentAchievements = [];
+        window.currentTier = null;
+        window.currentTitleId = null;
+        window.currentStats = {
+            totalMatches: 0,
+            wins: 0,
+            losses: 0,
+            currentWinStreak: 0,
+            highestWinStreak: 0
+        };
+
+        // disconnect sockets explicitly so presence clears immediately
+        if (window.SocketClient && typeof SocketClient.disconnectAll === 'function') {
+            SocketClient.disconnectAll();
+        }
+        if (typeof SocialSocket !== 'undefined') {
+            SocialSocket.disconnect();
+        }
+
+        location.reload();
     },
 
     showGame: function() {
         document.getElementById('auth-screen').style.display = 'none';
         document.getElementById('game-app').style.display = 'block';
-        
+        history.replaceState({ page: 'menu' }, '', window.location.href);
+        SocketClient.connectNotification(window.currentUser);
         this.updateUI();
         if (window.currentAccessToken) {
             this.startRenewalLoop();
+
+            // connect engine socket when logged in
+            //if (typeof SocketClient !== 'undefined') {
+            //    SocketClient.connectBackground();
+            //}
+            //// connect social socket when logged in
+            if (typeof SocialSocket !== 'undefined') {
+                console.log(window.currentAccessToken);
+                SocialSocket.connect();
+                if (typeof initSocialUI === 'function') initSocialUI();
+            }
         }
     },
 
-    showLogin: function() {
-        document.getElementById('game-app').style.display = 'none';
-        document.getElementById('auth-screen').style.display = 'flex';
+    showLogin: function(screen = 'login', event) {
+        if (event) event.preventDefault();
+        this.toggle(screen);
+
+        if (!history.state || history.state.page !== 'auth') {
+            history.pushState({ page: 'auth' }, '', window.location.href);
+        } else {
+            history.replaceState({ page: 'auth' }, '', window.location.href);
+        }
+    },
+
+    cancelLogin: function(event) {
+        if (event) event.preventDefault();
+        this.showGame();
+        if (typeof showScreen === 'function') {
+            showScreen('menu');
+        }
     },
 
     updateUI: function() {
         const username = window.currentUser || "Guest";
+        const tier = window.currentAccessToken ? (window.currentTier || "Bronze") : "Visitor Protocol";
         const pseudoElement = document.getElementById('user-pseudo');
         const profileElement = document.getElementById('user-profile-pic');
-        
-        const logoutBtn = document.querySelector('.top-bar-right button');
-        
+        const sideProfileElement = document.getElementById('side-profile-pic');
+        const sideUsernameElement = document.getElementById('side-username');
+        const sideRankElement = document.getElementById('side-rank');
+
+        const logoutBtn = document.getElementById('btn-logout');
+        const loginBtn = document.getElementById('btn-top-login');
+        const friendsBtn = document.getElementById('btn-open-friends');
+        const statisticsBtn = document.getElementById('btn-statistics');
+        const leaderboardBtn = document.getElementById('btn-leaderboard');
+        const achievementsBtn = document.getElementById('btn-open-achievements');
+
         if (pseudoElement) {
             pseudoElement.innerText = username;
         }
@@ -201,13 +362,53 @@ const Auth = {
             profileElement.style.fontWeight = "bold";
         }
 
-        // hide Logout button if guest
-        if (logoutBtn) {
-            if (window.currentAccessToken) {
-                logoutBtn.style.display = "inline-block";
-            } else {
-                logoutBtn.style.display = "none";
+        if (sideProfileElement) {
+            sideProfileElement.innerText = username.charAt(0).toUpperCase();
+            sideProfileElement.style.backgroundColor = this.stringToColor(username);
+            sideProfileElement.style.color = "white";
+            sideProfileElement.style.display = "flex";
+            sideProfileElement.style.justifyContent = "center";
+            sideProfileElement.style.alignItems = "center";
+            sideProfileElement.style.fontWeight = "bold";
+        }
+
+        if (sideUsernameElement) {
+            sideUsernameElement.textContent = username;
+            if (window.currentAccessToken && window.currentTitleId && window.TitleUI && typeof window.TitleUI.createBadge === 'function') {
+                const titleBadge = window.TitleUI.createBadge(window.currentTitleId, 'title-badge--profile');
+                if (titleBadge) sideUsernameElement.appendChild(titleBadge);
             }
+        }
+
+        if (sideRankElement) {
+            if (window.currentAccessToken) {
+                const tierColors = { Gold: '#FFE81F', Silver: '#c0c0c0', Bronze: '#cd7f32' };
+                const color = tierColors[tier] || '#cd7f32';
+                const elo = window.currentElo ?? 1000;
+                sideRankElement.innerHTML = `<span style="color:${color};font-weight:bold;">${tier}</span> &mdash; ${elo} ELO`;
+            } else {
+                sideRankElement.innerText = 'Visitor Protocol';
+            }
+        }
+
+        if (window.currentAccessToken) {
+            if (logoutBtn) logoutBtn.style.display = "inline-block";
+            if (loginBtn) loginBtn.style.display = "none";
+            if (friendsBtn) friendsBtn.style.display = "block";
+            if (statisticsBtn) statisticsBtn.style.display = "block";
+            if (leaderboardBtn) leaderboardBtn.style.display = "block";
+            if (achievementsBtn) achievementsBtn.style.display = "block";
+        } else {
+            if (logoutBtn) logoutBtn.style.display = "none";
+            if (loginBtn) loginBtn.style.display = "inline-block";
+            if (friendsBtn) friendsBtn.style.display = "none";
+            if (statisticsBtn) statisticsBtn.style.display = "none";
+            if (leaderboardBtn) leaderboardBtn.style.display = "none";
+            if (achievementsBtn) achievementsBtn.style.display = "none";
+        }
+
+        if (window.AchievementsUI && typeof window.AchievementsUI.render === 'function') {
+            window.AchievementsUI.render();
         }
     },
 
@@ -221,4 +422,4 @@ const Auth = {
     }
 };
 
-window.onload = function() { Auth.init(); };currentAccessToken
+window.onload = function() { Auth.init(); };

@@ -36,103 +36,102 @@ const mimeTypes = {
 
 // Main method, exported at the end of the file. It's the one that will be called when a file is requested.
 function manageRequest(request, response) {
-    console.log(`Managing request ${request.url}`);
-
-    const username = request.headers['x-user'] || "Anonymous";
-    const playerId = request.headers['x-player-id'];
-
-    console.log(`[GAME ENGINE] Request from user: ${username} (ID: ${playerId})`);
-    // First let's parse the URL, extract the path, and parse it into an easy-to-use object.
-    // We add the baseFrontPath at the beginning to limit the places to search for files.
-    const parsedUrl = url.parse(request.url);
-    let pathName = `.${parsedUrl.pathname}`;
-    //let extension = path.parse(pathName).ext;
-    // Uncomment the line below if you want to check in the console what url.parse() and path.parse() create.
-    console.log(parsedUrl, pathName, path.parse(pathName));
-    const params = new URLSearchParams(parsedUrl.query);
-
-    // checck if user is allowed to play online
     try {
-    if(parsedUrl.pathname.endsWith('/playOnline')) {
-        response.setHeader('Content-Type', 'application/json');
-        
-        if (playerId === "guest" || !playerId) {
-            response.statusCode = 401; // Unauthorized
-            response.end(JSON.stringify({ error: "You must be logged in to play online." }));
-        } else {
+        console.log(`Managing request ${request.url}`);
+
+        const username = request.headers['x-user'] || "Anonymous";
+        const playerId = request.headers['x-player-id'];
+
+        console.log(`[GAME ENGINE] Request from user: ${username} (ID: ${playerId})`);
+        // First let's parse the URL, extract the path, and parse it into an easy-to-use object.
+        // We add the baseFrontPath at the beginning to limit the places to search for files.
+        const parsedUrl = url.parse(request.url);
+        let pathName = `.${parsedUrl.pathname}`;
+        //let extension = path.parse(pathName).ext;
+        // Uncomment the line below if you want to check in the console what url.parse() and path.parse() create.
+        console.log(parsedUrl, pathName, path.parse(pathName));
+        const params = new URLSearchParams(parsedUrl.query);
+
+        // checck if user is allowed to play online
+        if(parsedUrl.pathname.endsWith('/playOnline')) {
+            response.setHeader('Content-Type', 'application/json');
+
+            if (playerId === "guest" || !playerId) {
+                response.statusCode = 401;
+                response.end(JSON.stringify({ error: "You must be logged in to play online." }));
+            } else {
+                response.statusCode = 200;
+                response.end(JSON.stringify({ message: "Online Multiplayer is coming soon!" }));
+            }
+            return;
+        }
+
+        if(parsedUrl.pathname.endsWith('/createGame')) {
+            const game = gameControler.createGame(username);
             response.statusCode = 200;
-            response.end(JSON.stringify({ message: "Online Multiplayer is coming soon!" }));
+            response.setHeader('Content-Type', 'application/json');
+            console.log("game created and send back", game);
+            response.end(JSON.stringify(game));
         }
-        return; // Stop processing further
-    }
-
-    if(parsedUrl.pathname.endsWith('/createGame')) {
-        const game = gameControler.createGame(username);
-        response.statusCode = 200;
-        response.setHeader('Content-Type', 'application/json');
-        console.log("game created and send back", game);
-        response.end(JSON.stringify(game));
-    }
 
 
-    if(parsedUrl.pathname.endsWith('/makeMoove')) {
-        const piece = params.get('piece');
-        const moove = params.get('moove');
-        const id = params.get('gameId');
-        const x = params.get('x') ? parseInt(params.get('x')) : null;
-        const y = params.get('y') ? parseInt(params.get('y')) : null;
-        if(!id ){
-            throw new Error("cannot make a move without game id");
+        if(parsedUrl.pathname.endsWith('/makeMoove')) {
+            const piece = params.get('piece');
+            const moove = params.get('moove');
+            const id = params.get('gameId');
+            const x = params.get('x') ? parseInt(params.get('x')) : null;
+            const y = params.get('y') ? parseInt(params.get('y')) : null;
+            if(!id ){
+                throw new Error("cannot make a move without game id");
+            }
+            console.log("query"+parsedUrl.query);
+            console.log("la piece :"+piece, "want to do this :"+moove);
+            if(x !== null && y !== null){
+                console.log("at position x:"+x+" y:"+y);
+            }
+            const newState = gameControler.makeMove(piece, moove, x, y, id, playerId);
+            response.statusCode = 200;
+            response.setHeader('Content-Type', 'application/json');
+            response.end(JSON.stringify(newState));
         }
-        console.log("query"+parsedUrl.query);
-        console.log("la piece :"+piece, "want to do this :"+moove);
-        if(x !== null && y !== null){
-            console.log("at position x:"+x+" y:"+y);
+        else if(parsedUrl.pathname.endsWith('/undo')) {
+            console.log("Received UNDO request");
+            const id = params.get('gameId');
+            if(!id ){
+                throw new Error("cannot undo without game id");
+            }
+            const previousState = gameControler.undoLastMove(id);
+            console.log(previousState)
+            response.statusCode = 200;
+            response.setHeader('Content-Type', 'application/json');
+            response.end(JSON.stringify(previousState));
         }
-        const newState = gameControler.makeMove(piece, moove, x, y, id, playerId);
-        response.statusCode = 200;
-        response.setHeader('Content-Type', 'application/json');
-        response.end(JSON.stringify(newState));
-    }
-    else if(parsedUrl.pathname.endsWith('/undo')) {
-        console.log("Received UNDO request");
-        const id = params.get('gameId');
-        if(!id ){
-            throw new Error("cannot undo without game id");
+        if(parsedUrl.pathname.endsWith('/getGameState')) {
+            const id = params.get("gameId");
+            if(!id ){
+                throw new Error("cannot get a game without game id");
+            }
+            response.statusCode = 200;
+            response.setHeader('Content-Type', 'application/json');
+            response.end(JSON.stringify(gameControler.getCurrentGameState(id)));
         }
-        const previousState = gameControler.undoLastMove(id);
-        console.log(previousState)
-        response.statusCode = 200;
-        response.setHeader('Content-Type', 'application/json');
-        response.end(JSON.stringify(previousState));
-    }
-    if(parsedUrl.pathname.endsWith('/getGameState')) {
-        const id = params.get("gameId");
-        if(!id ){
-            throw new Error("cannot get a game without game id");
-        }
-        response.statusCode = 200;
-        response.setHeader('Content-Type', 'application/json');
-        response.end(JSON.stringify(gameControler.getCurrentGameState(id)));
-    }
 
 
-    if(parsedUrl.pathname.endsWith('/endTurn')) {
-        const id = params.get('gameId');
-        if(!id ){
-            throw new Error("cannot end turn without game id");
+        if(parsedUrl.pathname.endsWith('/endTurn')) {
+            const id = params.get('gameId');
+            if(!id ){
+                throw new Error("cannot end turn without game id");
+            }
+            const result = gameControler.endTurn(id);
+            response.statusCode = 200;
+            response.setHeader('Content-Type', 'application/json');
+            response.end(JSON.stringify(result));
         }
-        const result = gameControler.endTurn(id);
-        response.statusCode = 200;
-        response.setHeader('Content-Type', 'application/json');
-        response.end(JSON.stringify(result));
-    }
-    }catch(error){
+    } catch(error) {
         console.log(`error while processing ${request.url}: ${error}`);
         response.statusCode = 400;
         response.end(`Something in your request (${request.url}) is strange...`);
     }
-}
-
+}   
 
 exports.manage = manageRequest;

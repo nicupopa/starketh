@@ -18,6 +18,7 @@ services:
       - "8002" # only accessible inside the network
     environment:
       - DB_URI=mongodb://mongo:27017/starketh
+      - NOTIFICATION_URL=http://notification:8007
     depends_on:
       - mongo
     networks:
@@ -35,12 +36,54 @@ services:
     networks:
       - game-network
 
+  chat:
+    build: ./services/chat
+    container_name: chat
+    expose:
+      - 8006
+    networks:
+      - game-network
+
+  notification:
+    build: ./services/notification
+    container_name: notification
+    expose:
+      - 8007
+    environment:
+      - MONGO_URL=mongodb://mongo:27017
+
+    networks:
+      - game-network
+
   # The File Server
   files:
     build: ./services/files
     container_name: file_server
     expose:
       - "8001" # only accessible inside network
+    environment:
+      - DB_URI=mongodb://mongo:27017/starketh
+      - NOTIFICATION_URL=http://notification:8007
+
+    networks:
+      - game-network
+
+  # The Social Service
+  social:
+    build: ./services/social
+    container_name: social_service
+    expose:
+      - "8005"
+    environment:
+        - JWT_SECRET=${JWT_SECRET}
+        - ENGINE_URL=http://engine:8002
+        - FILES_URL=http://files:8001
+        - AUTH_URL=http://authentification:8003
+        - CHAT_URL=http://chat:8006
+        - SOCIAL_URL=http://social:8005
+    depends_on:
+      - authentification
+      - mongo
     networks:
       - game-network
 
@@ -51,14 +94,19 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - JWT_SECRET=${JWT_SECRET}
-      - ENGINE_URL=http://engine:8002
-      - FILES_URL=http://files:8001
-      - AUTH_URL=http://authentification:8003
+        - JWT_SECRET=${JWT_SECRET}
+        - ENGINE_URL=http://engine:8002
+        - FILES_URL=http://files:8001
+        - AUTH_URL=http://authentification:8003
+        - CHAT_URL=http://chat:8006
+        - SOCIAL_URL=http://social:8005
+        - NOTIFICATION_URL=http://notification:8007
     depends_on:
       - engine
       - files
       - authentification
+      - social
+      - notification
     networks:
       - game-network
 

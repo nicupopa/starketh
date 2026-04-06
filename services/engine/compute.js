@@ -1,6 +1,20 @@
 const GameStates = require("./gameStates");
 
+const ioClient = require("socket.io-client");
 
+
+let notificationSocket = ioClient(process.env.NOTIFICATION_URL || 'http://notification:8007', {
+        reconnection : true,
+        reconnectionAttempts : 5,
+        reconnectionDelay : 2000
+    });
+    notificationSocket.on("connect", () => {
+        console.log(`computeEngine connected to notification service with socket ${notificationSocket.id}`);
+        notificationSocket.emit("serviceConnectToNotification", "computeEngine");
+    });
+    notificationSocket.on("connect_error", (err) => {
+        console.error("computeEngine could not connect to notification service:", err.message);
+    });
 
 
 
@@ -40,6 +54,7 @@ const GameStates = require("./gameStates");
             }
         }else{
             console.log("Invalid move for this piece");
+            notificationSocket.emit("newNotification", "computeEngine", gameState.getCurrentPlayer().name, "Invalid move attempted with piece "+piece.getName());
             return gameState;
         }
 
@@ -53,6 +68,7 @@ const GameStates = require("./gameStates");
         const pieceCase = gameState.game.board.getCaseOfPiece(piece);
         if(pieceCase == null && (moove != "PUT" && moove != "ROTATE_RIGHT" && moove != "ROTATE_LEFT")){
             console.log("Piece not on board");
+            notificationSocket.emit("newNotification", "computeEngine", gameState.getCurrentPlayer().name, "Invalid move attempted with piece "+piece.getName()+" because piece is not on board");
             return false;
         }
         console.log("last move in game state: ", gameState.getLastMove());
@@ -60,10 +76,12 @@ const GameStates = require("./gameStates");
         if( (gameState.getLastMove()!= null && gameState.getLastMove().move.move == "PUT" && gameState.getCurrentPlayer == gameState.getLastMove().move.player ) || (gameState.moovedone  && gameState.getGame().getPieceById(gameState.getLastMove().move.pieceId).onBoard == true )){
             console.log("current player ", gameState.getCurrentPlayer, "last moove player",gameState.getLastMove().move.player )
             console.log("Player already moved this turn");
+            notificationSocket.emit("newNotification", "computeEngine", gameState.getCurrentPlayer().name, "You have already moved this turn, cannot move again");
             return false;
         }
         if(gameState.currentPlayer.id != piece.ownerId){
             console.log("Not this player's turn");
+            notificationSocket.emit("newNotification", "computeEngine", gameState.getCurrentPlayer().name, "It is not your turn to move");
             return false;
         }
         switch(moove){
@@ -77,10 +95,12 @@ const GameStates = require("./gameStates");
                         return true;
                     }else{
                         console.log("Case occupied");
+                        notificationSocket.emit("newNotification", "computeEngine", gameState.getCurrentPlayer().name, "Invalid move attempted with piece "+piece.getName()+" because target case is occupied");
                         return false;
                     }
                 }else{
                     console.log("Out of board with UP");
+                    notificationSocket.emit("newNotification", "computeEngine", gameState.getCurrentPlayer().name, "Invalid move attempted with piece "+piece.getName()+" because move is out of board");
                     return false;
                 }
                 break;
@@ -94,10 +114,12 @@ const GameStates = require("./gameStates");
                         return true;
                     }else{
                         console.log("Case occupied");
+                        notificationSocket.emit("newNotification", "computeEngine", gameState.getCurrentPlayer().name, "Invalid move attempted with piece "+piece.getName()+" because target case is occupied");
                         return false;
                     }
                 }else{
                     console.log("Out of board with DOWN");
+                    notificationSocket.emit("newNotification", "computeEngine", gameState.getCurrentPlayer().name, "Invalid move attempted with piece "+piece.getName()+" because move is out of board");
                     return false;
                 }
 
@@ -112,10 +134,12 @@ const GameStates = require("./gameStates");
                         return true;
                     }else{
                         console.log("Case occupied");
+                        notificationSocket.emit("newNotification", "computeEngine", gameState.getCurrentPlayer().name, "Invalid move attempted with piece "+piece.getName()+" because target case is occupied");
                         return false;
                     }
                 }else{
                     console.log("Out of board with LEFT");
+                    notificationSocket.emit("newNotification", "computeEngine", gameState.getCurrentPlayer().name, "Invalid move attempted with piece "+piece.getName()+" because move is out of board");
                     return false;
                 }
                 break;
@@ -129,10 +153,12 @@ const GameStates = require("./gameStates");
                         return true;
                     }else{
                         console.log("Case occupied");
+                        notificationSocket.emit("newNotification", "computeEngine", gameState.getCurrentPlayer().name, "Invalid move attempted with piece "+piece.getName()+" because target case is occupied");
                         return false;
                     }
                 }else{
                     console.log("Out of board with RIGHT");
+                    notificationSocket.emit("newNotification", "computeEngine", gameState.getCurrentPlayer().name, "Invalid move attempted with piece "+piece.getName()+" because move is out of board");
                     return false;
                 }
 
@@ -152,6 +178,7 @@ const GameStates = require("./gameStates");
             case "SWAP_WITH_SCARAB":
                 if(gameState.getCooldowns(piece)){
                     console.log("Piece on cooldown");
+                    notificationSocket.emit("newNotification", "computeEngine", gameState.getCurrentPlayer().name, "Invalid move attempted with piece "+piece.getName()+" because piece is on cooldown");
                     return false;
                 }else{
                     for(let y=0; y<gameState.game.board.height; y++){
@@ -175,6 +202,7 @@ const GameStates = require("./gameStates");
                         }
                     }
                     console.log("No scarab to swap with");
+                    notificationSocket.emit("newNotification", "computeEngine", gameState.getCurrentPlayer().name, "Invalid move attempted with piece "+piece.getName()+" because no scarab to swap with");
                     return false;
                 }
 
@@ -184,6 +212,7 @@ const GameStates = require("./gameStates");
             case "PUT":
                 if(gameState.onBoard(piece)){
                     console.log("Piece already on board");
+                    notificationSocket.emit("newNotification", "computeEngine", gameState.getCurrentPlayer().name, "Invalid move attempted with piece "+piece.getName()+" because piece is already on board");
                     return false;
                 }else{
                     const targetCase = gameState.getGame().board.getCases(x, y);
@@ -195,9 +224,11 @@ const GameStates = require("./gameStates");
                     }else{
                         if(adjacenteToSphinx(targetCase,gameState)){
                             console.log("cannot place pyramid next to Sphinx");
+                            notificationSocket.emit("newNotification", "computeEngine", gameState.getCurrentPlayer().name, "Invalid move attempted with piece "+piece.getName()+" because cannot place piece next to Sphinx");
                         }
                         if(adjacenteToPharaon(targetCase,gameState)){
                             console.log("cannot place pyramid next to Pharon");
+                            notificationSocket.emit("newNotification", "computeEngine", gameState.getCurrentPlayer().name, "Invalid move attempted with piece "+piece.getName()+" because cannot place piece next to Pharaon");
                         }
                         console.log("Case occupied");
                         return false;
@@ -476,7 +507,7 @@ const GameStates = require("./gameStates");
         const lastAction = gameState.popLastMove();
         console.log("Last action to undo: ", lastAction);
         const lastMove = lastAction.move.move;
-         const pieceId = lastAction.move.pieceId;
+        const pieceId = lastAction.move.pieceId;
 
         if(lastMove == "PUT"){
             const pieceId = lastAction.move.pieceId;
@@ -487,6 +518,24 @@ const GameStates = require("./gameStates");
             console.log("Undo PUT move for piece id:"+pieceId);
             gameState.moovedone = false;
             return gameState;
+        }
+
+        if(lastMove == "SWAP_WITH_SCARAB"){
+            const pieceId = lastAction.move.pieceId;
+            const piece = gameState.getGame().getPieceById(pieceId); 
+            const pieceCase = gameState.getGame().board.getCaseOfPiece(piece);
+            const playerId = lastAction.move.player.id;
+            const { scarabCase, scarab } = findScarabCase(gameState, playerId);
+            const tempCase = pieceCase;
+            scarabCase.setPiece(piece);
+            pieceCase.setPiece(scarab);
+            gameState.moovedone = false;
+            for(const pId in gameState.cooldowns){
+                if(pId == piece.id || pId == scarab.id){
+                    delete gameState.cooldowns[pId];
+                }
+            }
+            return gameState ;
         }
 
 
@@ -503,9 +552,20 @@ const GameStates = require("./gameStates");
             return gameState;
         }else{
             console.log("Cannot undo move: " + lastMove);
+
             return gameState;
         }
 
+    }
+
+
+    function findScarabCase(gameState, playerId){
+        for(const p of gameState.getGame().getPieces()){
+            if(p.name.includes("Scarab") && p.ownerId == playerId ){
+                return { scarabCase: gameState.getGame().board.getCaseOfPiece(p), scarab: p };
+            }
+        }
+        return null ;
     }
 
 

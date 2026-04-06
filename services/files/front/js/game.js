@@ -5,11 +5,133 @@ const GameRenderer = {
     selectedReservePieceRepresentation:null,
     idOfMyGame:null,
     roomId:null,
+    playerOnlineId:null,
+    localTimerIntervalId: null,
+    localTimerGameId: null,
+
+    formatTimer: function(seconds) {
+        const safeSeconds = Math.max(0, Number(seconds) || 0);
+        const minutes = String(Math.floor(safeSeconds / 60)).padStart(2, '0');
+        const remainingSeconds = String(safeSeconds % 60).padStart(2, '0');
+        return `${minutes}:${remainingSeconds}`;
+    },
+
+    updateTurnDisplay: function(data) {
+        const turnText = document.getElementById('player-turn');
+        const playerOneTimer = document.getElementById('player-one-timer');
+        const playerTwoTimer = document.getElementById('player-two-timer');
+        const playerOneName = document.getElementById('player-one-timer-name');
+        const playerTwoName = document.getElementById('player-two-timer-name');
+        if (!turnText) {
+            return;
+        }
+
+        const currentPlayer = data?.currentPlayer || null;
+        const playerTimers = data?.playerTimers || null;
+        const player1 = data?.player1 || null;
+        const player2 = data?.player2 || null;
+        if (!currentPlayer) {
+            turnText.innerText = 'Please wait...';
+            return;
+        }
+
+        turnText.innerText = `Turn: ${currentPlayer.name}`;
+
+        if (playerOneName) {
+            playerOneName.innerText = player1?.name || 'Player 1';
+        }
+        if (playerTwoName) {
+            playerTwoName.innerText = player2?.name || 'Player 2';
+        }
+
+        if (playerTimers) {
+            if (playerOneTimer) {
+                playerOneTimer.innerText = this.formatTimer(playerTimers[1]);
+            }
+            if (playerTwoTimer) {
+                playerTwoTimer.innerText = this.formatTimer(playerTimers[2]);
+            }
+        }
+    },
+
+    stopLocalTimer: function() {
+        if (this.localTimerIntervalId) {
+            clearInterval(this.localTimerIntervalId);
+            this.localTimerIntervalId = null;
+        }
+    },
+
+    clearSelectionState: function() {
+        this.selected = null;
+        this.selectedReservePiece = null;
+
+        if (this.selectedReservePieceRepresentation) {
+            this.selectedReservePieceRepresentation.classList.remove('selected-piece');
+        }
+
+        this.selectedReservePieceRepresentation = null;
+        document.querySelectorAll('.case.selected').forEach((cell) => cell.classList.remove('selected'));
+        document.querySelectorAll('.selected-piece').forEach((piece) => piece.classList.remove('selected-piece'));
+    },
+
+    startLocalTimer: function(gameId) {
+        if (this.roomId) {
+            this.stopLocalTimer();
+            this.localTimerGameId = null;
+            return;
+        }
+
+        if (this.localTimerGameId === gameId && this.localTimerIntervalId) {
+            return;
+        }
+
+        this.stopLocalTimer();
+        this.localTimerGameId = gameId;
+        this.localTimerIntervalId = setInterval(async () => {
+            if (!this.localTimerGameId || this.roomId) {
+                return;
+            }
+
+            const latestGameState = await API.send('getGameState', {
+                gameId: this.localTimerGameId,
+            });
+            if (!latestGameState || this.roomId || this.localTimerGameId !== latestGameState.game.id) {
+                return;
+            }
+
+            if (latestGameState.end || latestGameState.winner) {
+                this.render(latestGameState);
+                return;
+            }
+
+            this.currentPlayerId = latestGameState.currentPlayer.id;
+            this.updateTurnDisplay({
+                currentPlayer: latestGameState.currentPlayer,
+                playerTimers: latestGameState.playerTimers,
+                player1: latestGameState.game.player1,
+                player2: latestGameState.game.player2,
+            });
+        }, 1000);
+    },
 
     render: function(data,rId=null) {
         let gameState = data.gameState ? data.gameState : data;
         if(rId){this.roomId= rId 
-            console.log("je suis une game online avec pour room id :",this.roomId);}
+            console.log("je suis une game online avec pour room id :",this.roomId);
+            //new event cause need roomId to disconect on the click best solution for now but the real probleme is deeper in our architecture 
+            window.dispatchEvent(new CustomEvent("roomIdChanged", {
+            detail: { rId }
+            }));
+            const onlinePlayers = [gameState.game.player1, gameState.game.player2].filter(Boolean);
+            const onlinePlayer = onlinePlayers.find(p => p.name === window.currentUser);
+            this.playerOnlineId = onlinePlayer ? onlinePlayer.id : null;
+            if(this.playerOnlineId == 1){
+                console.log("je suis le player 1");
+                document.getElementById('board-container').classList.add('player-one');
+            } else {
+                document.getElementById('board-container').classList.remove('player-one');
+            }
+        }
         const winner = gameState.winner ? gameState.winner : null;
         const end = gameState.end ? gameState.end : false;
         this.idOfMyGame = gameState.game.id;
@@ -19,13 +141,37 @@ const GameRenderer = {
 
         if (!gameState || !gameState.game) return;
 
+
+        //put the good class at the beginning of the game to avoid bug of render on the first turn
+        if(gameState.turnNumber == 0 || gameState.turnNumber == 1){
+            if(this.roomId){
+                if(this.playerOnlineId == 1){
+                    document.getElementById('board-container').classList.add('player-one');
+                }else{
+                    document.getElementById('board-container').classList.remove('player-one');
+                }
+            }
+            else{
+                if(this.currentPlayerId == 1){
+                    console.log("je suis le player 1");
+                    document.getElementById('board-container').classList.add('player-one');
+                }else{
+                    document.getElementById('board-container').classList.remove('player-one');
+                    console.log("je suis le player 2");
+                }
+            }
+        }
+
         // update player id
         this.currentPlayerId = gameState.currentPlayer.id;
 
+
         const boardContainer = document.getElementById('board-container');
         boardContainer.innerHTML = ''; 
-
+        
         const grid = gameState.game.board.board;
+
+        
 
         for (let y = 0; y < grid.length; y++) {
             for (let x = 0; x < grid[y].length; x++) {
@@ -130,12 +276,29 @@ const GameRenderer = {
                         caseElement.classList.remove("laser-path");
                     }     
                 }
-            },300);
+            },500);
+            if(this.roomId){
+            if(this.currentPlayerId == 2){
+                document.getElementById('board-container').classList.add('player-two');
+            }
         }
-        const turnText = document.getElementById('player-turn');
-        if(turnText && gameState.currentPlayer) {
-            turnText.innerText = `Turn: ${gameState.currentPlayer.name}`;
+        else{
+            if(this.currentPlayerId == 1){
+                console.log("je suis le player 1");
+                document.getElementById('board-container').classList.add('player-one');
+            }else{
+                document.getElementById('board-container').classList.remove('player-one');
+                console.log("je suis le player 2");
+            }
         }
+        }
+        this.updateTurnDisplay({
+            currentPlayer: gameState.currentPlayer,
+            playerTimers: gameState.playerTimers,
+            player1: gameState.game.player1,
+            player2: gameState.game.player2,
+        });
+        this.startLocalTimer(gameState.game.id);
         
         this.setupButtons();
         const pieceOnReservePlayer1 = gameState.game.pieces.filter(p => p.onBoard == false && p.ownerId == 1);
@@ -159,6 +322,10 @@ const GameRenderer = {
                 if (orientation === "E") rotation = 90;
                 else if (orientation === "S") rotation = 180;
                 else if (orientation === "W") rotation = 270;
+
+                if(this.currentPlayerId == 1){
+                    rotation = rotation +180;
+                }
                 pieceElement.style.transform = `rotate(${rotation}deg)`;
                 pieceElement.style.transform = `rotate(${rotation}deg)`;
                 if(this.selectedReservePiece)console.log("seleceted reserverve piece", this.selectedReservePiece.id == pieceOnReservePlayer1[i].id);
@@ -186,23 +353,23 @@ const GameRenderer = {
                         
                     }
                 });
-                pieceElement.addEventListener('dblclick', async () => {
-                    if(pieceOnReservePlayer1[i].ownerId == this.currentPlayerId){
-                        this.selectedReservePiece = pieceOnReservePlayer1[i];
-                        console.log("Selected reserve piece ID:", this.selectedReservePiece.id);
-                        this.selected = null;
-                        pieceElement.classList.add('selected-piece');
-                        const  result = await API.send('makeMoove', {
-                            gameId:this.idOfMyGame,
-                            piece: this.selectedReservePiece.id,
-                            moove: "ROTATE_RIGHT",
-                            x: null,
-                            y: null
-                        }
-                    );
-                    if (result) this.render(result);
-                    }
-                });
+                //pieceElement.addEventListener('dblclick', async () => {
+                //    if(pieceOnReservePlayer1[i].ownerId == this.currentPlayerId){
+                //        this.selectedReservePiece = pieceOnReservePlayer1[i];
+                //        console.log("Selected reserve piece ID:", this.selectedReservePiece.id);
+                //        this.selected = null;
+                //        pieceElement.classList.add('selected-piece');
+                //        const  result = await API.send('makeMoove', {
+                //            gameId:this.idOfMyGame,
+                //            piece: this.selectedReservePiece.id,
+                //            moove: "ROTATE_RIGHT",
+                //            x: null,
+                //            y: null
+                //        }
+                //    );
+                //    if (result) this.render(result);
+                //    }
+                //});
             }
         }
 
@@ -295,22 +462,23 @@ const GameRenderer = {
             message.innerText = `${winner.name} has won the game!`;
             modal.classList.remove('hidden');
         }
-        
+
     },
 
     setupButtons: function() {
         const header = document.querySelector('.game-header');
-        if (!header) return;
+        const commandDeck = document.getElementById('command-deck') || header;
+        if (!header || !commandDeck) return;
 
         let btnEnd = document.getElementById('btn-end-turn');
         if (!btnEnd) {
             btnEnd = document.createElement('button');
             btnEnd.id = 'btn-end-turn';
             btnEnd.innerText = "FIRE LASER (End Turn)";
-            btnEnd.className = "primary-btn";
-            btnEnd.style.marginLeft = "20px";
-            header.appendChild(btnEnd);
+            btnEnd.className = "starketh-btn btn-fire";
+            commandDeck.appendChild(btnEnd);
         }
+        btnEnd.className = "starketh-btn btn-fire";
         btnEnd.onclick = async () => {
             if(this.roomId){
                     SocketClient.endTurn(
@@ -334,11 +502,11 @@ const GameRenderer = {
             btnUndo = document.createElement('button');
             btnUndo.id = 'btn-undo';
             btnUndo.innerText = "UNDO MOVE";
-            btnUndo.className = "secondary-btn"; 
-            btnUndo.style.marginLeft = "10px";
-            btnUndo.style.backgroundColor = "#ff9800";
-            header.appendChild(btnUndo);
+            btnUndo.className = "starketh-btn btn-undo";
+            commandDeck.appendChild(btnUndo);
         }
+        btnUndo.className = "starketh-btn btn-undo";
+        btnUndo.style.backgroundColor = "";
         btnUndo.onclick = async () => {
             console.log("Undoing last move...");
             if(this.roomId){
@@ -424,9 +592,9 @@ const GameRenderer = {
                     SocketClient.makeMove(
                         this.roomId,
                         this.selectedReservePiece.id,
-                        "ROTATE_LEFT",
-                        null,
-                        null,
+                        "PUT",
+                        x,
+                        y,
                     );
                 }else{
                     const result = await API.send('makeMoove', {
@@ -573,5 +741,6 @@ const GameRenderer = {
                 }
             }
     },
+    
 
 };
