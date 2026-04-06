@@ -561,6 +561,11 @@ addListener('btn-close-friends-panel', () => {
     document.getElementById('friends-panel').classList.remove('open');
 });
 
+addListener('btn-back-friends', () => {
+    document.getElementById('friends-panel').classList.remove('open');
+    document.getElementById('side-menu').classList.add('open');
+});
+
 addListener('btn-statistics', () => {
     openStatisticsPanel();
 });
