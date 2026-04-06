@@ -30,6 +30,14 @@
     const tooltipOffsetY = 22;
     let listenersBound = false;
 
+    const titleRewardByAchievement = {
+        awakening: 'force_sensitive',
+        first_strike: 'first_striker',
+        cantina_patron: 'the_cantina_patron',
+        rebel_alliance: 'rebel_scum',
+        holo_net_broadcaster: 'galactic_voice'
+    };
+
     function getElement(id) {
         return document.getElementById(id);
     }
@@ -108,8 +116,67 @@
         tooltip.setAttribute('aria-hidden', 'true');
     }
 
+    function getTitleReward(achievementId) {
+        const titleId = titleRewardByAchievement[achievementId];
+        if (!titleId || !window.TitleUI || typeof window.TitleUI.get !== 'function') return null;
+        return window.TitleUI.get(titleId);
+    }
+
+    async function equipTitle(titleId, button) {
+        if (!window.currentAccessToken) return;
+
+        const originalText = button ? button.textContent : '';
+        if (button) {
+            button.disabled = true;
+            button.textContent = 'EQUIPPING';
+        }
+
+        try {
+            const response = await fetch('/api/auth/equip-title', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${window.currentAccessToken}`
+                },
+                credentials: 'include',
+                body: JSON.stringify({ titleId })
+            });
+
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.error || 'Unable to equip title');
+            }
+
+            window.currentTitleId = data.equippedTitleId || titleId;
+            if (typeof Auth !== 'undefined' && typeof Auth.updateUI === 'function') {
+                Auth.updateUI();
+            }
+            renderAchievements();
+
+            const leaderboardPanel = document.getElementById('leaderboard-panel');
+            if (
+                leaderboardPanel &&
+                leaderboardPanel.classList.contains('open') &&
+                typeof openLeaderboardPanel === 'function'
+            ) {
+                openLeaderboardPanel();
+            }
+        } catch (err) {
+            console.error('[ACHIEVEMENTS] Failed to equip title:', err);
+            if (button) {
+                button.textContent = 'FAILED';
+                window.setTimeout(() => {
+                    button.textContent = originalText || 'EQUIP';
+                    button.disabled = false;
+                }, 1200);
+            }
+        }
+    }
+
     function createAchievementItem(achievement) {
         const unlocked = isAchievementUnlocked(achievement.id);
+        const titleReward = getTitleReward(achievement.id);
+        const isEquippedTitle = !!(titleReward && window.currentTitleId === titleReward.id);
         const item = document.createElement('div');
         item.className = `achievement-card ${unlocked ? 'unlocked' : 'locked'}`;
         item.tabIndex = 0;
@@ -148,6 +215,29 @@
 
         copy.appendChild(title);
         copy.appendChild(status);
+
+        if (unlocked && titleReward) {
+            const titleRewardRow = document.createElement('div');
+            titleRewardRow.className = 'achievement-title-reward';
+
+            const rewardBadge = window.TitleUI.createBadge(titleReward.id, 'title-badge--achievement');
+            if (rewardBadge) titleRewardRow.appendChild(rewardBadge);
+
+            const equipButton = document.createElement('button');
+            equipButton.type = 'button';
+            equipButton.className = 'achievement-equip-btn';
+            equipButton.textContent = isEquippedTitle ? 'EQUIPPED' : 'EQUIP';
+            equipButton.disabled = isEquippedTitle;
+            equipButton.classList.toggle('is-equipped', isEquippedTitle);
+            equipButton.addEventListener('click', (event) => {
+                event.stopPropagation();
+                hideTooltip();
+                equipTitle(titleReward.id, equipButton);
+            });
+
+            titleRewardRow.appendChild(equipButton);
+            copy.appendChild(titleRewardRow);
+        }
 
         item.appendChild(iconSlot);
         item.appendChild(copy);

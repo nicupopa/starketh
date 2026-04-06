@@ -4,6 +4,7 @@ window.currentAccessToken = null;
 window.currentUser = null;
 window.currentAchievements = [];
 window.currentTier = null;
+window.currentTitleId = null;
 window.currentStats = {
     totalMatches: 0,
     wins: 0,
@@ -102,6 +103,7 @@ const Auth = {
                 window.currentAchievements = data.achievements || [];
                 window.currentElo = data.elo ?? 1000;
                 window.currentTier = data.tier || 'Bronze';
+                window.currentTitleId = data.equippedTitleId || null;
                 window.currentStats = data.stats || {
                     totalMatches: 0,
                     wins: 0,
@@ -230,6 +232,7 @@ const Auth = {
                 window.currentAchievements = data.achievements || [];
                 window.currentElo = data.elo ?? 1000;
                 window.currentTier = data.tier || 'Bronze';
+                window.currentTitleId = data.equippedTitleId || null;
                 window.currentStats = data.stats || {
                     totalMatches: 0,
                     wins: 0,
@@ -268,6 +271,7 @@ const Auth = {
         window.currentUser = null;
         window.currentAchievements = [];
         window.currentTier = null;
+        window.currentTitleId = null;
         window.currentStats = {
             totalMatches: 0,
             wins: 0,
@@ -341,6 +345,7 @@ const Auth = {
         const loginBtn = document.getElementById('btn-top-login');
         const friendsBtn = document.getElementById('btn-open-friends');
         const statisticsBtn = document.getElementById('btn-statistics');
+        const leaderboardBtn = document.getElementById('btn-leaderboard');
         const achievementsBtn = document.getElementById('btn-open-achievements');
 
         if (pseudoElement) {
@@ -368,7 +373,11 @@ const Auth = {
         }
 
         if (sideUsernameElement) {
-            sideUsernameElement.innerText = username;
+            sideUsernameElement.textContent = username;
+            if (window.currentAccessToken && window.currentTitleId && window.TitleUI && typeof window.TitleUI.createBadge === 'function') {
+                const titleBadge = window.TitleUI.createBadge(window.currentTitleId, 'title-badge--profile');
+                if (titleBadge) sideUsernameElement.appendChild(titleBadge);
+            }
         }
 
         if (sideRankElement) {
@@ -387,12 +396,14 @@ const Auth = {
             if (loginBtn) loginBtn.style.display = "none";
             if (friendsBtn) friendsBtn.style.display = "block";
             if (statisticsBtn) statisticsBtn.style.display = "block";
+            if (leaderboardBtn) leaderboardBtn.style.display = "block";
             if (achievementsBtn) achievementsBtn.style.display = "block";
         } else {
             if (logoutBtn) logoutBtn.style.display = "none";
             if (loginBtn) loginBtn.style.display = "inline-block";
             if (friendsBtn) friendsBtn.style.display = "none";
             if (statisticsBtn) statisticsBtn.style.display = "none";
+            if (leaderboardBtn) leaderboardBtn.style.display = "none";
             if (achievementsBtn) achievementsBtn.style.display = "none";
         }
 

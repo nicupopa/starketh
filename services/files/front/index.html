@@ -332,6 +332,7 @@
         <div class="drawer-divider"></div>
         <button id="btn-open-friends" class="menu-btn ui-button">Friends</button>
         <button id="btn-statistics" class="menu-btn ui-button">Statistics</button>
+        <button id="btn-leaderboard" class="menu-btn ui-button">Leaderboard</button>
         <button id="btn-open-achievements" class="menu-btn ui-button">Achievements</button>
         <button id="btn-logout" class="btn-red-outline drawer-logout-btn" onclick="Auth.logout()">Logout</button>
     </div>
@@ -387,6 +388,13 @@
                 <span id="stat-highest-streak" class="statistics-value">0</span>
             </div>
         </div>
+    </div>
+
+    <div id="leaderboard-panel" class="side-panel">
+        <button id="btn-close-leaderboard-panel" class="close-btn">&times;</button>
+        <h2 class="panel-title">Galactic Leaderboard</h2>
+        <button id="btn-back-leaderboard" class="menu-btn ui-button">Back</button>
+        <div id="leaderboard-list" class="leaderboard-list" aria-live="polite"></div>
     </div>
 
     <div id="achievements-panel" class="side-panel">

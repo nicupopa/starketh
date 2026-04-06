@@ -80,6 +80,10 @@ function unlockAchievement(username, achievementId) {
     return callAuth('POST', '/internal/unlock-achievement', { username, achievementId });
 }
 
+function getPublicTitle(username) {
+    return callAuth('GET', `/internal/public-title?username=${encodeURIComponent(username)}`);
+}
+
 async function sendFriendRequest(fromPlayerId, fromUsername, toUsername) {
     if (!friendRequestsCol || !socialProfilesCol) throw new Error("Database not initialized");
 
@@ -159,10 +163,22 @@ async function getFriends(playerId, onlineUsers) {
     if (!socialProfilesCol) throw new Error("Database not initialized");
     const profile = await socialProfilesCol.findOne({ playerId });
     if (!profile) return [];
-    return (profile.friends || []).map(f => ({
-        username: f.username,
-        playerId: f.playerId,
-        online: onlineUsers.has(f.username)
+
+    return Promise.all((profile.friends || []).map(async (f) => {
+        let equippedTitleId = null;
+        try {
+            const title = await getPublicTitle(f.username);
+            equippedTitleId = title.equippedTitleId || null;
+        } catch (err) {
+            console.error(`[SOCIAL] Failed to fetch title for friend ${f.username}:`, err.message);
+        }
+
+        return {
+            username: f.username,
+            playerId: f.playerId,
+            online: onlineUsers.has(f.username),
+            equippedTitleId
+        };
     }));
 }
 
