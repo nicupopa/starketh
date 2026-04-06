@@ -10,6 +10,7 @@ const socketIdMatchPlayerId = new Map();
 const socketRoomMap = new Map();
 const roomMembers = new Map();
 const roomIdWithInterval = {};
+const allowedEmotes = new Set(['respect', 'taunt', 'panic', 'rage', 'mind_trick']);
 
 const onlineGameControler = new GameControler();
 
@@ -231,6 +232,22 @@ function init(io) {
             } else {
                 socket.emit('notAllow');
             }
+        });
+
+        socket.on('emitEmote', (roomId, emoteId) => {
+            const registeredRoomId = socketRoomMap.get(socket.id);
+            if (!registeredRoomId || registeredRoomId !== roomId) return;
+            if (!roomIdWithGame[roomId] || !allowedEmotes.has(emoteId)) return;
+
+            const senderPlayerId = socketIdMatchPlayerId.get(socket.id);
+            if (!senderPlayerId) return;
+
+            io.to(roomId).emit('emoteReceived', {
+                roomId,
+                emoteId,
+                senderUsername: socket.username || null,
+                senderPlayerId
+            });
         });
 
         socket.on('joinChallenge', (challengeRoomId, userName) => {

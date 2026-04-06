@@ -13,7 +13,8 @@ const engineEventListeners = {
     matchAbandoned: [],
     eloUpdate: [],
     playerTimerUpdated: [],
-    notAllow: []
+    notAllow: [],
+    emoteReceived: []
 };
 
 function attachEngineListeners() {
@@ -158,6 +159,13 @@ function undo(roomId) {
     }
     console.log("undo send");
     socketEngine.emit("undo", roomId);
+}
+
+function emitEmote(roomId, emoteId) {
+    if (!socketEngine) {
+        throw new Error("socketEngine is null so not connect");
+    }
+    emitToEngineWhenConnected("emitEmote", roomId, emoteId);
 }
 
 function onMoveDone(cb) {
@@ -347,6 +355,10 @@ function onNotAllow(cb) {
     registerEngineListener("notAllow", cb);
 }
 
+function onEmoteReceived(cb) {
+    registerEngineListener("emoteReceived", cb);
+}
+
 function disconnectAll() {
     disconnectEngine();
     disconnectFromChat();
@@ -390,6 +402,8 @@ window.SocketClient = {
     onEloUpdate,
     onPlayerTimerUpdated,
     onNotAllow,
+    emitEmote,
+    onEmoteReceived,
     disconnectAll
 };
 
