@@ -52,19 +52,32 @@
 }
 
 .game-move-error-banner {
-    position: absolute;
-    left: 0;
-    top: 0;
-    transform: translateX(-50%);
-    z-index: 30;
-    width: min(90vw, 720px);
-    pointer-events: none;
-    color: #ff5d6c;
+    position: fixed !important;
+    left: 50% !important;
+    top: 92px !important;
+    transform: translateX(-50%) !important;
+    z-index: 9999 !important;
+    width: min(86vw, 620px);
+    box-sizing: border-box;
+    pointer-events: none !important;
+    padding: 10px 16px;
+    border: 1px solid rgba(255, 176, 0, 0.9);
+    border-radius: 6px;
+    background: rgba(20, 5, 5, 0.85);
+    color: #FFE81F;
     font-family: "Courier New", monospace;
-    font-size: 15px;
-    font-weight: bold;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
     text-align: center;
-    text-shadow: 0 0 10px rgba(120, 0, 0, 0.65);
+    text-transform: uppercase;
+    text-shadow: 0 0 10px rgba(255, 176, 0, 0.75);
+    box-shadow:
+        0 0 16px rgba(255, 71, 87, 0.58),
+        0 0 34px rgba(255, 176, 0, 0.28),
+        inset 0 0 16px rgba(255, 71, 87, 0.24);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
 }
 
 .player-timer-card {
