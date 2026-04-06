@@ -332,6 +332,7 @@ const Auth = {
         const loginBtn = document.getElementById('btn-top-login');
         const friendsBtn = document.getElementById('btn-open-friends');
         const statisticsBtn = document.getElementById('btn-statistics');
+        const leaderboardBtn = document.getElementById('btn-leaderboard');
         const achievementsBtn = document.getElementById('btn-open-achievements');
         
         if (pseudoElement) {
@@ -378,12 +379,14 @@ const Auth = {
             if (loginBtn) loginBtn.style.display = "none";
             if (friendsBtn) friendsBtn.style.display = "block";
             if (statisticsBtn) statisticsBtn.style.display = "block";
+            if (leaderboardBtn) leaderboardBtn.style.display = "block";
             if (achievementsBtn) achievementsBtn.style.display = "block";
         } else {
             if (logoutBtn) logoutBtn.style.display = "none";
             if (loginBtn) loginBtn.style.display = "inline-block";
             if (friendsBtn) friendsBtn.style.display = "none";
             if (statisticsBtn) statisticsBtn.style.display = "none";
+            if (leaderboardBtn) leaderboardBtn.style.display = "none";
             if (achievementsBtn) achievementsBtn.style.display = "none";
         }
 

@@ -413,6 +413,31 @@ async function searchUsers(query, callerUsername) {
     return results.filter((u) => u.username !== callerUsername);
 }
 
+async function getTopPlayers(limit = 50) {
+    if (!usersCollection) throw new Error('Database not initialized');
+
+    const parsedLimit = Number.parseInt(limit, 10);
+    const safeLimit = Math.min(Math.max(Number.isFinite(parsedLimit) ? parsedLimit : 50, 1), 50);
+
+    const players = await usersCollection
+        .find(
+            {},
+            { projection: { username: 1, elo: 1, tier: 1, _id: 0 } }
+        )
+        .sort({ elo: -1, username: 1 })
+        .limit(safeLimit)
+        .toArray();
+
+    return players.map((player) => {
+        const elo = player.elo ?? 1000;
+        return {
+            username: player.username,
+            elo,
+            tier: player.tier ?? getTier(elo)
+        };
+    });
+}
+
 async function getUserByUsername(username) {
     if (!usersCollection) throw new Error('Database not initialized');
     const user = await usersCollection.findOne({ username }, { projection: { username: 1, playerId: 1, _id: 0 } });
@@ -569,6 +594,7 @@ module.exports = {
     getSecurityQuestion,
     resetPassword,
     searchUsers,
+    getTopPlayers,
     getUserByUsername,
     saveGameResult,
     applyAbandonmentCompensation,

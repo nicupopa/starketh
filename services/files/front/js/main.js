@@ -243,6 +243,7 @@ if (_chatForm) _chatForm.addEventListener('submit', (e) => ChatHub.handleSubmit(
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && ChatHub.isOpen) ChatHub.close();
     if (e.key === 'Escape') closeStatisticsPanel();
+    if (e.key === 'Escape') closeLeaderboardPanel();
 });
 
 
@@ -342,9 +343,11 @@ function openStatisticsPanel() {
     const sideMenu = document.getElementById('side-menu');
     const friendsPanel = document.getElementById('friends-panel');
     const achievementsPanel = document.getElementById('achievements-panel');
+    const leaderboardPanel = document.getElementById('leaderboard-panel');
 
     if (friendsPanel) friendsPanel.classList.remove('open');
     if (achievementsPanel) achievementsPanel.classList.remove('open');
+    if (leaderboardPanel) leaderboardPanel.classList.remove('open');
     if (sideMenu) sideMenu.classList.remove('open');
     if (panel) panel.classList.add('open');
 }
@@ -357,6 +360,107 @@ function closeStatisticsPanel() {
 function backToProfileFromStatistics() {
     const sideMenu = document.getElementById('side-menu');
     closeStatisticsPanel();
+    if (sideMenu) sideMenu.classList.add('open');
+}
+
+async function fetchLeaderboard() {
+    const response = await fetch('/api/auth/leaderboard?limit=50', {
+        method: 'GET',
+        credentials: 'include'
+    });
+
+    if (!response.ok) {
+        throw new Error('Unable to load leaderboard');
+    }
+
+    const data = await response.json();
+    return Array.isArray(data) ? data : (data.players || []);
+}
+
+function renderLeaderboard(players) {
+    const list = document.getElementById('leaderboard-list');
+    if (!list) return;
+
+    list.innerHTML = '';
+
+    if (!Array.isArray(players) || players.length === 0) {
+        const emptyRow = document.createElement('div');
+        emptyRow.className = 'leaderboard-empty';
+        emptyRow.textContent = 'No ranked pilots found yet.';
+        list.appendChild(emptyRow);
+        return;
+    }
+
+    players.forEach((player, index) => {
+        const rank = index + 1;
+        const elo = player.elo ?? 1000;
+        const tier = player.tier || 'Bronze';
+
+        const row = document.createElement('div');
+        row.className = 'leaderboard-row';
+        if (rank <= 3) row.classList.add(`rank-${rank}`);
+        if (player.username === window.currentUser) row.classList.add('leaderboard-me');
+
+        const rankCell = document.createElement('span');
+        rankCell.className = 'leaderboard-rank';
+        rankCell.textContent = `#${rank}`;
+
+        const identity = document.createElement('div');
+        identity.className = 'leaderboard-identity';
+
+        const username = document.createElement('span');
+        username.className = 'leaderboard-username';
+        username.textContent = player.username || 'Unknown Pilot';
+
+        const tierLabel = document.createElement('span');
+        tierLabel.className = 'leaderboard-tier';
+        tierLabel.textContent = tier;
+
+        identity.appendChild(username);
+        identity.appendChild(tierLabel);
+
+        const eloCell = document.createElement('span');
+        eloCell.className = 'leaderboard-elo';
+        eloCell.textContent = `${elo} ELO`;
+
+        row.appendChild(rankCell);
+        row.appendChild(identity);
+        row.appendChild(eloCell);
+        list.appendChild(row);
+    });
+}
+
+async function openLeaderboardPanel() {
+    const panel = document.getElementById('leaderboard-panel');
+    const sideMenu = document.getElementById('side-menu');
+    const friendsPanel = document.getElementById('friends-panel');
+    const achievementsPanel = document.getElementById('achievements-panel');
+    const list = document.getElementById('leaderboard-list');
+
+    if (friendsPanel) friendsPanel.classList.remove('open');
+    if (achievementsPanel) achievementsPanel.classList.remove('open');
+    closeStatisticsPanel();
+    if (sideMenu) sideMenu.classList.remove('open');
+    if (panel) panel.classList.add('open');
+    if (list) list.innerHTML = '<div class="leaderboard-empty">Scanning the Holonet...</div>';
+
+    try {
+        const players = await fetchLeaderboard();
+        renderLeaderboard(players);
+    } catch (err) {
+        console.error('[LEADERBOARD] Failed to load:', err);
+        if (list) list.innerHTML = '<div class="leaderboard-empty leaderboard-error">Leaderboard temporarily unavailable.</div>';
+    }
+}
+
+function closeLeaderboardPanel() {
+    const panel = document.getElementById('leaderboard-panel');
+    if (panel) panel.classList.remove('open');
+}
+
+function backToProfileFromLeaderboard() {
+    const sideMenu = document.getElementById('side-menu');
+    closeLeaderboardPanel();
     if (sideMenu) sideMenu.classList.add('open');
 }
 
@@ -475,6 +579,7 @@ function showScreen(name) {
     const achievementsPanel = document.getElementById('achievements-panel');
     if (achievementsPanel) achievementsPanel.classList.remove('open');
     closeStatisticsPanel();
+    closeLeaderboardPanel();
     if (window.AchievementsUI && typeof window.AchievementsUI.hideTooltip === 'function') {
         window.AchievementsUI.hideTooltip();
     }
@@ -540,6 +645,7 @@ addListener('user-profile-pic', () => {
     const achievementsPanel = document.getElementById('achievements-panel');
     if (achievementsPanel) achievementsPanel.classList.remove('open');
     closeStatisticsPanel();
+    closeLeaderboardPanel();
     document.getElementById('side-menu').classList.add('open');
 });
 
@@ -552,6 +658,7 @@ addListener('btn-open-friends', () => {
     const achievementsPanel = document.getElementById('achievements-panel');
     if (achievementsPanel) achievementsPanel.classList.remove('open');
     closeStatisticsPanel();
+    closeLeaderboardPanel();
     document.getElementById('friends-panel').classList.add('open');
     document.getElementById('side-menu').classList.remove('open');
     if (window.currentAccessToken) loadSocialData();
@@ -578,8 +685,21 @@ addListener('btn-back-statistics', () => {
     backToProfileFromStatistics();
 });
 
+addListener('btn-leaderboard', () => {
+    openLeaderboardPanel();
+});
+
+addListener('btn-close-leaderboard-panel', () => {
+    closeLeaderboardPanel();
+});
+
+addListener('btn-back-leaderboard', () => {
+    backToProfileFromLeaderboard();
+});
+
 addListener('btn-open-achievements', () => {
     closeStatisticsPanel();
+    closeLeaderboardPanel();
     document.getElementById('achievements-panel').classList.add('open');
     document.getElementById('side-menu').classList.remove('open');
     if (window.AchievementsUI && typeof window.AchievementsUI.render === 'function') {

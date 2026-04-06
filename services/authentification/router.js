@@ -75,6 +75,14 @@ async function handleRequest(req, res, body) {
             res.end(JSON.stringify(result));
         }
 
+        // LEADERBOARD
+        else if (req.url.startsWith('/leaderboard') && req.method === 'GET') {
+            const params = new URLSearchParams(req.url.split('?')[1] || '');
+            const result = await logic.getTopPlayers(params.get('limit') || 50);
+            res.writeHead(200);
+            res.end(JSON.stringify({ players: result }));
+        }
+
         // INTERNAL ROUTES (NOT EXPOSED BY GWAY)
 
         // SEARCH USERS
