@@ -419,7 +419,34 @@ function ensureGameSocketUIListeners() {
             SocketClient.disconnectEngine();
         }
 
+        currentRoomId = null;
         showAbandonmentPrompt(compensation || 1);
+    });
+
+    SocketClient.onPlayerDisconnect((gameState) => {
+        GameRenderer.render(gameState, currentRoomId);
+        currentRoomId = null;
+        if (window.SocketClient && typeof SocketClient.disconnectEngine === 'function') {
+            SocketClient.disconnectEngine();
+        }
+        showScreen('menu');
+    });
+
+    SocketClient.onPlayerTimerUpdated((timerData) => {
+        if (timerData.gameState && (timerData.gameState.end || timerData.gameState.winner)) {
+            GameRenderer.render(timerData.gameState, timerData.roomId);
+            return;
+        }
+
+        GameRenderer.updateTurnDisplay({
+            ...timerData,
+            player1: timerData.gameState?.game?.player1,
+            player2: timerData.gameState?.game?.player2,
+        });
+    });
+
+    SocketClient.onNotAllow(() => {
+        console.warn('Move rejected by engine: not your turn or invalid online state.');
     });
 }
 
@@ -462,6 +489,10 @@ function showScreen(name) {
     Object.values(screens).forEach(screen => {
         if (screen) screen.classList.add('hidden');
     });
+
+    if (name !== 'game' && window.GameRenderer && typeof GameRenderer.stopLocalTimer === 'function') {
+        GameRenderer.stopLocalTimer();
+    }
 
     if (screens[name]) {
         screens[name].classList.remove('hidden');

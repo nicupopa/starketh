@@ -25,6 +25,9 @@ class GameControler{
 
     getGameState(id){
         const result = this.allGame[id];
+        if (result) {
+            result.syncPlayerTimers();
+        }
         return result;
     }
 
@@ -84,6 +87,7 @@ class GameControler{
     makeMove(piece, moove,x,y,id, playerId,gameState = null) {
         console.log("gamestate if online equal to ",gameState);
         var game = gameState? gameState: this.getGameState(id);
+        game.syncPlayerTimers();
         game.makeMove(piece,moove,x,y);
         //to make sure we have the update game but as a pointer it should do it alone
         //if not online game we store there
@@ -93,12 +97,14 @@ class GameControler{
     }
 
     getCurrentPlayer(gameState){
+        gameState.syncPlayerTimers();
         return gameState.getCurrentPlayer();
     }
 
 
     undoLastMove(id,gameState){
         var game = gameState?gameState : this.getGameState(id);
+        game.syncPlayerTimers();
         game.undoLastMove();
         return game;
     }
@@ -149,6 +155,16 @@ class GameControler{
 
     endTurn(id, gamestate = null) {
         const game = gamestate ?? this.getGameState(id);
+        game.syncPlayerTimers();
+
+        if (game.isEnd() || game.getWinner()) {
+            return {
+                gameState: game,
+                laserPath: [],
+                removedPiece: null,
+            };
+        }
+
         const result = game.endTurn();
 
         if (!result) {

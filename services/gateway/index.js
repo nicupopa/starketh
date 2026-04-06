@@ -33,12 +33,28 @@ io.of('/engine').on('connection',(socket) => {
     path: "/socket.io", // chemin normal côté backend
     transports: ["websocket"]
     });
+    const pendingEvents = [];
+
+    engineSocket.on("connect", () => {
+        while (pendingEvents.length > 0) {
+            const [event, args] = pendingEvents.shift();
+            engineSocket.emit(event, ...args);
+        }
+    });
+
+    engineSocket.on("connect_error", (err) => {
+        console.error("gateway could not connect to engine service:", err.message);
+    });
 
 
     //we only use it to emit things witout logic
     // relai client -> engine
     socket.onAny((event, ...args) => {
-        engineSocket.emit(event, ...args);
+        if (engineSocket.connected) {
+            engineSocket.emit(event, ...args);
+            return;
+        }
+        pendingEvents.push([event, args]);
     });
 
   // relai engine -> client

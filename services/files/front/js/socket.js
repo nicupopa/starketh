@@ -11,7 +11,9 @@ const engineEventListeners = {
     undoDone: [],
     playerDisconnected: [],
     matchAbandoned: [],
-    eloUpdate: []
+    eloUpdate: [],
+    playerTimerUpdated: [],
+    notAllow: []
 };
 
 function attachEngineListeners() {
@@ -139,7 +141,7 @@ function makeMove(roomId, pieceId, move, x, y) {
         throw new Error("socketEngine is null so not connect");
     }
     console.log("moveOnlineSend", move);
-    socketEngine.emit("makeMove", roomId, pieceId, move, x, y, window.currentAccessToken);
+    socketEngine.emit("makeMove", roomId, pieceId, move, x, y);
 }
 
 function endTurn(roomId) {
@@ -147,7 +149,7 @@ function endTurn(roomId) {
         throw new Error("socketEngine is null so not connect");
     }
     console.log("end turn send");
-    socketEngine.emit("endTurn", roomId, window.currentAccessToken);
+    socketEngine.emit("endTurn", roomId);
 }
 
 function undo(roomId) {
@@ -155,7 +157,7 @@ function undo(roomId) {
         throw new Error("socketEngine is null so not connect");
     }
     console.log("undo send");
-    socketEngine.emit("undo", roomId, window.currentAccessToken);
+    socketEngine.emit("undo", roomId);
 }
 
 function onMoveDone(cb) {
@@ -337,6 +339,14 @@ function onEloUpdate(cb) {
     registerEngineListener("eloUpdate", cb);
 }
 
+function onPlayerTimerUpdated(cb) {
+    registerEngineListener("playerTimerUpdated", cb);
+}
+
+function onNotAllow(cb) {
+    registerEngineListener("notAllow", cb);
+}
+
 function disconnectAll() {
     disconnectEngine();
     disconnectFromChat();
@@ -378,6 +388,8 @@ window.SocketClient = {
     onNewNotification,
     readNotification,
     onEloUpdate,
+    onPlayerTimerUpdated,
+    onNotAllow,
     disconnectAll
 };
 

@@ -9,6 +9,7 @@ const roomIdWithGame = {};
 const socketIdMatchPlayerId = new Map();
 const socketRoomMap = new Map();
 const roomMembers = new Map();
+const roomIdWithInterval = {};
 
 const onlineGameControler = new GameControler();
 
@@ -31,10 +32,14 @@ function clearSocketState(socketId) {
 }
 
 function cleanupRoom(roomId) {
+    stopRoomTimer(roomId);
     const members = roomMembers.get(roomId);
     if (members) {
         for (const [memberSocketId, member] of members.entries()) {
             clearSocketState(memberSocketId);
+            if (member.socket?.data) {
+                member.socket.data.currentGameRoomId = null;
+            }
             try {
                 member.socket.leave(roomId);
             } catch (err) {
@@ -95,6 +100,52 @@ async function handleMatchAbandonment(socket) {
     cleanupRoom(roomId);
 }
 
+function emitPlayerTimer(io, roomId) {
+    const gameState = roomIdWithGame[roomId];
+    if (!gameState) {
+        return;
+    }
+
+    gameState.syncPlayerTimers();
+    io.to(roomId).emit("playerTimerUpdated", {
+        roomId,
+        currentPlayer: gameState.getCurrentPlayer(),
+        playerTimers: gameState.playerTimers,
+        gameState,
+    });
+}
+
+function stopRoomTimer(roomId) {
+    if (roomIdWithInterval[roomId]) {
+        clearInterval(roomIdWithInterval[roomId]);
+        delete roomIdWithInterval[roomId];
+    }
+}
+
+function startRoomTimer(io, roomId) {
+    stopRoomTimer(roomId);
+    emitPlayerTimer(io, roomId);
+
+    roomIdWithInterval[roomId] = setInterval(() => {
+        const gameState = roomIdWithGame[roomId];
+        if (!gameState) {
+            stopRoomTimer(roomId);
+            return;
+        }
+
+        emitPlayerTimer(io, roomId);
+
+        if (gameState.isEnd() || gameState.getWinner()) {
+            io.to(roomId).emit('turnEnd', {
+                gameState,
+                laserPath: [],
+                removedPiece: null,
+            });
+            stopRoomTimer(roomId);
+        }
+    }, 1000);
+}
+
 function init(io) {
     io.on('connection', (socket) => {
         console.log('[ENGINE] connection with socket', socket.id);
@@ -112,8 +163,10 @@ function init(io) {
                 registerPlayerInRoom(roomId, socket, userName, 2);
 
                 roomIdWithGame[roomId] = gamestate;
+                waiting.data.currentGameRoomId = roomId;
+                socket.data.currentGameRoomId = roomId;
                 io.to(roomId).emit('matchFound', { gamestate, roomId });
-
+                startRoomTimer(io, roomId);
                 waiting = null;
                 waitingUserName = null;
                 return;
@@ -196,13 +249,17 @@ function init(io) {
                 registerPlayerInRoom(roomId, socket, userName, 2);
 
                 roomIdWithGame[roomId] = gamestate;
+                first.socket.data.currentGameRoomId = roomId;
+                socket.data.currentGameRoomId = roomId;
                 console.log(`[CHALLENGE] Game created for room ${roomId}: ${first.userName} vs ${userName}`);
                 io.to(roomId).emit('matchFound', { gamestate, roomId });
+                startRoomTimer(io, roomId);
                 return;
+            } else {
+                // if first player —> wait for opponent
+                pendingChallengeRooms.set(challengeRoomId, { socket, userName });
+                console.log(`[CHALLENGE] ${userName} waiting in room ${challengeRoomId}`);
             }
-
-            pendingChallengeRooms.set(challengeRoomId, { socket, userName });
-            console.log(`[CHALLENGE] ${userName} waiting in room ${challengeRoomId}`);
         });
 
         socket.on('authenticateSocket', (username) => {
@@ -217,6 +274,7 @@ function init(io) {
             if (waiting && waiting.id === socket.id) {
                 waiting = null;
                 waitingUserName = null;
+                return;
             }
 
             for (const [challengeRoomId, data] of pendingChallengeRooms.entries()) {
@@ -236,4 +294,7 @@ function init(io) {
     });
 }
 
-module.exports = { init, onlineUsers };
+
+
+
+module.exports = { init, onlineUsers }

@@ -42,7 +42,7 @@ const Auth = {
         document.getElementById('login-form').style.display = 'none';
         document.getElementById('register-form').style.display = 'none';
         document.getElementById('recovery-form').style.display = 'none';
-        
+
         if (screen === 'register') {
             document.getElementById('register-form').style.display = 'block';
         } else if (screen === 'recovery') {
@@ -62,12 +62,21 @@ const Auth = {
             return;
         }
 
+        // if  logged in verify with the backend
+        //const response = await API.send('playOnline');
+        console.log("clicker pour jouer online");
         SocketClient.connectEngine();
-        if (typeof ensureGameSocketUIListeners === 'function') {
-            ensureGameSocketUIListeners();
-        }
+        console.log("username");
         SocketClient.findMatch();
         showScreen('waiting');
+
+
+        //if (response && response.message) {
+        //    alert(response.message);
+        //} else {
+        //    alert("Session expired. Please log in again.");
+        //    this.logout();
+        //}
     },
 
     login: async function() {
@@ -160,14 +169,14 @@ const Auth = {
             if (response.ok) {
                 document.getElementById('rec-step-1').style.display = 'none';
                 document.getElementById('rec-step-2').style.display = 'block';
-                
+
                 const questions = {
                     "pet": "What was the name of your first pet?",
                     "city": "In what city were you born?",
                     "school": "What was the name of your first school?",
                     "hero": "Who was your childhood hero?"
                 };
-                
+
                 document.getElementById('rec-display-question').innerText = questions[data.question] || data.question;
                 errorMsg.innerText = "";
             } else {
@@ -246,12 +255,12 @@ const Auth = {
         this.renewalTimer = setInterval(async () => {
             console.log("[AUTH] Performing scheduled refresh...");
             await this.checkAndRenew();
-        }, 50 * 60 * 1000); 
+        }, 50 * 60 * 1000);
     },
 
     logout: async function() {
         if (this.renewalTimer) clearInterval(this.renewalTimer);
-        
+
         // call backend
         await fetch(this.logoutUrl, { method: 'POST', credentials: 'include' });
 
@@ -275,7 +284,7 @@ const Auth = {
             SocialSocket.disconnect();
         }
 
-        location.reload(); 
+        location.reload();
     },
 
     showGame: function() {
@@ -286,7 +295,7 @@ const Auth = {
         this.updateUI();
         if (window.currentAccessToken) {
             this.startRenewalLoop();
-            
+
             // connect engine socket when logged in
             //if (typeof SocketClient !== 'undefined') {
             //    SocketClient.connectBackground();
@@ -327,13 +336,13 @@ const Auth = {
         const sideProfileElement = document.getElementById('side-profile-pic');
         const sideUsernameElement = document.getElementById('side-username');
         const sideRankElement = document.getElementById('side-rank');
-        
+
         const logoutBtn = document.getElementById('btn-logout');
         const loginBtn = document.getElementById('btn-top-login');
         const friendsBtn = document.getElementById('btn-open-friends');
         const statisticsBtn = document.getElementById('btn-statistics');
         const achievementsBtn = document.getElementById('btn-open-achievements');
-        
+
         if (pseudoElement) {
             pseudoElement.innerText = username;
         }
@@ -402,4 +411,4 @@ const Auth = {
     }
 };
 
-window.onload = function() { Auth.init(); };currentAccessToken
+window.onload = function() { Auth.init(); };

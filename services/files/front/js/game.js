@@ -6,6 +6,100 @@ const GameRenderer = {
     idOfMyGame:null,
     roomId:null,
     playerOnlineId:null,
+    localTimerIntervalId: null,
+    localTimerGameId: null,
+
+    formatTimer: function(seconds) {
+        const safeSeconds = Math.max(0, Number(seconds) || 0);
+        const minutes = String(Math.floor(safeSeconds / 60)).padStart(2, '0');
+        const remainingSeconds = String(safeSeconds % 60).padStart(2, '0');
+        return `${minutes}:${remainingSeconds}`;
+    },
+
+    updateTurnDisplay: function(data) {
+        const turnText = document.getElementById('player-turn');
+        const playerOneTimer = document.getElementById('player-one-timer');
+        const playerTwoTimer = document.getElementById('player-two-timer');
+        const playerOneName = document.getElementById('player-one-timer-name');
+        const playerTwoName = document.getElementById('player-two-timer-name');
+        if (!turnText) {
+            return;
+        }
+
+        const currentPlayer = data?.currentPlayer || null;
+        const playerTimers = data?.playerTimers || null;
+        const player1 = data?.player1 || null;
+        const player2 = data?.player2 || null;
+        if (!currentPlayer) {
+            turnText.innerText = 'Please wait...';
+            return;
+        }
+
+        turnText.innerText = `Turn: ${currentPlayer.name}`;
+
+        if (playerOneName) {
+            playerOneName.innerText = player1?.name || 'Player 1';
+        }
+        if (playerTwoName) {
+            playerTwoName.innerText = player2?.name || 'Player 2';
+        }
+
+        if (playerTimers) {
+            if (playerOneTimer) {
+                playerOneTimer.innerText = this.formatTimer(playerTimers[1]);
+            }
+            if (playerTwoTimer) {
+                playerTwoTimer.innerText = this.formatTimer(playerTimers[2]);
+            }
+        }
+    },
+
+    stopLocalTimer: function() {
+        if (this.localTimerIntervalId) {
+            clearInterval(this.localTimerIntervalId);
+            this.localTimerIntervalId = null;
+        }
+    },
+
+    startLocalTimer: function(gameId) {
+        if (this.roomId) {
+            this.stopLocalTimer();
+            this.localTimerGameId = null;
+            return;
+        }
+
+        if (this.localTimerGameId === gameId && this.localTimerIntervalId) {
+            return;
+        }
+
+        this.stopLocalTimer();
+        this.localTimerGameId = gameId;
+        this.localTimerIntervalId = setInterval(async () => {
+            if (!this.localTimerGameId || this.roomId) {
+                return;
+            }
+
+            const latestGameState = await API.send('getGameState', {
+                gameId: this.localTimerGameId,
+            });
+            if (!latestGameState || this.roomId || this.localTimerGameId !== latestGameState.game.id) {
+                return;
+            }
+
+            if (latestGameState.end || latestGameState.winner) {
+                this.render(latestGameState);
+                return;
+            }
+
+            this.currentPlayerId = latestGameState.currentPlayer.id;
+            this.updateTurnDisplay({
+                currentPlayer: latestGameState.currentPlayer,
+                playerTimers: latestGameState.playerTimers,
+                player1: latestGameState.game.player1,
+                player2: latestGameState.game.player2,
+            });
+        }, 1000);
+    },
 
     render: function(data,rId=null) {
         let gameState = data.gameState ? data.gameState : data;
@@ -185,10 +279,13 @@ const GameRenderer = {
             }
         }
         }
-        const turnText = document.getElementById('player-turn');
-        if(turnText && gameState.currentPlayer) {
-            turnText.innerText = `Turn: ${gameState.currentPlayer.name}`;
-        }
+        this.updateTurnDisplay({
+            currentPlayer: gameState.currentPlayer,
+            playerTimers: gameState.playerTimers,
+            player1: gameState.game.player1,
+            player2: gameState.game.player2,
+        });
+        this.startLocalTimer(gameState.game.id);
         
         this.setupButtons();
         const pieceOnReservePlayer1 = gameState.game.pieces.filter(p => p.onBoard == false && p.ownerId == 1);
@@ -481,9 +578,9 @@ const GameRenderer = {
                     SocketClient.makeMove(
                         this.roomId,
                         this.selectedReservePiece.id,
-                        "ROTATE_LEFT",
-                        null,
-                        null,
+                        "PUT",
+                        x,
+                        y,
                     );
                 }else{
                     const result = await API.send('makeMoove', {
