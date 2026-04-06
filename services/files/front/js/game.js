@@ -61,6 +61,19 @@ const GameRenderer = {
         }
     },
 
+    clearSelectionState: function() {
+        this.selected = null;
+        this.selectedReservePiece = null;
+
+        if (this.selectedReservePieceRepresentation) {
+            this.selectedReservePieceRepresentation.classList.remove('selected-piece');
+        }
+
+        this.selectedReservePieceRepresentation = null;
+        document.querySelectorAll('.case.selected').forEach((cell) => cell.classList.remove('selected'));
+        document.querySelectorAll('.selected-piece').forEach((piece) => piece.classList.remove('selected-piece'));
+    },
+
     startLocalTimer: function(gameId) {
         if (this.roomId) {
             this.stopLocalTimer();
@@ -462,7 +475,6 @@ const GameRenderer = {
             btnEnd.id = 'btn-end-turn';
             btnEnd.innerText = "FIRE LASER (End Turn)";
             btnEnd.className = "primary-btn";
-            btnEnd.style.marginLeft = "20px";
             header.appendChild(btnEnd);
         }
         btnEnd.onclick = async () => {
@@ -489,7 +501,6 @@ const GameRenderer = {
             btnUndo.id = 'btn-undo';
             btnUndo.innerText = "UNDO MOVE";
             btnUndo.className = "secondary-btn"; 
-            btnUndo.style.marginLeft = "10px";
             btnUndo.style.backgroundColor = "#ff9800";
             header.appendChild(btnUndo);
         }

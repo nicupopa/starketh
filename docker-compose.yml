@@ -18,6 +18,7 @@ services:
       - "8002" # only accessible inside the network
     environment:
       - DB_URI=mongodb://mongo:27017/starketh
+      - NOTIFICATION_URL=http://notification:8007
     depends_on:
       - mongo
     networks:
