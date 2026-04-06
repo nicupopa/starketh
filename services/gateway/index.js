@@ -45,6 +45,10 @@ io.of('/engine').on('connection',(socket) => {
     engineSocket.onAny((event, ...args) => {
         socket.emit(event, ...args);
   });
+
+    socket.on("disconnect", () => {
+        engineSocket.disconnect();
+    });
 })
 
 io.of('/globalChat').on('connection',(socket) => {
@@ -108,6 +112,10 @@ io.of('/social').on('connection',(socket) => {
         socket.emit(event, ...args);
   });
 
+    socket.on("disconnect", () => {
+        socialSocket.disconnect();
+    });
+
 
 });
 
@@ -123,6 +131,10 @@ io.of('/notification').on('connection',(socket) => {
     notificationSocket.onAny((event, ...args) => {
         socket.emit(event, ...args);
   });
+
+    socket.on("disconnect", () => {
+        notificationSocket.disconnect();
+    });
 });
 
 

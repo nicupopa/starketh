@@ -39,6 +39,11 @@ function connectSocialSocket() {
         SocialSocket._trigger('friendRequestAccepted', byUsername);
     });
 
+    socialSocket.on('achievementUnlocked', ({ achievementId }) => {
+        console.log(`[SocialSocket] Achievement unlocked: ${achievementId}`);
+        SocialSocket._trigger('achievementUnlocked', achievementId);
+    });
+
     // challenge events
     socialSocket.on('incomingChallenge', ({ fromUsername }) => {
         console.log(`[SocialSocket] Incoming challenge from ${fromUsername}`);
@@ -52,7 +57,6 @@ function connectSocialSocket() {
         // both players join room
         if (window.SocketClient) {
             SocketClient.connectEngine();
-            SocketClient.connectBackground();
             SocketClient.joinChallenge(challengeRoomId, window.currentUser);
         }
     });

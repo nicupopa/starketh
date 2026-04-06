@@ -8,6 +8,7 @@ const screens = {
     game: document.getElementById('game-window'),
     friends: document.getElementById('friend-window'),
     waiting: document.getElementById('waiting-screen'),
+    abandonment: document.getElementById('abandonment-screen'),
     settings: document.getElementById('settings-screen'),
 
 };
@@ -20,6 +21,7 @@ const ChatHub = {
     activeTab: 'global',
     friendTabs: [],
     MAX_FRIEND_TABS: 3,
+    scrollSupportReady: false,
 
     // helpers
     get hub() { return document.getElementById('chat-hub'); },
@@ -35,6 +37,7 @@ const ChatHub = {
         this.hub.classList.remove('hidden');
         this.switchTab(tabName || this.activeTab);
         this.ensureSocketListeners();
+        this.ensureScrollSupport();
         if (this.input) this.input.focus();
     },
 
@@ -174,6 +177,27 @@ const ChatHub = {
         });
     },
 
+    ensureScrollSupport() {
+        if (this.scrollSupportReady || !this.hub || !this.panes) return;
+        this.scrollSupportReady = true;
+
+        document.addEventListener('wheel', (event) => {
+            if (!this.isOpen) return;
+            if (!event.target.closest('#chat-hub')) return;
+
+            const activePane = this.panes.querySelector('.chat-pane.active');
+            if (!activePane) return;
+            if (activePane.scrollHeight <= activePane.clientHeight) return;
+
+            const maxScrollTop = activePane.scrollHeight - activePane.clientHeight;
+            const nextScrollTop = Math.max(0, Math.min(maxScrollTop, activePane.scrollTop + event.deltaY));
+            if (nextScrollTop === activePane.scrollTop) return;
+
+            activePane.scrollTop = nextScrollTop;
+            event.preventDefault();
+        }, { passive: false, capture: true });
+    },
+
     // form submit
     handleSubmit(event) {
         event.preventDefault();
@@ -218,6 +242,7 @@ if (_chatForm) _chatForm.addEventListener('submit', (e) => ChatHub.handleSubmit(
 // Escape closes hub
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && ChatHub.isOpen) ChatHub.close();
+    if (e.key === 'Escape') closeStatisticsPanel();
 });
 
 
@@ -245,40 +270,158 @@ addListener('btn-local', async () => {
      showScreen('menu');
  });
 
-
-
-addListener('btn-online', () => {
-    console.log("click online button");
-    Auth.playOnline();
-
-    SocketClient.onPlayerDisconnect((result) => {
-        GameRenderer.render(result);
-    });
-
-    SocketClient.onMoveDone(({ result }) => {
-
-        GameRenderer.render(result);
-    });
-    SocketClient.onEndTurn((result) => {
-        GameRenderer.render(result);
-    })
-    SocketClient.onUndoDone((result) => {
-        GameRenderer.render(result);
-    })
-})
-
 addListener('btn-cancel-queue', () => {
     SocketClient.cancelMatch();
+    currentRoomId = null;
+    showScreen('menu');
+});
+
+addListener('btn-abandonment-ok', () => {
     showScreen('menu');
 });
 
 
 let currentRoomId = null;
+let gameSocketUiListenersReady = false;
 
 window.addEventListener("roomIdChanged", (e) => {
     console.log("recu un nouveau rid", e.detail.rId);
     currentRoomId = e.detail.rId;
 });
+
+function showAbandonmentPrompt(compensation) {
+    currentRoomId = null;
+    const quitModal = document.getElementById('modal-quit');
+    if (quitModal) {
+        quitModal.classList.add('hidden');
+    }
+
+    const message = document.getElementById('abandonment-message');
+    if (message) {
+        message.innerText = `Your opponent left the match. You have been awarded ${compensation} Elo.`;
+    }
+
+    showScreen('abandonment');
+}
+
+function getCurrentStats() {
+    return window.currentStats || {
+        totalMatches: 0,
+        wins: 0,
+        losses: 0,
+        currentWinStreak: 0,
+        highestWinStreak: 0
+    };
+}
+
+function setTextContent(id, value) {
+    const element = document.getElementById(id);
+    if (element) element.textContent = value;
+}
+
+function renderStatisticsPanel() {
+    const stats = getCurrentStats();
+    const totalMatches = stats.totalMatches || 0;
+    const wins = stats.wins || 0;
+    const losses = stats.losses || 0;
+    const currentWinStreak = stats.currentWinStreak || 0;
+    const highestWinStreak = stats.highestWinStreak || 0;
+    const winRate = totalMatches > 0 ? Math.round((wins / totalMatches) * 100) : 0;
+
+    setTextContent('stat-total-matches', totalMatches);
+    setTextContent('stat-wins', wins);
+    setTextContent('stat-losses', losses);
+    setTextContent('stat-win-rate', `${winRate}%`);
+    setTextContent('stat-current-streak', currentWinStreak);
+    setTextContent('stat-highest-streak', highestWinStreak);
+}
+
+function openStatisticsPanel() {
+    renderStatisticsPanel();
+    const panel = document.getElementById('statistics-panel');
+    const sideMenu = document.getElementById('side-menu');
+    const friendsPanel = document.getElementById('friends-panel');
+    const achievementsPanel = document.getElementById('achievements-panel');
+
+    if (friendsPanel) friendsPanel.classList.remove('open');
+    if (achievementsPanel) achievementsPanel.classList.remove('open');
+    if (sideMenu) sideMenu.classList.remove('open');
+    if (panel) panel.classList.add('open');
+}
+
+function closeStatisticsPanel() {
+    const panel = document.getElementById('statistics-panel');
+    if (panel) panel.classList.remove('open');
+}
+
+function backToProfileFromStatistics() {
+    const sideMenu = document.getElementById('side-menu');
+    closeStatisticsPanel();
+    if (sideMenu) sideMenu.classList.add('open');
+}
+
+function ensureGameSocketUIListeners() {
+    if (gameSocketUiListenersReady) return;
+    gameSocketUiListenersReady = true;
+
+    if (window.SocketClient && typeof SocketClient.connectEngine === 'function') {
+        SocketClient.connectEngine();
+    }
+
+    SocketClient.onMatchFound(({ gamestate, roomId }) => {
+        currentRoomId = roomId;
+        GameRenderer.render(gamestate, roomId);
+        showScreen('game');
+    });
+
+    SocketClient.onMoveDone(({ result }) => {
+        GameRenderer.render(result);
+    });
+
+    SocketClient.onEndTurn((result) => {
+        GameRenderer.render(result);
+    });
+
+    SocketClient.onUndoDone((result) => {
+        GameRenderer.render(result);
+    });
+
+    SocketClient.onEloUpdate((eloPayload) => {
+        const { winner, loser, stats } = eloPayload || {};
+        const me = window.currentUser;
+        const myData = (winner && winner.username === me) ? winner
+            : (loser && loser.username === me) ? loser
+                : null;
+
+        if (myData) {
+            window.currentElo = myData.elo;
+            window.currentTier = myData.tier;
+            if (myData.stats) {
+                window.currentStats = myData.stats;
+                renderStatisticsPanel();
+            }
+            Auth.updateUI();
+        } else if (stats && stats[me]) {
+            window.currentStats = stats[me];
+            renderStatisticsPanel();
+        }
+    });
+
+    SocketClient.onMatchAbandoned(({ compensation, eloData }) => {
+        const remainingPlayer = eloData && eloData.remainingPlayer ? eloData.remainingPlayer : null;
+        if (remainingPlayer && remainingPlayer.username === window.currentUser) {
+            window.currentElo = remainingPlayer.elo;
+            window.currentTier = remainingPlayer.tier;
+            Auth.updateUI();
+        }
+
+        if (window.SocketClient && typeof SocketClient.disconnectEngine === 'function') {
+            SocketClient.disconnectEngine();
+        }
+
+        showAbandonmentPrompt(compensation || 1);
+    });
+}
 
 // Game buttons
 // Quit Button
@@ -300,6 +443,7 @@ addListener('btn-confirm-quit', () => {
     if (currentRoomId) {
         SocketClient.quitOnlineMatch(currentRoomId);
     }
+    currentRoomId = null;
     showScreen('menu');
 
 
@@ -330,6 +474,7 @@ function showScreen(name) {
     if (sideMenu) sideMenu.classList.remove('open');
     const achievementsPanel = document.getElementById('achievements-panel');
     if (achievementsPanel) achievementsPanel.classList.remove('open');
+    closeStatisticsPanel();
     if (window.AchievementsUI && typeof window.AchievementsUI.hideTooltip === 'function') {
         window.AchievementsUI.hideTooltip();
     }
@@ -350,20 +495,24 @@ addListener('top-logo', () => {
 });
 
 // initialize history state
-history.pushState({ page: 'menu' }, '', window.location.href);
+history.replaceState({ page: 'menu' }, '', window.location.href);
 
 window.addEventListener('popstate', (event) => {
-    // if auth screen is visible -> hide it
     const authScreen = document.getElementById('auth-screen');
-    if (authScreen && authScreen.style.display !== 'none') {
-        authScreen.style.display = 'none';
-        document.getElementById('game-app').style.display = 'block';
+    const gameApp = document.getElementById('game-app');
+
+    if (event.state && event.state.page === 'auth') {
+        if (gameApp) gameApp.style.display = 'none';
+        if (authScreen) authScreen.style.display = 'flex';
+        if (window.Auth && typeof Auth.toggle === 'function') {
+            Auth.toggle('login');
+        }
+        return;
     }
 
-    // route the user back to the main menu
+    if (authScreen) authScreen.style.display = 'none';
+    if (gameApp) gameApp.style.display = 'block';
     showScreen('menu');
-    // push the state again so the next back button click also stays on page
-    history.pushState({ page: 'menu' }, '', window.location.href);
 });
 
 // Main menu buttons
@@ -387,8 +536,10 @@ addListener('btn-settings', () => {
 
 // side menu
 addListener('user-profile-pic', () => {
+    ChatHub.close();
     const achievementsPanel = document.getElementById('achievements-panel');
     if (achievementsPanel) achievementsPanel.classList.remove('open');
+    closeStatisticsPanel();
     document.getElementById('side-menu').classList.add('open');
 });
 
@@ -400,6 +551,7 @@ addListener('btn-close-side-menu', () => {
 addListener('btn-open-friends', () => {
     const achievementsPanel = document.getElementById('achievements-panel');
     if (achievementsPanel) achievementsPanel.classList.remove('open');
+    closeStatisticsPanel();
     document.getElementById('friends-panel').classList.add('open');
     document.getElementById('side-menu').classList.remove('open');
     if (window.currentAccessToken) loadSocialData();
@@ -409,11 +561,25 @@ addListener('btn-close-friends-panel', () => {
     document.getElementById('friends-panel').classList.remove('open');
 });
 
+addListener('btn-back-friends', () => {
+    document.getElementById('friends-panel').classList.remove('open');
+    document.getElementById('side-menu').classList.add('open');
+});
+
 addListener('btn-statistics', () => {
-    alert("Statistics console coming soon.");
+    openStatisticsPanel();
+});
+
+addListener('btn-close-statistics-panel', () => {
+    closeStatisticsPanel();
+});
+
+addListener('btn-back-statistics', () => {
+    backToProfileFromStatistics();
 });
 
 addListener('btn-open-achievements', () => {
+    closeStatisticsPanel();
     document.getElementById('achievements-panel').classList.add('open');
     document.getElementById('side-menu').classList.remove('open');
     if (window.AchievementsUI && typeof window.AchievementsUI.render === 'function') {
@@ -464,31 +630,8 @@ addListener('btn-submit-search', async () => {
 
 addListener('btn-online', () => {
     console.log("click online button");
+    ensureGameSocketUIListeners();
     Auth.playOnline();
-
-    SocketClient.onMoveDone(({ result }) => {
-
-        GameRenderer.render(result);
-    });
-    SocketClient.onEndTurn((result) => {
-        GameRenderer.render(result);
-    })
-    SocketClient.onUndoDone((result) => {
-        GameRenderer.render(result);
-    })
-
-    // update rank after match finish
-    SocketClient.onEloUpdate(({ winner, loser }) => {
-        const me = window.currentUser;
-        const myData = (winner && winner.username === me) ? winner
-            : (loser && loser.username === me) ? loser
-                : null;
-        if (myData) {
-            window.currentElo = myData.elo;
-            window.currentTier = myData.tier;
-            Auth.updateUI();
-        }
-    });
 })
 
 
@@ -547,21 +690,9 @@ function initSocialUI() {
     });
 
     SocialSocket.on('challengeReady', () => {
-        showScreen('waiting');
         SocketClient.connectEngine();
-        SocketClient.onMatchFound(({ gamestate, roomId }) => {
-            GameRenderer.render(gamestate, roomId);
-            showScreen('game');
-        });
-        SocketClient.onMoveDone(({ result }) => {
-            GameRenderer.render(result);
-        });
-        SocketClient.onEndTurn((result) => {
-            GameRenderer.render(result);
-        });
-        SocketClient.onUndoDone((result) => {
-            GameRenderer.render(result);
-        });
+        ensureGameSocketUIListeners();
+        showScreen('waiting');
     });
 
     SocialSocket.on('challengeDeclined', (byUsername) => {
@@ -580,6 +711,21 @@ function initSocialUI() {
     SocialSocket.on('friendOnline', (username) => updateFriendStatus(username, true));
     SocialSocket.on('friendOffline', (username) => updateFriendStatus(username, false));
     SocialSocket.on('friendRequestAccepted', () => loadSocialData());
+    SocialSocket.on('achievementUnlocked', (achievementId) => {
+        if (!achievementId) return;
+
+        if (!Array.isArray(window.currentAchievements)) {
+            window.currentAchievements = [];
+        }
+
+        if (!window.currentAchievements.includes(achievementId)) {
+            window.currentAchievements.push(achievementId);
+        }
+
+        if (window.AchievementsUI && typeof window.AchievementsUI.render === 'function') {
+            window.AchievementsUI.render();
+        }
+    });
 }
 
 function getFriendAvatarColor(username) {
@@ -754,4 +900,3 @@ async function removeFriendUI(friendPlayerId) {
     await SocialAPI.removeFriend(friendPlayerId);
     loadFriends();
 }
-

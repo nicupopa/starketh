@@ -4,6 +4,13 @@ window.currentAccessToken = null;
 window.currentUser = null;
 window.currentAchievements = [];
 window.currentTier = null;
+window.currentStats = {
+    totalMatches: 0,
+    wins: 0,
+    losses: 0,
+    currentWinStreak: 0,
+    highestWinStreak: 0
+};
 
 
 const Auth = {
@@ -22,7 +29,12 @@ const Auth = {
         this.showGame();
     },
 
-    toggle: function(screen) {
+    toggle: function(screen, event) {
+        if (event) event.preventDefault();
+
+        document.getElementById('game-app').style.display = 'none';
+        document.getElementById('auth-screen').style.display = 'flex';
+
         document.getElementById('login-error').innerText = "";
         document.getElementById('reg-error').innerText = "";
         document.getElementById('rec-error').innerText = "";
@@ -50,30 +62,12 @@ const Auth = {
             return;
         }
 
-        // if  logged in verify with the backend
-        //const response = await API.send('playOnline');
-        console.log("clicker pour jouer online");
         SocketClient.connectEngine();
-        console.log("username");
+        if (typeof ensureGameSocketUIListeners === 'function') {
+            ensureGameSocketUIListeners();
+        }
         SocketClient.findMatch();
         showScreen('waiting');
-
-        SocketClient.onMatchFound(({gamestate,roomId})=> 
-            
-            {
-                console.log("match found here is the game",gamestate);
-                GameRenderer.render(gamestate,roomId);     
-                showScreen('game');
-            }
-        )
-
-
-        //if (response && response.message) {
-        //    alert(response.message); 
-        //} else {
-        //    alert("Session expired. Please log in again.");
-        //    this.logout();
-        //}
     },
 
     login: async function() {
@@ -99,6 +93,13 @@ const Auth = {
                 window.currentAchievements = data.achievements || [];
                 window.currentElo = data.elo ?? 1000;
                 window.currentTier = data.tier || 'Bronze';
+                window.currentStats = data.stats || {
+                    totalMatches: 0,
+                    wins: 0,
+                    losses: 0,
+                    currentWinStreak: 0,
+                    highestWinStreak: 0
+                };
                 SocketClient.connectNotification(window.currentUser);
                 this.showGame();
             } else {
@@ -220,6 +221,13 @@ const Auth = {
                 window.currentAchievements = data.achievements || [];
                 window.currentElo = data.elo ?? 1000;
                 window.currentTier = data.tier || 'Bronze';
+                window.currentStats = data.stats || {
+                    totalMatches: 0,
+                    wins: 0,
+                    losses: 0,
+                    currentWinStreak: 0,
+                    highestWinStreak: 0
+                };
                 console.log("[AUTH] Token renewed successfully via Cookie");
                 return true;
             } else {
@@ -251,11 +259,17 @@ const Auth = {
         window.currentUser = null;
         window.currentAchievements = [];
         window.currentTier = null;
+        window.currentStats = {
+            totalMatches: 0,
+            wins: 0,
+            losses: 0,
+            currentWinStreak: 0,
+            highestWinStreak: 0
+        };
 
-        // disconnect sockets
-        if (typeof socket !== 'undefined' && socket !== null) {
-            socket.disconnect();
-            socket = null;
+        // disconnect sockets explicitly so presence clears immediately
+        if (window.SocketClient && typeof SocketClient.disconnectAll === 'function') {
+            SocketClient.disconnectAll();
         }
         if (typeof SocialSocket !== 'undefined') {
             SocialSocket.disconnect();
@@ -267,6 +281,7 @@ const Auth = {
     showGame: function() {
         document.getElementById('auth-screen').style.display = 'none';
         document.getElementById('game-app').style.display = 'block';
+        history.replaceState({ page: 'menu' }, '', window.location.href);
         SocketClient.connectNotification(window.currentUser);
         this.updateUI();
         if (window.currentAccessToken) {
@@ -285,14 +300,23 @@ const Auth = {
         }
     },
 
-    showLogin: function() {
-        document.getElementById('game-app').style.display = 'none';
-        document.getElementById('auth-screen').style.display = 'flex';
-        history.pushState({ page: 'login' }, '', window.location.href);
+    showLogin: function(screen = 'login', event) {
+        if (event) event.preventDefault();
+        this.toggle(screen);
+
+        if (!history.state || history.state.page !== 'auth') {
+            history.pushState({ page: 'auth' }, '', window.location.href);
+        } else {
+            history.replaceState({ page: 'auth' }, '', window.location.href);
+        }
     },
 
-    cancelLogin: function() {
-        history.back();
+    cancelLogin: function(event) {
+        if (event) event.preventDefault();
+        this.showGame();
+        if (typeof showScreen === 'function') {
+            showScreen('menu');
+        }
     },
 
     updateUI: function() {
