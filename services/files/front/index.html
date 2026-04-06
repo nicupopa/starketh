@@ -6,9 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>StarKeth</title>
 
-    <link rel="stylesheet" href="css/style.css?v=2">
+    <link rel="stylesheet" href="css/style.css?v=3">
     <link rel="stylesheet" href="css/menu.css?v=2">
-    <link rel="stylesheet" href="css/game.css?v=2">
+    <link rel="stylesheet" href="css/game.css?v=20">
 </head>
 
 <body>
@@ -81,6 +81,7 @@
                 <div id="user-profile-pic" class="profile-circle"></div>
                 <button id="btn-top-login" onclick="Auth.showLogin()"
                     style="background: #4CAF50; border:none; color:white; padding: 5px 10px; margin-right:10px; cursor:pointer; display:none;">Login</button>
+                <button id="btn-quit" class="starketh-btn btn-quit-small hidden">Quit Game</button>
             </div>
         </header>
 
@@ -215,49 +216,63 @@
 
         <div id="game-window" class="screen hidden">
             <div class="game-header">
-                <button id="btn-quit" class="danger-btn">Quit Game</button>
                 <span id="player-turn">Please wait...</span>
             </div>
-            <div class="game-timers">
-                <div class="player-timer-card player-timer-left">
-                    <span id="player-one-timer-name" class="player-timer-name">Player 1</span>
-                    <span id="player-one-timer" class="player-timer-value">05:00</span>
+            <div id="game-arena-wrapper">
+                <div class="arena-column arena-left">
+                    <div class="player-timer-card player-timer-left">
+                        <span id="player-one-timer-name" class="player-timer-name">Player 1</span>
+                        <span id="player-one-timer" class="player-timer-value">05:00</span>
+                    </div>
+                    <div id="reserve-left">
+                        <img src="vaisseau_noir.png" alt="Left Ship" class="ship-image">
+                        <div class="slot" data-slot="0"></div>
+                        <div class="slot" data-slot="1"></div>
+                        <div class="slot" data-slot="2"></div>
+                        <div class="slot" data-slot="3"></div>
+                        <div class="slot" data-slot="4"></div>
+                        <div class="slot" data-slot="5"></div>
+                        <div class="slot" data-slot="6"></div>
+                        <div class="slot" data-slot="7"></div>
+                        <div class="slot" data-slot="8"></div>
+                    </div>
                 </div>
-                <div class="player-timer-card player-timer-right">
-                    <span id="player-two-timer-name" class="player-timer-name">Player 2</span>
-                    <span id="player-two-timer" class="player-timer-value">05:00</span>
+
+                <div class="arena-column arena-center">
+                    <div id="emote-tray" class="emote-tray hidden" aria-label="Hologram emotes" aria-hidden="true">
+                        <button type="button" class="emote-button" data-emote-id="respect" title="GG / Respect" aria-label="Send GG / Respect emote">&#129309;</button>
+                        <button type="button" class="emote-button" data-emote-id="taunt" title="Taunt / Waiting" aria-label="Send Taunt / Waiting emote">&#129393;</button>
+                        <button type="button" class="emote-button" data-emote-id="panic" title="Panic / Mistake" aria-label="Send Panic / Mistake emote">&#128166;</button>
+                        <button type="button" class="emote-button" data-emote-id="rage" title="Rage" aria-label="Send Rage emote">&#128162;</button>
+                        <button type="button" class="emote-button" data-emote-id="mind_trick" title="Mind Trick" aria-label="Send Mind Trick emote">&#127744;</button>
+                    </div>
+                    <div id="board-container"></div>
+                    <div id="command-deck">
+                        <button id="btn-rotate-left" class="starketh-btn btn-rotate">Rotate Left</button>
+                        <button id="btn-rotate-right" class="starketh-btn btn-rotate">Rotate Right</button>
+                        <button id="btn-undo" class="starketh-btn btn-undo">Undo Move</button>
+                        <button id="btn-end-turn" class="starketh-btn btn-fire">Fire Laser</button>
+                    </div>
                 </div>
-            </div>
-            <div id="game-layout">
-                <div id="reserve-left">
-                    <img src="vaisseau_noir.png" alt="Left Ship" class="ship-image">
-                    <div class="slot" data-slot="0"></div>
-                    <div class="slot" data-slot="1"></div>
-                    <div class="slot" data-slot="2"></div>
-                    <div class="slot" data-slot="3"></div>
-                    <div class="slot" data-slot="4"></div>
-                    <div class="slot" data-slot="5"></div>
-                    <div class="slot" data-slot="6"></div>
-                    <div class="slot" data-slot="7"></div>
-                    <div class="slot" data-slot="8"></div>
+
+                <div class="arena-column arena-right">
+                    <div class="player-timer-card player-timer-right">
+                        <span id="player-two-timer-name" class="player-timer-name">Player 2</span>
+                        <span id="player-two-timer" class="player-timer-value">05:00</span>
+                    </div>
+                    <div id="reserve-right">
+                        <img src="vaisseau_blanc.png" alt="Right Ship" class="ship-image">
+                        <div class="slot" data-slot="0"></div>
+                        <div class="slot" data-slot="1"></div>
+                        <div class="slot" data-slot="2"></div>
+                        <div class="slot" data-slot="3"></div>
+                        <div class="slot" data-slot="4"></div>
+                        <div class="slot" data-slot="5"></div>
+                        <div class="slot" data-slot="6"></div>
+                        <div class="slot" data-slot="7"></div>
+                        <div class="slot" data-slot="8"></div>
+                    </div>
                 </div>
-                <div id="board-container"></div>
-                <div id="reserve-right">
-                    <img src="vaisseau_blanc.png" alt="Right Ship" class="ship-image">
-                    <div class="slot" data-slot="0"></div>
-                    <div class="slot" data-slot="1"></div>
-                    <div class="slot" data-slot="2"></div>
-                    <div class="slot" data-slot="3"></div>
-                    <div class="slot" data-slot="4"></div>
-                    <div class="slot" data-slot="5"></div>
-                    <div class="slot" data-slot="6"></div>
-                    <div class="slot" data-slot="7"></div>
-                    <div class="slot" data-slot="8"></div>
-                </div>
-            </div>
-            <div id="rotate_button">
-                <button id="btn-rotate-left" class="secondary-btn">⟲ Rotate Left</button>
-                <button id="btn-rotate-right" class="secondary-btn">⟳ Rotate Right</button>
             </div>
         </div>
 
@@ -303,7 +318,6 @@
             </form>
         </div>
     </div>
-
     <div id="modal-challenge" class="modal hidden">
         <div class="modal-content">
             <h2>⚔️ INCOMING CHALLENGE</h2>
@@ -411,10 +425,10 @@
     <script src="js/api.js"></script>
     <script src="js/game.js"></script>
     <script src="js/socket.io.js?v=3"></script>
-    <script src="js/socket.js?v=3"></script>
+    <script src="js/socket.js?v=4"></script>
     <script src="js/notification.js"></script>
 
-    <script src="js/main.js"></script>
+    <script src="js/main.js?v=9"></script>
     <script src="js/background.js"></script>
     <script src="js/auth_ui.js"></script>
     <script src="js/social_api.js"></script>

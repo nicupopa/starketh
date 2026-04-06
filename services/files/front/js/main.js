@@ -385,6 +385,7 @@ addListener('btn-local', async () => {
     console.log("Local Game Clicked");
     const gameState = await API.send('createGame');
     if (gameState) {
+        clearOnlineMatchContext();
         GameRenderer.render(gameState);
         showScreen('game');
     }
@@ -396,7 +397,7 @@ addListener('btn-local', async () => {
 
 addListener('btn-cancel-queue', () => {
     SocketClient.cancelMatch();
-    currentRoomId = null;
+    clearOnlineMatchContext();
     showScreen('menu');
 });
 
@@ -407,14 +408,155 @@ addListener('btn-abandonment-ok', () => {
 
 let currentRoomId = null;
 let gameSocketUiListenersReady = false;
+const EMOTE_COOLDOWN_MS = 3000;
+const EMOTE_CONFIG = {
+    respect: { label: 'GG / Respect', codePoint: 0x1F91D },
+    taunt: { label: 'Taunt / Waiting', codePoint: 0x1F971 },
+    panic: { label: 'Panic / Mistake', codePoint: 0x1F4A6 },
+    rage: { label: 'Rage', codePoint: 0x1F4A2 },
+    mind_trick: { label: 'Mind Trick', codePoint: 0x1F300 }
+};
+let emoteCooldownTimer = null;
 
 window.addEventListener("roomIdChanged", (e) => {
     console.log("recu un nouveau rid", e.detail.rId);
     currentRoomId = e.detail.rId;
+    syncEmoteTrayState();
+    requestAnimationFrame(syncEmoteTrayState);
 });
+
+function isOnlineMatchActive() {
+    return Boolean(
+        currentRoomId &&
+        typeof GameRenderer !== 'undefined' &&
+        GameRenderer.roomId &&
+        GameRenderer.roomId === currentRoomId
+    );
+}
+
+function getEmoteTray() {
+    return document.getElementById('emote-tray');
+}
+
+function getEmoteButtons() {
+    const tray = getEmoteTray();
+    return tray ? Array.from(tray.querySelectorAll('.emote-button')) : [];
+}
+
+function resetEmoteCooldown() {
+    const tray = getEmoteTray();
+    if (emoteCooldownTimer) {
+        clearTimeout(emoteCooldownTimer);
+        emoteCooldownTimer = null;
+    }
+    if (tray) tray.classList.remove('is-cooling');
+    getEmoteButtons().forEach((button) => {
+        button.disabled = false;
+    });
+}
+
+function syncEmoteTrayState() {
+    const tray = getEmoteTray();
+    if (!tray) return;
+
+    const shouldShow = isOnlineMatchActive();
+    tray.classList.toggle('hidden', !shouldShow);
+    tray.classList.toggle('is-visible', shouldShow);
+    tray.setAttribute('aria-hidden', shouldShow ? 'false' : 'true');
+
+    getEmoteButtons().forEach((button) => {
+        button.disabled = !shouldShow || tray.classList.contains('is-cooling');
+    });
+
+    if (!shouldShow) {
+        resetEmoteCooldown();
+    }
+}
+
+function clearOnlineMatchContext() {
+    currentRoomId = null;
+    if (typeof GameRenderer !== 'undefined') {
+        GameRenderer.roomId = null;
+        GameRenderer.playerOnlineId = null;
+    }
+    syncEmoteTrayState();
+}
+
+function startEmoteCooldown() {
+    const tray = getEmoteTray();
+    if (!tray) return;
+
+    if (emoteCooldownTimer) {
+        clearTimeout(emoteCooldownTimer);
+    }
+
+    tray.classList.add('is-cooling');
+    getEmoteButtons().forEach((button) => {
+        button.disabled = true;
+    });
+
+    emoteCooldownTimer = setTimeout(() => {
+        emoteCooldownTimer = null;
+        tray.classList.remove('is-cooling');
+        getEmoteButtons().forEach((button) => {
+            button.disabled = !isOnlineMatchActive();
+        });
+    }, EMOTE_COOLDOWN_MS);
+}
+
+function sendEmote(emoteId) {
+    if (!EMOTE_CONFIG[emoteId] || !isOnlineMatchActive()) return;
+
+    try {
+        SocketClient.emitEmote(currentRoomId, emoteId);
+        startEmoteCooldown();
+    } catch (err) {
+        console.warn('[EMOTE] Unable to send emote:', err.message);
+    }
+}
+
+function getEmoteAnchor(senderPlayerId) {
+    const anchorSelector = Number(senderPlayerId) === 1 ? '.player-timer-left' : '.player-timer-right';
+    return document.querySelector(anchorSelector);
+}
+
+function renderHologramEmote(payload) {
+    if (!payload || payload.roomId !== currentRoomId || !isOnlineMatchActive()) return;
+
+    const config = EMOTE_CONFIG[payload.emoteId];
+    const anchor = getEmoteAnchor(payload.senderPlayerId);
+    if (!config || !anchor) return;
+
+    const emote = document.createElement('span');
+    emote.className = `hologram-emote hologram-emote--player-${payload.senderPlayerId}`;
+    emote.textContent = String.fromCodePoint(config.codePoint);
+    emote.setAttribute('aria-label', `${config.label} emote`);
+    emote.setAttribute('role', 'img');
+
+    anchor.appendChild(emote);
+
+    const removeEmote = () => emote.remove();
+    emote.addEventListener('animationend', removeEmote, { once: true });
+    setTimeout(removeEmote, 1800);
+}
+
+function bindEmoteTray() {
+    const tray = getEmoteTray();
+    if (!tray || tray.dataset.bound === 'true') return;
+
+    tray.dataset.bound = 'true';
+    tray.addEventListener('click', (event) => {
+        const button = event.target.closest('.emote-button');
+        if (!button || button.disabled) return;
+        sendEmote(button.dataset.emoteId);
+    });
+
+    syncEmoteTrayState();
+}
 
 function showAbandonmentPrompt(compensation) {
     currentRoomId = null;
+    syncEmoteTrayState();
     const quitModal = document.getElementById('modal-quit');
     if (quitModal) {
         quitModal.classList.add('hidden');
@@ -605,6 +747,8 @@ function ensureGameSocketUIListeners() {
         currentRoomId = roomId;
         GameRenderer.render(gamestate, roomId);
         showScreen('game');
+        syncEmoteTrayState();
+        requestAnimationFrame(syncEmoteTrayState);
     });
 
     SocketClient.onMoveDone(({ result }) => {
@@ -638,6 +782,8 @@ function ensureGameSocketUIListeners() {
             window.currentStats = stats[me];
             renderStatisticsPanel();
         }
+
+        clearOnlineMatchContext();
     });
 
     SocketClient.onMatchAbandoned(({ compensation, eloData }) => {
@@ -653,12 +799,14 @@ function ensureGameSocketUIListeners() {
         }
 
         currentRoomId = null;
+        syncEmoteTrayState();
         showAbandonmentPrompt(compensation || 1);
     });
 
     SocketClient.onPlayerDisconnect((gameState) => {
         GameRenderer.render(gameState, currentRoomId);
         currentRoomId = null;
+        syncEmoteTrayState();
         if (window.SocketClient && typeof SocketClient.disconnectEngine === 'function') {
             SocketClient.disconnectEngine();
         }
@@ -681,6 +829,8 @@ function ensureGameSocketUIListeners() {
     SocketClient.onNotAllow(() => {
         console.warn('Move rejected by engine: not your turn or invalid online state.');
     });
+
+    SocketClient.onEmoteReceived(renderHologramEmote);
 }
 
 // Game buttons
@@ -703,7 +853,7 @@ addListener('btn-confirm-quit', () => {
     if (currentRoomId) {
         SocketClient.quitOnlineMatch(currentRoomId);
     }
-    currentRoomId = null;
+    clearOnlineMatchContext();
     showScreen('menu');
 
 
@@ -731,6 +881,11 @@ function showScreen(name) {
         screens[name].classList.remove('hidden');
     }
 
+    const quitButton = document.getElementById('btn-quit');
+    if (quitButton) {
+        quitButton.classList.toggle('hidden', name !== 'game');
+    }
+
     // auto-close side panels during screen transition
     const friendsPanel = document.getElementById('friends-panel');
     if (friendsPanel) friendsPanel.classList.remove('open');
@@ -743,6 +898,8 @@ function showScreen(name) {
     if (window.AchievementsUI && typeof window.AchievementsUI.hideTooltip === 'function') {
         window.AchievementsUI.hideTooltip();
     }
+
+    syncEmoteTrayState();
 }
 
 function addListener(id, action) {
@@ -753,6 +910,8 @@ function addListener(id, action) {
         console.error(`ERROR: Button with ID '${id}' not found!`);
     }
 }
+
+bindEmoteTray();
 
 // go back to main menu logic
 addListener('top-logo', () => {
@@ -786,6 +945,7 @@ addListener('btn-local', async () => {
     console.log("Local Game Clicked");
     const gameState = await API.send('createGame');
     if (gameState) {
+        clearOnlineMatchContext();
         GameRenderer.render(gameState);
         showScreen('game');
     }

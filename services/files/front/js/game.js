@@ -467,16 +467,18 @@ const GameRenderer = {
 
     setupButtons: function() {
         const header = document.querySelector('.game-header');
-        if (!header) return;
+        const commandDeck = document.getElementById('command-deck') || header;
+        if (!header || !commandDeck) return;
 
         let btnEnd = document.getElementById('btn-end-turn');
         if (!btnEnd) {
             btnEnd = document.createElement('button');
             btnEnd.id = 'btn-end-turn';
             btnEnd.innerText = "FIRE LASER (End Turn)";
-            btnEnd.className = "primary-btn";
-            header.appendChild(btnEnd);
+            btnEnd.className = "starketh-btn btn-fire";
+            commandDeck.appendChild(btnEnd);
         }
+        btnEnd.className = "starketh-btn btn-fire";
         btnEnd.onclick = async () => {
             if(this.roomId){
                     SocketClient.endTurn(
@@ -500,10 +502,11 @@ const GameRenderer = {
             btnUndo = document.createElement('button');
             btnUndo.id = 'btn-undo';
             btnUndo.innerText = "UNDO MOVE";
-            btnUndo.className = "secondary-btn"; 
-            btnUndo.style.backgroundColor = "#ff9800";
-            header.appendChild(btnUndo);
+            btnUndo.className = "starketh-btn btn-undo";
+            commandDeck.appendChild(btnUndo);
         }
+        btnUndo.className = "starketh-btn btn-undo";
+        btnUndo.style.backgroundColor = "";
         btnUndo.onclick = async () => {
             console.log("Undoing last move...");
             if(this.roomId){
