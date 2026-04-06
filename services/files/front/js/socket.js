@@ -3,7 +3,7 @@ let socketChat = null;
 let socketSocial = null;
 let socketNotification = null;
 let notificationUsername = null;
-const baseUrl = "http://localhost:8000/";
+const baseUrl = "http://startketh.ps8.pns.academy:80/";
 const engineEventListeners = {
     matchFound: [],
     moveDone: [],
