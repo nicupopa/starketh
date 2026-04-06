@@ -462,7 +462,6 @@ const GameRenderer = {
             btnEnd.id = 'btn-end-turn';
             btnEnd.innerText = "FIRE LASER (End Turn)";
             btnEnd.className = "primary-btn";
-            btnEnd.style.marginLeft = "20px";
             header.appendChild(btnEnd);
         }
         btnEnd.onclick = async () => {
@@ -489,7 +488,6 @@ const GameRenderer = {
             btnUndo.id = 'btn-undo';
             btnUndo.innerText = "UNDO MOVE";
             btnUndo.className = "secondary-btn"; 
-            btnUndo.style.marginLeft = "10px";
             btnUndo.style.backgroundColor = "#ff9800";
             header.appendChild(btnUndo);
         }
