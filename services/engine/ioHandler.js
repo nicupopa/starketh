@@ -10,6 +10,7 @@ const socketIdMatchPlayerId = new Map();
 const socketRoomMap = new Map();
 const roomMembers = new Map();
 const roomIdWithInterval = {};
+const finalizedRooms = new Set();
 const allowedEmotes = new Set(['respect', 'taunt', 'panic', 'rage', 'mind_trick']);
 
 const onlineGameControler = new GameControler();
@@ -51,11 +52,14 @@ function cleanupRoom(roomId) {
 
     roomMembers.delete(roomId);
     delete roomIdWithGame[roomId];
+    finalizedRooms.delete(roomId);
 }
 
 async function handleMatchAbandonment(socket) {
     const roomId = socketRoomMap.get(socket.id);
     if (!roomId) return;
+    if (finalizedRooms.has(roomId)) return;
+    finalizedRooms.add(roomId);
 
     const gameState = roomIdWithGame[roomId];
     const members = roomMembers.get(roomId);
@@ -68,6 +72,14 @@ async function handleMatchAbandonment(socket) {
 
     members.delete(socket.id);
     clearSocketState(socket.id);
+    if (socket.data) {
+        socket.data.currentGameRoomId = null;
+    }
+    try {
+        socket.leave(roomId);
+    } catch (err) {
+        console.warn(`[ENGINE] Failed to remove abandoning socket ${socket.id} from ${roomId}:`, err.message);
+    }
 
     const remaining = Array.from(members.values())[0];
     if (!remaining) {
@@ -101,7 +113,41 @@ async function handleMatchAbandonment(socket) {
     cleanupRoom(roomId);
 }
 
+async function finalizeCompletedRoom(io, roomId, finalTurnPayload = null, eloDataPromise = null) {
+    if (!roomId || finalizedRooms.has(roomId)) return;
+    finalizedRooms.add(roomId);
+
+    const gameState = roomIdWithGame[roomId];
+    if (!gameState) {
+        cleanupRoom(roomId);
+        return;
+    }
+
+    const payload = finalTurnPayload || {
+        gameState,
+        laserPath: [],
+        removedPiece: null,
+    };
+
+    io.to(roomId).emit('turnEnd', payload);
+
+    try {
+        const eloData = await (eloDataPromise || onlineGameControler.saveGameResult(gameState));
+        if (eloData) {
+            io.to(roomId).emit('eloUpdate', eloData);
+        }
+    } catch (err) {
+        console.error('[ENGINE] Completed match save failed:', err.message);
+    } finally {
+        cleanupRoom(roomId);
+    }
+}
+
 function emitPlayerTimer(io, roomId) {
+    if (finalizedRooms.has(roomId)) {
+        return;
+    }
+
     const gameState = roomIdWithGame[roomId];
     if (!gameState) {
         return;
@@ -127,7 +173,11 @@ function startRoomTimer(io, roomId) {
     stopRoomTimer(roomId);
     emitPlayerTimer(io, roomId);
 
-    roomIdWithInterval[roomId] = setInterval(() => {
+    roomIdWithInterval[roomId] = setInterval(async () => {
+        if (finalizedRooms.has(roomId)) {
+            return;
+        }
+
         const gameState = roomIdWithGame[roomId];
         if (!gameState) {
             stopRoomTimer(roomId);
@@ -137,12 +187,11 @@ function startRoomTimer(io, roomId) {
         emitPlayerTimer(io, roomId);
 
         if (gameState.isEnd() || gameState.getWinner()) {
-            io.to(roomId).emit('turnEnd', {
+            await finalizeCompletedRoom(io, roomId, {
                 gameState,
                 laserPath: [],
                 removedPiece: null,
             });
-            stopRoomTimer(roomId);
         }
     }, 1000);
 }
@@ -205,20 +254,12 @@ function init(io) {
             const isGameOver = outcome && outcome.eloDataPromise;
             const result = isGameOver ? outcome.result : outcome;
 
-            io.to(roomId).emit('turnEnd', result);
-
             if (isGameOver) {
-                try {
-                    const eloData = await outcome.eloDataPromise;
-                    if (eloData) {
-                        io.to(roomId).emit('eloUpdate', eloData);
-                    }
-                } catch (err) {
-                    console.error('[ENGINE] ELO update failed:', err.message);
-                } finally {
-                    cleanupRoom(roomId);
-                }
+                await finalizeCompletedRoom(io, roomId, result, outcome.eloDataPromise);
+                return;
             }
+
+            io.to(roomId).emit('turnEnd', result);
         });
 
         socket.on('undo', (roomId) => {
@@ -232,6 +273,13 @@ function init(io) {
             } else {
                 socket.emit('notAllow');
             }
+        });
+
+        socket.on('abandonMatch', async (roomId) => {
+            const registeredRoomId = socketRoomMap.get(socket.id);
+            if (!registeredRoomId || registeredRoomId !== roomId) return;
+
+            await handleMatchAbandonment(socket);
         });
 
         socket.on('emitEmote', (roomId, emoteId) => {

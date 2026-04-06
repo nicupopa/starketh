@@ -791,6 +791,10 @@ function ensureGameSocketUIListeners() {
         if (remainingPlayer && remainingPlayer.username === window.currentUser) {
             window.currentElo = remainingPlayer.elo;
             window.currentTier = remainingPlayer.tier;
+            if (remainingPlayer.stats) {
+                window.currentStats = remainingPlayer.stats;
+                renderStatisticsPanel();
+            }
             Auth.updateUI();
         }
 
