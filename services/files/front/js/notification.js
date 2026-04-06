@@ -7,6 +7,53 @@ function waitingNotificationFrom(username){
     return notif[username];
 };
 
+function isComputeMoveNotification(notification) {
+    return notification && notification.service === "computeEngine" && typeof notification.message === "string" && notification.message.length > 0;
+}
+
+function ensureGameMoveErrorBanner() {
+    let banner = document.getElementById('game-move-error-banner');
+    if (banner) return banner;
+
+    const board = document.getElementById('board-container');
+    if (!board || !board.parentNode) return null;
+
+    banner = document.createElement('div');
+    banner.id = 'game-move-error-banner';
+    banner.className = 'game-move-error-banner hidden';
+    board.parentNode.appendChild(banner);
+    return banner;
+}
+
+let gameMoveErrorTimeout = null;
+
+function showGameMoveError(message) {
+    const gameWindow = document.getElementById('game-window');
+    if (!gameWindow || gameWindow.classList.contains('hidden')) {
+        return;
+    }
+
+    const banner = ensureGameMoveErrorBanner();
+    if (!banner) return;
+
+    const board = document.getElementById('board-container');
+    if (board) {
+        banner.style.left = `${board.offsetLeft + (board.offsetWidth / 2)}px`;
+        banner.style.top = `${board.offsetTop - 36}px`;
+    }
+
+    banner.textContent = message;
+    banner.classList.remove('hidden');
+
+    if (gameMoveErrorTimeout) {
+        clearTimeout(gameMoveErrorTimeout);
+    }
+
+    gameMoveErrorTimeout = setTimeout(() => {
+        banner.classList.add('hidden');
+    }, 5000);
+}
+
 const profilePic = document.getElementById('user-profile-pic');
 
 function showNotifDot() {
@@ -59,6 +106,12 @@ SocketClient.onNewNotification((notification) => {
     if(notification.service === "chat"){
         showNotifDotFriend();
     }
+    if (isComputeMoveNotification(notification)) {
+        if (typeof GameRenderer !== 'undefined' && typeof GameRenderer.clearSelectionState === 'function') {
+            GameRenderer.clearSelectionState();
+        }
+        showGameMoveError(notification.message);
+    }
 });
 
 function friendNotificationFrom(){
@@ -85,5 +138,4 @@ function readNotificationFrom(username){
 }
 
 
-window.NotificationFunction = {waitingNotificationFrom,readNotificationFrom};
-
+window.NotificationFunction = {waitingNotificationFrom,readNotificationFrom,showGameMoveError};

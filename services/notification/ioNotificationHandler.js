@@ -5,9 +5,24 @@ const clientSocket = new Map();
 const url = process.env.MONGO_URL || 'mongodb://mongo:27017';
 const client = new MongoClient(url);
 const dbName = 'starketh';
-let notificationNumber = 0;
 let notificationCollection;
 let notificationCollectionPromise;
+
+function buildNotification(socketId, fromUser, toUser, message) {
+    const sender = clientSocket.get(socketId);
+    const uniqueId = `${fromUser}-${Date.now()}`;
+
+    return {
+        id: uniqueId,
+        from: fromUser,
+        toUser,
+        service: socketService.get(socketId),
+        message: typeof message === 'string' ? message : null,
+        createdAt: new Date(),
+        read: false,
+        senderUsername: sender?.username || null
+    };
+}
 
 async function init(io) {
     notificationCollectionPromise = client.connect().then(() => {
@@ -37,22 +52,12 @@ async function init(io) {
             socket.emit("notificationHistory", notif);
         });
 
-        socket.on("newNotification", async (fromUser, toUser) => {
+        socket.on("newNotification", async (fromUser, toUser, message) => {
             await notificationCollectionPromise;
             console.log(`notification service received newNotification from ${fromUser} to ${toUser}`);
-            const sender = clientSocket.get(socket.id);
-            const uniqueId = sender?.username + "-" + Date.now();
-    
-            console.log(`Received new notification from ${fromUser} to ${toUser}, assigning ID: ${uniqueId}`);
-            
-            const notification = {
-                id: uniqueId,
-                from: fromUser,
-                toUser: toUser,
-                service: socketService.get(socket.id),
-                createdAt: new Date(),
-                read: false
-            };
+            const notification = buildNotification(socket.id, fromUser, toUser, message);
+
+            console.log(`Received new notification from ${fromUser} to ${toUser}, assigning ID: ${notification.id}`);
 
             for (const { socket: targetSocket, username } of clientSocket.values()) {
                 if (username === toUser) {
@@ -63,9 +68,6 @@ async function init(io) {
             }
 
             console.log(`User ${toUser} has no notification socket, storing notification in MongoDB`);
-            await notificationCollection.findOne({ id: notification.id });
-   
-            await notificationCollection.drop();
             await notificationCollection.insertOne(notification);
         });
 

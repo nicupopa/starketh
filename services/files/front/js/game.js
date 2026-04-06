@@ -61,6 +61,19 @@ const GameRenderer = {
         }
     },
 
+    clearSelectionState: function() {
+        this.selected = null;
+        this.selectedReservePiece = null;
+
+        if (this.selectedReservePieceRepresentation) {
+            this.selectedReservePieceRepresentation.classList.remove('selected-piece');
+        }
+
+        this.selectedReservePieceRepresentation = null;
+        document.querySelectorAll('.case.selected').forEach((cell) => cell.classList.remove('selected'));
+        document.querySelectorAll('.selected-piece').forEach((piece) => piece.classList.remove('selected-piece'));
+    },
+
     startLocalTimer: function(gameId) {
         if (this.roomId) {
             this.stopLocalTimer();

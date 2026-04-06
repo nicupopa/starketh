@@ -36,6 +36,22 @@
     gap: 24px;
 }
 
+.game-move-error-banner {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: translateX(-50%);
+    z-index: 30;
+    width: min(90vw, 720px);
+    pointer-events: none;
+    color: #ff5d6c;
+    font-family: "Courier New", monospace;
+    font-size: 15px;
+    font-weight: bold;
+    text-align: center;
+    text-shadow: 0 0 10px rgba(120, 0, 0, 0.65);
+}
+
 .player-timer-card {
     min-width: 168px;
     padding: 9px 14px;
@@ -83,6 +99,7 @@
     width: min(100%, 1500px);
     flex: 1;
     min-height: 0;
+    position: relative;
 }
 
 .slot {
