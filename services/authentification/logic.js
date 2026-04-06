@@ -18,6 +18,39 @@ if (!SECRET) {
     throw new Error("CRITICAL ERROR: JWT_SECRET is missing");
 }
 
+const TITLE_REWARDS = {
+    force_sensitive: {
+        id: 'force_sensitive',
+        achievementId: 'awakening',
+        label: 'Force Sensitive',
+        tier: 'Initiate'
+    },
+    first_striker: {
+        id: 'first_striker',
+        achievementId: 'first_strike',
+        label: 'First Striker',
+        tier: 'Veteran'
+    },
+    the_cantina_patron: {
+        id: 'the_cantina_patron',
+        achievementId: 'cantina_patron',
+        label: 'The Cantina Patron',
+        tier: 'Initiate'
+    },
+    rebel_scum: {
+        id: 'rebel_scum',
+        achievementId: 'rebel_alliance',
+        label: 'Rebel Scum',
+        tier: 'Veteran'
+    },
+    galactic_voice: {
+        id: 'galactic_voice',
+        achievementId: 'holo_net_broadcaster',
+        label: 'Galactic Voice',
+        tier: 'Master'
+    }
+};
+
 async function init() {
     try {
         await client.connect();
@@ -222,6 +255,58 @@ function buildStats(user = {}) {
     };
 }
 
+function verifyAccessToken(accessToken) {
+    if (!accessToken) throw new Error('Missing access token');
+
+    try {
+        return jwt.verify(accessToken, SECRET);
+    } catch (err) {
+        throw new Error('Invalid access token');
+    }
+}
+
+async function equipTitle(username, titleId) {
+    if (!usersCollection) throw new Error('Database not initialized');
+    if (!username || !titleId) throw new Error('Missing title info');
+
+    const title = TITLE_REWARDS[titleId];
+    if (!title) throw new Error('Invalid title');
+
+    const user = await usersCollection.findOne(
+        { username },
+        { projection: { achievements: 1, _id: 0 } }
+    );
+    if (!user) throw new Error('User not found');
+
+    const achievements = Array.isArray(user.achievements) ? user.achievements : [];
+    if (!achievements.includes(title.achievementId)) {
+        throw new Error('Title locked');
+    }
+
+    await usersCollection.updateOne(
+        { username },
+        { $set: { equippedTitleId: titleId } }
+    );
+
+    return { equippedTitleId: titleId };
+}
+
+async function getPublicTitle(username) {
+    if (!usersCollection) throw new Error('Database not initialized');
+    if (!username) throw new Error('Missing info');
+
+    const user = await usersCollection.findOne(
+        { username },
+        { projection: { username: 1, equippedTitleId: 1, _id: 0 } }
+    );
+    if (!user) throw new Error('User not found');
+
+    return {
+        username: user.username,
+        equippedTitleId: user.equippedTitleId || null
+    };
+}
+
 async function updateMatchStats(player1, player2, winner) {
     if (!usersCollection) throw new Error('Database not initialized');
 
@@ -304,6 +389,7 @@ async function registerUser(username, password, question, answer) {
         losses: 0,
         currentWinStreak: 0,
         highestWinStreak: 0,
+        equippedTitleId: null,
         elo: 1000,
         tier: 'Bronze'
     });
@@ -336,11 +422,12 @@ async function loginUser(username, password) {
     const tier = refreshedUser.tier ?? getTier(elo);
     const achievements = Array.isArray(refreshedUser.achievements) ? refreshedUser.achievements : [];
     const stats = buildStats(refreshedUser);
+    const equippedTitleId = refreshedUser.equippedTitleId || null;
 
     const accessToken = jwt.sign({ sub: username, id: playerId }, SECRET, { expiresIn: '1h' });
     const refreshToken = jwt.sign({ sub: username, id: playerId }, REFRESH_SECRET, { expiresIn: '7d' });
 
-    return { accessToken, refreshToken, username, playerId, elo, tier, achievements, stats };
+    return { accessToken, refreshToken, username, playerId, elo, tier, achievements, stats, equippedTitleId };
 }
 
 async function getSecurityQuestion(username) {
@@ -388,17 +475,18 @@ function renewToken(refreshToken) {
 
 async function renewTokenWithElo(refreshToken) {
     const base = renewToken(refreshToken);
-    if (!usersCollection) return { ...base, elo: 1000, tier: 'Bronze', achievements: [], stats: buildStats() };
+    if (!usersCollection) return { ...base, elo: 1000, tier: 'Bronze', achievements: [], stats: buildStats(), equippedTitleId: null };
 
     const user = await usersCollection.findOne(
         { username: base.username },
-        { projection: { elo: 1, tier: 1, achievements: 1, totalMatches: 1, wins: 1, losses: 1, currentWinStreak: 1, highestWinStreak: 1, _id: 0 } }
+        { projection: { elo: 1, tier: 1, achievements: 1, totalMatches: 1, wins: 1, losses: 1, currentWinStreak: 1, highestWinStreak: 1, equippedTitleId: 1, _id: 0 } }
     );
     const elo = user?.elo ?? 1000;
     const tier = user?.tier ?? getTier(elo);
     const achievements = Array.isArray(user?.achievements) ? user.achievements : [];
     const stats = buildStats(user);
-    return { ...base, elo, tier, achievements, stats };
+    const equippedTitleId = user?.equippedTitleId || null;
+    return { ...base, elo, tier, achievements, stats, equippedTitleId };
 }
 
 async function searchUsers(query, callerUsername) {
@@ -422,7 +510,7 @@ async function getTopPlayers(limit = 50) {
     const players = await usersCollection
         .find(
             {},
-            { projection: { username: 1, elo: 1, tier: 1, _id: 0 } }
+            { projection: { username: 1, elo: 1, tier: 1, equippedTitleId: 1, _id: 0 } }
         )
         .sort({ elo: -1, username: 1 })
         .limit(safeLimit)
@@ -433,7 +521,8 @@ async function getTopPlayers(limit = 50) {
         return {
             username: player.username,
             elo,
-            tier: player.tier ?? getTier(elo)
+            tier: player.tier ?? getTier(elo),
+            equippedTitleId: player.equippedTitleId || null
         };
     });
 }
@@ -591,8 +680,11 @@ module.exports = {
     loginUser,
     renewToken,
     renewTokenWithElo,
+    verifyAccessToken,
     getSecurityQuestion,
     resetPassword,
+    equipTitle,
+    getPublicTitle,
     searchUsers,
     getTopPlayers,
     getUserByUsername,

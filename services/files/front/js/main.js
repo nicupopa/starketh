@@ -15,6 +15,65 @@ const screens = {
 
 let chatListenersReady = false;
 
+const TITLE_CATALOG = {
+    force_sensitive: {
+        id: 'force_sensitive',
+        achievementId: 'awakening',
+        label: 'Force Sensitive',
+        tier: 'Initiate',
+        className: 'title-initiate'
+    },
+    first_striker: {
+        id: 'first_striker',
+        achievementId: 'first_strike',
+        label: 'First Striker',
+        tier: 'Veteran',
+        className: 'title-veteran'
+    },
+    the_cantina_patron: {
+        id: 'the_cantina_patron',
+        achievementId: 'cantina_patron',
+        label: 'The Cantina Patron',
+        tier: 'Initiate',
+        className: 'title-initiate'
+    },
+    rebel_scum: {
+        id: 'rebel_scum',
+        achievementId: 'rebel_alliance',
+        label: 'Rebel Scum',
+        tier: 'Veteran',
+        className: 'title-veteran'
+    },
+    galactic_voice: {
+        id: 'galactic_voice',
+        achievementId: 'holo_net_broadcaster',
+        label: 'Galactic Voice',
+        tier: 'Master',
+        className: 'title-master'
+    }
+};
+
+function getTitleMeta(titleId) {
+    return titleId ? TITLE_CATALOG[titleId] || null : null;
+}
+
+function createTitleBadge(titleId, extraClass = '') {
+    const title = getTitleMeta(titleId);
+    if (!title) return null;
+
+    const badge = document.createElement('span');
+    badge.className = `title-badge ${title.className} ${extraClass}`.trim();
+    badge.textContent = title.label;
+    badge.title = `${title.label} - ${title.tier}`;
+    return badge;
+}
+
+window.TitleUI = {
+    catalog: TITLE_CATALOG,
+    get: getTitleMeta,
+    createBadge: createTitleBadge
+};
+
 // communication hub
 const ChatHub = {
     isOpen: false,
@@ -78,7 +137,12 @@ const ChatHub = {
             history.slice().reverse().forEach(msg => {
                 const author = msg.author || msg.userName || msg.username || 'Unknown';
                 const text = msg.text || msg.message || '';
-                this.addMessage(username, { userName: author, message: text, createdAt: msg.timestamp || msg.createdAt });
+                this.addMessage(username, {
+                    userName: author,
+                    message: text,
+                    createdAt: msg.timestamp || msg.createdAt,
+                    equippedTitleId: msg.equippedTitleId || null
+                });
             });
         });
         SocketClient.connectPrivateChat(window.currentUser, username);
@@ -124,6 +188,7 @@ const ChatHub = {
 
         const userName = raw.userName || raw.username || raw.user || raw.author || 'Unknown';
         const message = raw.message || raw.text || '';
+        const equippedTitleId = raw.equippedTitleId || (userName === window.currentUser ? window.currentTitleId : null);
         const ts = raw.createdAt || raw.timestamp || new Date();
         if (!message) return;
 
@@ -138,6 +203,8 @@ const ChatHub = {
         const authorEl = document.createElement('span');
         authorEl.className = 'hub-author';
         authorEl.textContent = userName;
+        const authorTitle = createTitleBadge(equippedTitleId, 'title-badge--chat');
+        if (authorTitle) authorEl.appendChild(authorTitle);
 
         const textEl = document.createElement('span');
         textEl.className = 'hub-text';
@@ -216,7 +283,12 @@ const ChatHub = {
             if (this.activeTab === 'global') {
                 SocketClient.newGlobalChat(window.currentUser || 'Guest', message);
             } else {
-                this.addMessage(this.activeTab, { userName: window.currentUser, message, createdAt: new Date() });
+                this.addMessage(this.activeTab, {
+                    userName: window.currentUser,
+                    message,
+                    createdAt: new Date(),
+                    equippedTitleId: window.currentTitleId
+                });
                 SocketClient.newPrivateMessage(window.currentUser, this.activeTab, message);
             }
         } catch (err) {
@@ -395,6 +467,7 @@ function renderLeaderboard(players) {
         const rank = index + 1;
         const elo = player.elo ?? 1000;
         const tier = player.tier || 'Bronze';
+        const equippedTitleId = player.equippedTitleId || (player.username === window.currentUser ? window.currentTitleId : null);
 
         const row = document.createElement('div');
         row.className = 'leaderboard-row';
@@ -411,6 +484,8 @@ function renderLeaderboard(players) {
         const username = document.createElement('span');
         username.className = 'leaderboard-username';
         username.textContent = player.username || 'Unknown Pilot';
+        const titleBadge = createTitleBadge(equippedTitleId, 'title-badge--leaderboard');
+        if (titleBadge) username.appendChild(titleBadge);
 
         const tierLabel = document.createElement('span');
         tierLabel.className = 'leaderboard-tier';
@@ -910,7 +985,7 @@ async function loadFriends() {
             <button type="button" class="friend-card-summary" aria-expanded="false">
                 <span class="friend-card-avatar" style="background-color: ${avatarColor};">${avatarInitial}</span>
                 <span class="friend-card-meta">
-                    <span class="friend-card-username">${friend.username}</span>
+                    <span class="friend-card-username"><span class="friend-card-name-text">${friend.username}</span></span>
                     <span class="friend-card-status">
                         <span class="status-dot ${statusClass}"></span>
                         <span class="friend-status-label">${friend.online ? 'Online' : 'Offline'}</span>
@@ -932,6 +1007,9 @@ async function loadFriends() {
         const challengeBtn = li.querySelector('.btn-challenge');
         const removeBtn = li.querySelector('.btn-red-outline');
         const actionsPanel = li.querySelector('.friend-card-actions');
+        const usernameLabel = li.querySelector('.friend-card-username');
+        const friendTitleBadge = createTitleBadge(friend.equippedTitleId, 'title-badge--friend');
+        if (usernameLabel && friendTitleBadge) usernameLabel.appendChild(friendTitleBadge);
 
         if (NotificationFunction.waitingNotificationFrom(friend.username)) {
             console.log("il y a une notification en attente de ", friend.username);

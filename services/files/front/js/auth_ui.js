@@ -4,6 +4,7 @@ window.currentAccessToken = null;
 window.currentUser = null;
 window.currentAchievements = [];
 window.currentTier = null;
+window.currentTitleId = null;
 window.currentStats = {
     totalMatches: 0,
     wins: 0,
@@ -93,6 +94,7 @@ const Auth = {
                 window.currentAchievements = data.achievements || [];
                 window.currentElo = data.elo ?? 1000;
                 window.currentTier = data.tier || 'Bronze';
+                window.currentTitleId = data.equippedTitleId || null;
                 window.currentStats = data.stats || {
                     totalMatches: 0,
                     wins: 0,
@@ -221,6 +223,7 @@ const Auth = {
                 window.currentAchievements = data.achievements || [];
                 window.currentElo = data.elo ?? 1000;
                 window.currentTier = data.tier || 'Bronze';
+                window.currentTitleId = data.equippedTitleId || null;
                 window.currentStats = data.stats || {
                     totalMatches: 0,
                     wins: 0,
@@ -259,6 +262,7 @@ const Auth = {
         window.currentUser = null;
         window.currentAchievements = [];
         window.currentTier = null;
+        window.currentTitleId = null;
         window.currentStats = {
             totalMatches: 0,
             wins: 0,
@@ -360,7 +364,11 @@ const Auth = {
         }
 
         if (sideUsernameElement) {
-            sideUsernameElement.innerText = username;
+            sideUsernameElement.textContent = username;
+            if (window.currentAccessToken && window.currentTitleId && window.TitleUI && typeof window.TitleUI.createBadge === 'function') {
+                const titleBadge = window.TitleUI.createBadge(window.currentTitleId, 'title-badge--profile');
+                if (titleBadge) sideUsernameElement.appendChild(titleBadge);
+            }
         }
 
         if (sideRankElement) {
