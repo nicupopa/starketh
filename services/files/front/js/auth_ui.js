@@ -4,6 +4,13 @@ window.currentAccessToken = null;
 window.currentUser = null;
 window.currentAchievements = [];
 window.currentTier = null;
+window.currentStats = {
+    totalMatches: 0,
+    wins: 0,
+    losses: 0,
+    currentWinStreak: 0,
+    highestWinStreak: 0
+};
 
 
 const Auth = {
@@ -86,6 +93,13 @@ const Auth = {
                 window.currentAchievements = data.achievements || [];
                 window.currentElo = data.elo ?? 1000;
                 window.currentTier = data.tier || 'Bronze';
+                window.currentStats = data.stats || {
+                    totalMatches: 0,
+                    wins: 0,
+                    losses: 0,
+                    currentWinStreak: 0,
+                    highestWinStreak: 0
+                };
                 SocketClient.connectNotification(window.currentUser);
                 this.showGame();
             } else {
@@ -207,6 +221,13 @@ const Auth = {
                 window.currentAchievements = data.achievements || [];
                 window.currentElo = data.elo ?? 1000;
                 window.currentTier = data.tier || 'Bronze';
+                window.currentStats = data.stats || {
+                    totalMatches: 0,
+                    wins: 0,
+                    losses: 0,
+                    currentWinStreak: 0,
+                    highestWinStreak: 0
+                };
                 console.log("[AUTH] Token renewed successfully via Cookie");
                 return true;
             } else {
@@ -238,6 +259,13 @@ const Auth = {
         window.currentUser = null;
         window.currentAchievements = [];
         window.currentTier = null;
+        window.currentStats = {
+            totalMatches: 0,
+            wins: 0,
+            losses: 0,
+            currentWinStreak: 0,
+            highestWinStreak: 0
+        };
 
         // disconnect sockets explicitly so presence clears immediately
         if (window.SocketClient && typeof SocketClient.disconnectAll === 'function') {

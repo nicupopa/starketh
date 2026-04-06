@@ -242,6 +242,7 @@ if (_chatForm) _chatForm.addEventListener('submit', (e) => ChatHub.handleSubmit(
 // Escape closes hub
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && ChatHub.isOpen) ChatHub.close();
+    if (e.key === 'Escape') closeStatisticsPanel();
 });
 
 
@@ -303,6 +304,62 @@ function showAbandonmentPrompt(compensation) {
     showScreen('abandonment');
 }
 
+function getCurrentStats() {
+    return window.currentStats || {
+        totalMatches: 0,
+        wins: 0,
+        losses: 0,
+        currentWinStreak: 0,
+        highestWinStreak: 0
+    };
+}
+
+function setTextContent(id, value) {
+    const element = document.getElementById(id);
+    if (element) element.textContent = value;
+}
+
+function renderStatisticsPanel() {
+    const stats = getCurrentStats();
+    const totalMatches = stats.totalMatches || 0;
+    const wins = stats.wins || 0;
+    const losses = stats.losses || 0;
+    const currentWinStreak = stats.currentWinStreak || 0;
+    const highestWinStreak = stats.highestWinStreak || 0;
+    const winRate = totalMatches > 0 ? Math.round((wins / totalMatches) * 100) : 0;
+
+    setTextContent('stat-total-matches', totalMatches);
+    setTextContent('stat-wins', wins);
+    setTextContent('stat-losses', losses);
+    setTextContent('stat-win-rate', `${winRate}%`);
+    setTextContent('stat-current-streak', currentWinStreak);
+    setTextContent('stat-highest-streak', highestWinStreak);
+}
+
+function openStatisticsPanel() {
+    renderStatisticsPanel();
+    const panel = document.getElementById('statistics-panel');
+    const sideMenu = document.getElementById('side-menu');
+    const friendsPanel = document.getElementById('friends-panel');
+    const achievementsPanel = document.getElementById('achievements-panel');
+
+    if (friendsPanel) friendsPanel.classList.remove('open');
+    if (achievementsPanel) achievementsPanel.classList.remove('open');
+    if (sideMenu) sideMenu.classList.remove('open');
+    if (panel) panel.classList.add('open');
+}
+
+function closeStatisticsPanel() {
+    const panel = document.getElementById('statistics-panel');
+    if (panel) panel.classList.remove('open');
+}
+
+function backToProfileFromStatistics() {
+    const sideMenu = document.getElementById('side-menu');
+    closeStatisticsPanel();
+    if (sideMenu) sideMenu.classList.add('open');
+}
+
 function ensureGameSocketUIListeners() {
     if (gameSocketUiListenersReady) return;
     gameSocketUiListenersReady = true;
@@ -329,7 +386,8 @@ function ensureGameSocketUIListeners() {
         GameRenderer.render(result);
     });
 
-    SocketClient.onEloUpdate(({ winner, loser }) => {
+    SocketClient.onEloUpdate((eloPayload) => {
+        const { winner, loser, stats } = eloPayload || {};
         const me = window.currentUser;
         const myData = (winner && winner.username === me) ? winner
             : (loser && loser.username === me) ? loser
@@ -338,7 +396,14 @@ function ensureGameSocketUIListeners() {
         if (myData) {
             window.currentElo = myData.elo;
             window.currentTier = myData.tier;
+            if (myData.stats) {
+                window.currentStats = myData.stats;
+                renderStatisticsPanel();
+            }
             Auth.updateUI();
+        } else if (stats && stats[me]) {
+            window.currentStats = stats[me];
+            renderStatisticsPanel();
         }
     });
 
@@ -409,6 +474,7 @@ function showScreen(name) {
     if (sideMenu) sideMenu.classList.remove('open');
     const achievementsPanel = document.getElementById('achievements-panel');
     if (achievementsPanel) achievementsPanel.classList.remove('open');
+    closeStatisticsPanel();
     if (window.AchievementsUI && typeof window.AchievementsUI.hideTooltip === 'function') {
         window.AchievementsUI.hideTooltip();
     }
@@ -473,6 +539,7 @@ addListener('user-profile-pic', () => {
     ChatHub.close();
     const achievementsPanel = document.getElementById('achievements-panel');
     if (achievementsPanel) achievementsPanel.classList.remove('open');
+    closeStatisticsPanel();
     document.getElementById('side-menu').classList.add('open');
 });
 
@@ -484,6 +551,7 @@ addListener('btn-close-side-menu', () => {
 addListener('btn-open-friends', () => {
     const achievementsPanel = document.getElementById('achievements-panel');
     if (achievementsPanel) achievementsPanel.classList.remove('open');
+    closeStatisticsPanel();
     document.getElementById('friends-panel').classList.add('open');
     document.getElementById('side-menu').classList.remove('open');
     if (window.currentAccessToken) loadSocialData();
@@ -494,10 +562,19 @@ addListener('btn-close-friends-panel', () => {
 });
 
 addListener('btn-statistics', () => {
-    alert("Statistics console coming soon.");
+    openStatisticsPanel();
+});
+
+addListener('btn-close-statistics-panel', () => {
+    closeStatisticsPanel();
+});
+
+addListener('btn-back-statistics', () => {
+    backToProfileFromStatistics();
 });
 
 addListener('btn-open-achievements', () => {
+    closeStatisticsPanel();
     document.getElementById('achievements-panel').classList.add('open');
     document.getElementById('side-menu').classList.remove('open');
     if (window.AchievementsUI && typeof window.AchievementsUI.render === 'function') {

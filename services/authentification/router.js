@@ -26,13 +26,13 @@ async function handleRequest(req, res, body) {
 
         // LOGIN
         else if (req.url === '/login' && req.method === 'POST') {
-            const { accessToken, refreshToken, username, playerId, elo, tier, achievements } = await logic.loginUser(body.username, body.password);
+            const { accessToken, refreshToken, username, playerId, elo, tier, achievements, stats } = await logic.loginUser(body.username, body.password);
 
             // set secure cookie
             res.setHeader('Set-Cookie', `jwt=${refreshToken}; HttpOnly; Path=/; Max-Age=604800; SameSite=Lax`);
 
             res.writeHead(200);
-            res.end(JSON.stringify({ token: accessToken, username, playerId, elo, tier, achievements }));
+            res.end(JSON.stringify({ token: accessToken, username, playerId, elo, tier, achievements, stats }));
         }
 
         // RENEW
@@ -49,7 +49,8 @@ async function handleRequest(req, res, body) {
                 playerId: result.playerId,
                 elo: result.elo,
                 tier: result.tier,
-                achievements: result.achievements
+                achievements: result.achievements,
+                stats: result.stats
             }));
         }
 

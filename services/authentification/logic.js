@@ -212,6 +212,66 @@ async function recordCompletedMatchProgress(username, options = {}) {
     };
 }
 
+function buildStats(user = {}) {
+    return {
+        totalMatches: user.totalMatches || 0,
+        wins: user.wins || 0,
+        losses: user.losses || 0,
+        currentWinStreak: user.currentWinStreak || 0,
+        highestWinStreak: user.highestWinStreak || 0
+    };
+}
+
+async function updateMatchStats(player1, player2, winner) {
+    if (!usersCollection) throw new Error('Database not initialized');
+
+    if (!winner) {
+        await usersCollection.updateMany(
+            { username: { $in: [player1, player2] } },
+            { $inc: { totalMatches: 1 } }
+        );
+    } else {
+        const loser = winner === player1 ? player2 : player1;
+        const winnerUser = await usersCollection.findOne({ username: winner });
+        if (!winnerUser) throw new Error('User not found');
+
+        const nextWinStreak = (winnerUser.currentWinStreak || 0) + 1;
+        const nextHighestWinStreak = Math.max(winnerUser.highestWinStreak || 0, nextWinStreak);
+
+        await Promise.all([
+            usersCollection.updateOne(
+                { username: winner },
+                {
+                    $inc: { totalMatches: 1, wins: 1 },
+                    $set: {
+                        currentWinStreak: nextWinStreak,
+                        highestWinStreak: nextHighestWinStreak
+                    }
+                }
+            ),
+            usersCollection.updateOne(
+                { username: loser },
+                {
+                    $inc: { totalMatches: 1, losses: 1 },
+                    $set: { currentWinStreak: 0 }
+                }
+            )
+        ]);
+    }
+
+    const users = await usersCollection
+        .find(
+            { username: { $in: [player1, player2] } },
+            { projection: { username: 1, totalMatches: 1, wins: 1, losses: 1, currentWinStreak: 1, highestWinStreak: 1, _id: 0 } }
+        )
+        .toArray();
+
+    return users.reduce((statsByUsername, user) => {
+        statsByUsername[user.username] = buildStats(user);
+        return statsByUsername;
+    }, {});
+}
+
 async function registerUser(username, password, question, answer) {
     if (typeof username !== 'string' || typeof password !== 'string') {
         throw new Error('Invalid input format');
@@ -239,6 +299,11 @@ async function registerUser(username, password, question, answer) {
         completedMatches: 0,
         lastCompletedMatchDay: null,
         completedMatchDayStreak: 0,
+        totalMatches: 0,
+        wins: 0,
+        losses: 0,
+        currentWinStreak: 0,
+        highestWinStreak: 0,
         elo: 1000,
         tier: 'Bronze'
     });
@@ -270,11 +335,12 @@ async function loginUser(username, password) {
     const elo = refreshedUser.elo ?? 1000;
     const tier = refreshedUser.tier ?? getTier(elo);
     const achievements = Array.isArray(refreshedUser.achievements) ? refreshedUser.achievements : [];
+    const stats = buildStats(refreshedUser);
 
     const accessToken = jwt.sign({ sub: username, id: playerId }, SECRET, { expiresIn: '1h' });
     const refreshToken = jwt.sign({ sub: username, id: playerId }, REFRESH_SECRET, { expiresIn: '7d' });
 
-    return { accessToken, refreshToken, username, playerId, elo, tier, achievements };
+    return { accessToken, refreshToken, username, playerId, elo, tier, achievements, stats };
 }
 
 async function getSecurityQuestion(username) {
@@ -322,16 +388,17 @@ function renewToken(refreshToken) {
 
 async function renewTokenWithElo(refreshToken) {
     const base = renewToken(refreshToken);
-    if (!usersCollection) return { ...base, elo: 1000, tier: 'Bronze', achievements: [] };
+    if (!usersCollection) return { ...base, elo: 1000, tier: 'Bronze', achievements: [], stats: buildStats() };
 
     const user = await usersCollection.findOne(
         { username: base.username },
-        { projection: { elo: 1, tier: 1, achievements: 1, _id: 0 } }
+        { projection: { elo: 1, tier: 1, achievements: 1, totalMatches: 1, wins: 1, losses: 1, currentWinStreak: 1, highestWinStreak: 1, _id: 0 } }
     );
     const elo = user?.elo ?? 1000;
     const tier = user?.tier ?? getTier(elo);
     const achievements = Array.isArray(user?.achievements) ? user.achievements : [];
-    return { ...base, elo, tier, achievements };
+    const stats = buildStats(user);
+    return { ...base, elo, tier, achievements, stats };
 }
 
 async function searchUsers(query, callerUsername) {
@@ -415,10 +482,22 @@ async function saveGameResult(player1, player2, winner, options = {}) {
     }
 
     await Promise.all(unlocks);
+    const statsByUsername = await updateMatchStats(player1, player2, winner);
 
-    if (!winner) return null;
+    if (!winner) return { stats: statsByUsername };
     const loser = winner === player1 ? player2 : player1;
-    return await updateElo(winner, loser);
+    const eloData = await updateElo(winner, loser);
+    return {
+        ...eloData,
+        winner: {
+            ...eloData.winner,
+            stats: statsByUsername[winner] || buildStats()
+        },
+        loser: {
+            ...eloData.loser,
+            stats: statsByUsername[loser] || buildStats()
+        }
+    };
 }
 
 async function applyAbandonmentCompensation(remainingUsername, abandonedUsername) {
