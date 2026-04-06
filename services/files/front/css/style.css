@@ -1011,15 +1011,21 @@ button {
 .leaderboard-username {
     display: flex;
     align-items: center;
-    gap: 10px;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    gap: 6px;
+    overflow: visible;
     white-space: nowrap;
     font-family: "Impact", sans-serif;
     font-size: 20px;
     letter-spacing: 1px;
     text-transform: uppercase;
     color: #FFE81F;
+}
+
+.leaderboard-name-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .leaderboard-me .leaderboard-username {
@@ -1066,25 +1072,28 @@ button {
     position: relative;
     display: inline-flex;
     align-items: center;
-    width: fit-content;
-    max-width: 100%;
-    margin-left: 8px;
-    padding: 3px 8px;
-    border-radius: 999px;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    margin-left: 0;
+    border-radius: 50%;
     border: 1px solid currentColor;
-    font-family: "Courier New", Courier, monospace;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.9px;
-    line-height: 1.2;
-    text-transform: uppercase;
+    background: rgba(0, 0, 0, 0.72);
+    line-height: 1;
     vertical-align: middle;
-    overflow: hidden;
+    overflow: visible;
+}
+
+.title-badge-icon {
+    width: 14px;
+    height: 14px;
+    display: block;
+    flex: 0 0 14px;
 }
 
 .title-badge--profile {
-    margin: 8px 0 0 0;
-    font-size: 11px;
+    margin-left: 0;
 }
 
 .title-badge--leaderboard {
@@ -1094,48 +1103,48 @@ button {
 
 .title-badge--chat {
     margin-left: 0;
-    padding: 2px 6px;
-    font-size: 9px;
-    letter-spacing: 0.6px;
 }
 
 .title-badge--friend {
     flex-shrink: 0;
     margin-left: 0;
-    padding: 2px 7px;
-    font-size: 9px;
-    letter-spacing: 0.7px;
 }
 
 .title-badge--achievement {
     margin-left: 0;
+    width: 24px;
+    height: 24px;
+    flex-basis: 24px;
+}
+
+.title-badge--achievement .title-badge-icon {
+    width: 18px;
+    height: 18px;
+    flex-basis: 18px;
 }
 
 .title-initiate {
     color: #00e5ff;
-    background: rgba(0, 229, 255, 0.08);
-    box-shadow: 0 0 12px rgba(0, 229, 255, 0.32), inset 0 0 10px rgba(0, 229, 255, 0.12);
-    text-shadow: 0 0 8px rgba(0, 229, 255, 0.6);
+    background: radial-gradient(circle, rgba(0, 229, 255, 0.18), rgba(0, 0, 0, 0.72) 72%);
+    filter: drop-shadow(0 0 5px rgba(0, 229, 255, 0.78));
 }
 
 .title-veteran {
     color: #d8dee9;
     background:
-        linear-gradient(110deg, rgba(192, 192, 192, 0.08), rgba(255, 255, 255, 0.35), rgba(192, 192, 192, 0.08)),
-        rgba(255, 255, 255, 0.06);
+        linear-gradient(110deg, rgba(192, 192, 192, 0.06), rgba(255, 255, 255, 0.28), rgba(192, 192, 192, 0.06)),
+        rgba(0, 0, 0, 0.72);
     background-size: 220% 100%;
-    box-shadow: 0 0 12px rgba(192, 192, 192, 0.28), inset 0 0 10px rgba(255, 255, 255, 0.12);
-    text-shadow: 0 0 8px rgba(216, 222, 233, 0.48);
+    filter: drop-shadow(0 0 5px rgba(216, 222, 233, 0.7));
     animation: title-silver-shimmer 2.8s linear infinite;
 }
 
 .title-master {
     color: #FFE81F;
     background:
-        linear-gradient(120deg, rgba(255, 232, 31, 0.08), rgba(0, 229, 255, 0.1), rgba(255, 232, 31, 0.08)),
-        rgba(255, 232, 31, 0.06);
-    box-shadow: 0 0 14px rgba(255, 232, 31, 0.35), inset 0 0 12px rgba(255, 232, 31, 0.14);
-    text-shadow: 0 0 10px rgba(255, 232, 31, 0.65);
+        radial-gradient(circle, rgba(255, 232, 31, 0.2), rgba(0, 0, 0, 0.72) 72%),
+        rgba(0, 0, 0, 0.72);
+    filter: drop-shadow(0 0 6px rgba(255, 232, 31, 0.86));
     animation: title-gold-pulse 2.2s ease-in-out infinite, title-holo-flicker 4.6s steps(1, end) infinite;
 }
 
@@ -1190,11 +1199,11 @@ button {
 
 @keyframes title-gold-pulse {
     0%, 100% {
-        box-shadow: 0 0 12px rgba(255, 232, 31, 0.28), inset 0 0 10px rgba(255, 232, 31, 0.12);
+        filter: drop-shadow(0 0 5px rgba(255, 232, 31, 0.72));
     }
 
     50% {
-        box-shadow: 0 0 22px rgba(255, 232, 31, 0.58), inset 0 0 14px rgba(0, 229, 255, 0.12);
+        filter: drop-shadow(0 0 9px rgba(255, 232, 31, 0.94));
     }
 }
 
@@ -1462,6 +1471,10 @@ button {
 }
 
 .drawer-username {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
     font-family: "Impact", sans-serif;
     font-size: 28px;
     letter-spacing: 1px;
@@ -1870,12 +1883,12 @@ button {
     color: #FFE81F;
     letter-spacing: 1px;
     text-transform: uppercase;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow: visible;
     white-space: nowrap;
 }
 
 .friend-card-name-text {
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
