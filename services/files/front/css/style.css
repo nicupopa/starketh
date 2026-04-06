@@ -1307,23 +1307,27 @@ button {
 }
 
 .side-panel::-webkit-scrollbar,
-.achievements-list::-webkit-scrollbar {
+.achievements-list::-webkit-scrollbar,
+.chat-pane::-webkit-scrollbar {
     width: 8px;
 }
 
 .side-panel::-webkit-scrollbar-track,
-.achievements-list::-webkit-scrollbar-track {
+.achievements-list::-webkit-scrollbar-track,
+.chat-pane::-webkit-scrollbar-track {
     background: rgba(255, 255, 255, 0.05);
 }
 
 .side-panel::-webkit-scrollbar-thumb,
-.achievements-list::-webkit-scrollbar-thumb {
+.achievements-list::-webkit-scrollbar-thumb,
+.chat-pane::-webkit-scrollbar-thumb {
     background: #FFE81F;
     border-radius: 4px;
 }
 
 .side-panel::-webkit-scrollbar-thumb:hover,
-.achievements-list::-webkit-scrollbar-thumb:hover {
+.achievements-list::-webkit-scrollbar-thumb:hover,
+.chat-pane::-webkit-scrollbar-thumb:hover {
     background: #00e5ff;
 }
 
@@ -1660,6 +1664,8 @@ button {
     padding: 10px 12px;
     box-sizing: border-box;
     scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: #FFE81F rgba(255, 255, 255, 0.05);
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
     min-height: 0;
