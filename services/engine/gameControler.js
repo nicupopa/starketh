@@ -110,21 +110,60 @@ class GameControler{
     }
 
     // helper for savegame details — returns parsed ELO data for ioHandler
+    getGameMetadata(gameState) {
+        const game = typeof gameState?.getGame === 'function' ? gameState.getGame() : gameState?.game;
+        return {
+            player1: gameState?.player1Name || game?.player1?.name || game?.player1?.username || null,
+            player2: gameState?.player2Name || game?.player2?.name || game?.player2?.username || null
+        };
+    }
+
+    getWinnerUsername(gameState) {
+        const winner = typeof gameState?.getWinner === 'function' ? gameState.getWinner() : gameState?.winner;
+        if (!winner) return null;
+        if (typeof winner === 'string') return winner;
+        return winner.name || winner.username || null;
+    }
+
+    hasGameEnded(gameState) {
+        return Boolean(
+            gameState &&
+            (
+                gameState.gameState === "WIN" ||
+                gameState.gameState === "DRAW" ||
+                gameState.end ||
+                gameState.winner ||
+                (typeof gameState.isEnd === 'function' && gameState.isEnd()) ||
+                (typeof gameState.getWinner === 'function' && gameState.getWinner())
+            )
+        );
+    }
+
     async saveGameResult(game) {
         try {
+            const { player1, player2 } = this.getGameMetadata(game);
+            const winner = this.getWinnerUsername(game);
+
+            if (!player1 || !player2) {
+                throw new Error(`Missing player usernames for save-game payload: ${JSON.stringify({ player1, player2 })}`);
+            }
+
             const response = await fetch('http://authentification:8003/save-game', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    player1: game.player1Name,
-                    player2: game.player2Name,
-                    winner: game.winner,
+                    player1,
+                    player2,
+                    winner,
                     durationMs: game.startedAt ? Math.max(0, Date.now() - game.startedAt) : null,
                     isPrivateMatch: Boolean(game.isPrivateMatch),
                     date: new Date()
                 })
             });
             const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.error || `Auth service returned ${response.status}`);
+            }
             console.log("[ENGINE] Game result sent to database:", response.status);
             return data; // { winner: {...}, loser: {...} } or null for draw
         } catch (error) {
@@ -145,6 +184,9 @@ class GameControler{
                 })
             });
             const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.error || `Auth service returned ${response.status}`);
+            }
             console.log("[ENGINE] Abandonment result sent to database:", response.status);
             return data;
         } catch (error) {
@@ -172,12 +214,13 @@ class GameControler{
         }
 
         // check for winner — return eloData promise for ioHandler to await
-        if (game.gameState === "WIN" || game.gameState === "DRAW" || result.winner) {
+        const resultGameState = result.gameState || game;
+        if (this.hasGameEnded(resultGameState)) {
             console.log("Game Over! Saving history...");
             // return a special envelope so ioHandler can await eloData
             return {
                 result,
-                eloDataPromise: this.saveGameResult(game)
+                eloDataPromise: this.saveGameResult(resultGameState)
             };
         }
 

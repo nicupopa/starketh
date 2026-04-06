@@ -125,8 +125,18 @@ function cancelMatch() {
     disconnectEngine();
 }
 
-function quitOnlineMatch() {
-    disconnectEngine();
+function quitOnlineMatch(roomId) {
+    if (!socketEngine) return;
+
+    if (roomId) {
+        try {
+            emitToEngineWhenConnected("abandonMatch", roomId);
+        } catch (err) {
+            console.warn("Could not emit abandonMatch before quitting:", err);
+        }
+    }
+
+    setTimeout(disconnectEngine, 150);
 }
 
 function findMatch() {

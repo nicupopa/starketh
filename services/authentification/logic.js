@@ -658,18 +658,26 @@ async function applyAbandonmentCompensation(remainingUsername, abandonedUsername
         maybeUnlockTierAchievements(abandonedUsername, newAbandonedElo)
     ]);
 
+    const statsByUsername = await updateMatchStats(
+        remainingUsername,
+        abandonedUsername,
+        remainingUsername
+    );
+
     return {
         remainingPlayer: {
             username: remainingUsername,
             elo: newRemainingElo,
             tier: newRemainingTier,
-            compensation
+            compensation,
+            stats: statsByUsername[remainingUsername] || buildStats()
         },
         abandonedPlayer: {
             username: abandonedUsername,
             elo: newAbandonedElo,
             tier: newAbandonedTier,
-            penalty: fullLoss
+            penalty: fullLoss,
+            stats: statsByUsername[abandonedUsername] || buildStats()
         }
     };
 }
