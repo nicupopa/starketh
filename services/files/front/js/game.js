@@ -1,3 +1,95 @@
+const PIECE_TOOLTIP_LABELS = {
+    Pharaoh: 'Pharaoh',
+    Anubis: 'Anubis',
+    Sphinx: 'Sphinx',
+    Scarab: 'Scarab',
+    Pyramid: 'Pyramid'
+};
+
+function ensurePieceTooltip() {
+    try {
+        let tooltip = document.getElementById('piece-tooltip');
+        if (tooltip) return tooltip;
+
+        tooltip = document.createElement('div');
+        tooltip.id = 'piece-tooltip';
+        tooltip.className = 'piece-tooltip hidden';
+        document.body.appendChild(tooltip);
+        return tooltip;
+    } catch (e) {
+        console.error("Tooltip Error:", e);
+        return null;
+    }
+}
+
+function getPieceTooltipLabel(piece) {
+    if (!piece || typeof piece !== 'object') return 'Unknown Piece';
+
+    const type = typeof piece.type === 'string' ? piece.type : '';
+    const name = typeof piece.name === 'string' ? piece.name : '';
+
+    return PIECE_TOOLTIP_LABELS[type] || name || type || 'Unknown Piece';
+}
+
+function getViewerPlayerId() {
+    try {
+        if (typeof GameRenderer === 'undefined') return null;
+
+        const onlinePlayerId = Number(GameRenderer.playerOnlineId);
+        if (GameRenderer.roomId && Number.isFinite(onlinePlayerId)) {
+            return onlinePlayerId;
+        }
+
+        const localPlayerId = Number(GameRenderer.currentPlayerId);
+        return Number.isFinite(localPlayerId) ? localPlayerId : null;
+    } catch (e) {
+        console.error("Tooltip Error:", e);
+        return null;
+    }
+}
+
+function showPieceTooltip(piece, anchorElement) {
+    try {
+        if (!piece || !anchorElement || typeof anchorElement.getBoundingClientRect !== 'function') return;
+
+        const tooltip = ensurePieceTooltip();
+        if (!tooltip) return;
+
+        const rect = anchorElement.getBoundingClientRect();
+        if (!Number.isFinite(rect.left) || !Number.isFinite(rect.top) || !Number.isFinite(rect.width)) return;
+
+        const viewerPlayerId = getViewerPlayerId();
+        const ownerId = Number(piece.ownerId);
+        const ownershipLabel = viewerPlayerId !== null && Number.isFinite(ownerId) && ownerId === viewerPlayerId ? 'YOUR' : 'ENEMY';
+        const pieceName = getPieceTooltipLabel(piece);
+
+        tooltip.textContent = `${ownershipLabel} ${pieceName}`;
+        tooltip.style.left = `${rect.left + (rect.width / 2)}px`;
+        tooltip.style.top = `${rect.top - 10}px`;
+        tooltip.setAttribute('aria-hidden', 'false');
+        tooltip.classList.remove('hidden', 'piece-tooltip--visible');
+
+        void tooltip.offsetWidth;
+        tooltip.classList.add('piece-tooltip--visible');
+    } catch (e) {
+        console.error("Tooltip Error:", e);
+        hidePieceTooltip();
+    }
+}
+
+function hidePieceTooltip() {
+    try {
+        const tooltip = document.getElementById('piece-tooltip');
+        if (!tooltip) return;
+
+        tooltip.classList.remove('piece-tooltip--visible');
+        tooltip.setAttribute('aria-hidden', 'true');
+        tooltip.classList.add('hidden');
+    } catch (e) {
+        console.error("Tooltip Error:", e);
+    }
+}
+
 const GameRenderer = {
     selected: null,
     currentPlayerId: null,
@@ -32,10 +124,12 @@ const GameRenderer = {
         const player2 = data?.player2 || null;
         if (!currentPlayer) {
             turnText.innerText = 'Please wait...';
+            this.syncTurnHudState(null);
             return;
         }
 
         turnText.innerText = `Turn: ${currentPlayer.name}`;
+        this.syncTurnHudState(currentPlayer.id);
 
         if (playerOneName) {
             playerOneName.innerText = player1?.name || 'Player 1';
@@ -72,6 +166,196 @@ const GameRenderer = {
         this.selectedReservePieceRepresentation = null;
         document.querySelectorAll('.case.selected').forEach((cell) => cell.classList.remove('selected'));
         document.querySelectorAll('.selected-piece').forEach((piece) => piece.classList.remove('selected-piece'));
+    },
+
+    canSelectPiece: function(pieceOwner) {
+        const ownerId = Number(pieceOwner);
+        if (!Number.isFinite(ownerId)) return false;
+
+        const currentTurnPlayerId = Number(this.currentPlayerId);
+        if (!Number.isFinite(currentTurnPlayerId)) return false;
+
+        if (this.roomId) {
+            const localOnlinePlayerId = Number(this.playerOnlineId);
+            return Number.isFinite(localOnlinePlayerId) &&
+                ownerId === localOnlinePlayerId &&
+                currentTurnPlayerId === localOnlinePlayerId;
+        }
+
+        return ownerId === currentTurnPlayerId;
+    },
+
+    syncTurnHudState: function(currentPlayerId) {
+        try {
+            const gameWindow = document.getElementById('game-window');
+            if (!gameWindow) return;
+
+            const activePlayerId = Number(currentPlayerId);
+            gameWindow.classList.remove('turn-player-1', 'turn-player-2');
+            if (activePlayerId === 1) {
+                gameWindow.classList.add('turn-player-1');
+                gameWindow.style.setProperty('--active-player-color', '#FF4D4D');
+                gameWindow.style.setProperty('--active-player-rgb', '255, 77, 77');
+            } else if (activePlayerId === 2) {
+                gameWindow.classList.add('turn-player-2');
+                gameWindow.style.setProperty('--active-player-color', '#00AEEF');
+                gameWindow.style.setProperty('--active-player-rgb', '0, 174, 239');
+            } else {
+                gameWindow.style.setProperty('--active-player-color', '#FFE81F');
+                gameWindow.style.setProperty('--active-player-rgb', '255, 232, 31');
+            }
+        } catch (error) {
+            console.error('[HUD] Failed to sync turn HUD state:', error);
+        }
+    },
+
+    positionInfoIconForGame: function() {
+        try {
+            const infoIcon = document.getElementById('btn-settings');
+            const chatIcon = document.getElementById('btn-chat');
+            const gameWindow = document.getElementById('game-window');
+            if (!infoIcon || !chatIcon || !gameWindow || !this.roomId) return;
+
+            if (infoIcon.parentElement !== gameWindow) {
+                gameWindow.appendChild(infoIcon);
+            }
+            if (chatIcon.parentElement !== gameWindow) {
+                gameWindow.appendChild(chatIcon);
+            }
+
+            const localPlayerId = Number(this.playerOnlineId);
+            const infoSideClass = localPlayerId === 1 ? 'opponent-right' : 'opponent-left';
+            const chatSideClass = localPlayerId === 1 ? 'opponent-left' : 'opponent-right';
+            const settingsPanel = document.getElementById('settings-screen');
+            const chatPanel = document.getElementById('chat-hub');
+
+            infoIcon.classList.remove('hidden', 'opponent-left', 'opponent-right');
+            infoIcon.classList.add('in-game-info', infoSideClass);
+            infoIcon.setAttribute('aria-label', 'Toggle tactical protocols');
+            infoIcon.setAttribute('title', 'Tactical Protocols');
+
+            chatIcon.classList.remove('hidden', 'opponent-left', 'opponent-right');
+            chatIcon.classList.add('in-game-chat', chatSideClass);
+            chatIcon.setAttribute('aria-label', 'Toggle tactical comms');
+            chatIcon.setAttribute('title', 'Tactical Comms');
+
+            if (settingsPanel) {
+                settingsPanel.classList.remove('info-panel-opponent-left', 'info-panel-opponent-right');
+                settingsPanel.classList.add(`info-panel-${infoSideClass}`);
+            }
+            if (chatPanel) {
+                chatPanel.classList.remove('chat-panel-opponent-left', 'chat-panel-opponent-right');
+                chatPanel.classList.add(`chat-panel-${chatSideClass}`);
+            }
+        } catch (error) {
+            console.error('[TACTICAL HUD] Failed to position in-game HUD icons:', error);
+        }
+    },
+
+    resetInfoIconPlacement: function() {
+        try {
+            const infoIcon = document.getElementById('btn-settings');
+            const chatIcon = document.getElementById('btn-chat');
+            const menuContent = document.querySelector('#main-menu .menu-content');
+            if (!infoIcon || !chatIcon || !menuContent) return;
+
+            infoIcon.classList.remove('in-game-info', 'opponent-left', 'opponent-right');
+            chatIcon.classList.remove('in-game-chat', 'opponent-left', 'opponent-right');
+            const settingsPanel = document.getElementById('settings-screen');
+            if (settingsPanel) {
+                settingsPanel.classList.remove('info-panel-opponent-left', 'info-panel-opponent-right');
+            }
+            const chatPanel = document.getElementById('chat-hub');
+            if (chatPanel) {
+                chatPanel.classList.remove('chat-panel-opponent-left', 'chat-panel-opponent-right');
+            }
+
+            if (infoIcon.parentElement !== menuContent || chatIcon.parentElement !== menuContent) {
+                menuContent.appendChild(infoIcon);
+                menuContent.appendChild(chatIcon);
+            }
+        } catch (error) {
+            console.error('[TACTICAL HUD] Failed to reset HUD icon placement:', error);
+        }
+    },
+
+    getMatchResultKind: function(winner) {
+        const winnerName = winner?.name || winner?.username || '';
+        const winnerId = Number(winner?.id);
+        const localPlayerId = Number(this.playerOnlineId);
+
+        if (this.roomId && Number.isFinite(localPlayerId) && Number.isFinite(winnerId)) {
+            return winnerId === localPlayerId ? 'victory' : 'defeat';
+        }
+
+        if (window.currentUser && winnerName) {
+            return winnerName === window.currentUser ? 'victory' : 'defeat';
+        }
+
+        return 'victory';
+    },
+
+    getMatchResultEloText: function(resultKind, winnerName = null) {
+        const result = window.lastMatchResult || null;
+        if (!result || !Number.isFinite(result.localDelta)) {
+            return 'ELO SYNC PENDING';
+        }
+        if (winnerName && result.winnerUsername && result.winnerUsername !== winnerName) {
+            return 'ELO SYNC PENDING';
+        }
+
+        const prefix = result.localDelta > 0 ? '+' : '';
+        const label = resultKind === 'victory' ? 'ELO GAIN' : 'ELO CHANGE';
+        return `${label}: ${prefix}${result.localDelta}`;
+    },
+
+    refreshGameOverElo: function() {
+        const modal = document.getElementById('modal-game-over');
+        const eloLine = document.getElementById('game-over-elo');
+        if (!modal || !eloLine || modal.classList.contains('hidden')) return;
+
+        const resultKind = modal.classList.contains('match-result-defeat') ? 'defeat' : 'victory';
+        eloLine.textContent = this.getMatchResultEloText(resultKind, modal.dataset.winnerUsername || null);
+        eloLine.classList.toggle('is-loss', resultKind === 'defeat');
+    },
+
+    showGameOverModal: function(winner) {
+        const modal = document.getElementById('modal-game-over');
+        const title = document.getElementById('game-over-title');
+        const message = document.getElementById('game-over-message');
+        const eloLine = document.getElementById('game-over-elo');
+        const button = document.getElementById('btn-back-to-menu');
+        const playAgainButton = document.getElementById('btn-play-again');
+        if (!modal || !title || !message || !button || !playAgainButton) return;
+
+        const winnerName = winner?.name || winner?.username || 'Unknown Pilot';
+        const resultKind = this.getMatchResultKind(winner);
+
+        modal.classList.remove('match-result-victory', 'match-result-defeat');
+        modal.classList.add(resultKind === 'victory' ? 'match-result-victory' : 'match-result-defeat');
+        modal.dataset.winnerUsername = winnerName;
+        title.textContent = resultKind === 'victory' ? 'MISSION ACCOMPLISHED' : 'MISSION FAILED';
+        message.textContent = `WINNER: ${winnerName}`;
+        if (eloLine) {
+            eloLine.textContent = this.getMatchResultEloText(resultKind, winnerName);
+            eloLine.classList.toggle('is-loss', resultKind === 'defeat');
+        }
+
+        button.onclick = () => {
+            showScreen('menu');
+            modal.classList.add('hidden');
+        };
+
+        playAgainButton.onclick = async () => {
+            const newGameState = await API.send('createGame');
+            if (newGameState) {
+                GameRenderer.render(newGameState);
+                showScreen('game');
+                modal.classList.add('hidden');
+            }
+        };
+
+        modal.classList.remove('hidden');
     },
 
     startLocalTimer: function(gameId) {
@@ -134,6 +418,9 @@ const GameRenderer = {
         }
         const winner = gameState.winner ? gameState.winner : null;
         const end = gameState.end ? gameState.end : false;
+        if (!(end && winner)) {
+            window.lastMatchResult = null;
+        }
         this.idOfMyGame = gameState.game.id;
         console.log("id",this.idOfMyGame);
         // debug
@@ -164,6 +451,11 @@ const GameRenderer = {
 
         // update player id
         this.currentPlayerId = gameState.currentPlayer.id;
+        if (this.roomId) {
+            this.positionInfoIconForGame();
+        } else {
+            this.resetInfoIconPlacement();
+        }
 
 
         const boardContainer = document.getElementById('board-container');
@@ -183,7 +475,7 @@ const GameRenderer = {
                 caseElement.onclick = () => this.handleSquareClick(x, y);
 
                 const cellData = grid[y][x];
-                if (cellData.piece) {
+                if (cellData && cellData.piece) {
                     var pieceElement;
                     switch(cellData.piece.type){
                         case "Pyramid":
@@ -230,14 +522,21 @@ const GameRenderer = {
                     
 
                     
-                    pieceElement.dataset.id = cellData.piece.id; 
-                    
-                    pieceElement.dataset.owner = cellData.piece.ownerId;
+                    if (pieceElement) {
+                        pieceElement.dataset.id = cellData.piece.id || '';
+                        pieceElement.dataset.owner = cellData.piece.ownerId || '';
+                        pieceElement.dataset.type = cellData.piece.type || '';
+                        pieceElement.addEventListener('mouseenter', () => {
+                            if (!cellData || !cellData.piece || !caseElement) return;
+                            showPieceTooltip(cellData.piece, caseElement);
+                        });
+                        pieceElement.addEventListener('mouseleave', hidePieceTooltip);
+                    }
 
                     const orientation = cellData.piece.orientation;
                     
                     // debug
-                    if(cellData.piece.name.includes("Sphinx")) {
+                    if (typeof cellData.piece.name === 'string' && cellData.piece.name.includes("Sphinx")) {
                         console.log(`Rendering Sphinx at (${x},${y}) with Orientation: ${orientation}`);
                     }
 
@@ -338,12 +637,14 @@ const GameRenderer = {
                 }
                 slotLeft[i].appendChild(pieceElement);
                 pieceElement.addEventListener('click', () => {
-                    if(pieceOnReservePlayer1[i].ownerId == this.currentPlayerId){
+                    if(this.canSelectPiece(pieceOnReservePlayer1[i].ownerId)){
                         if(this.selectedReservePiece == pieceOnReservePlayer1[i]){
                             pieceElement.classList.remove('selected-piece')
                             this.selectedReservePiece = null ;
                         }else{
-                        if(this.selectedReservePiece)this.selectedReservePieceRepresentation.classList.remove('selected-piece');
+                        if(this.selectedReservePiece && this.selectedReservePieceRepresentation) {
+                            this.selectedReservePieceRepresentation.classList.remove('selected-piece');
+                        }
                         this.selectedReservePiece = pieceOnReservePlayer1[i];
                         this.selectedReservePieceRepresentation = pieceElement;
                         console.log("Selected reserve piece ID:", this.selectedReservePiece.id);
@@ -402,12 +703,14 @@ const GameRenderer = {
                 slotRight[i].appendChild(pieceElement);
                 pieceElement.addEventListener('click', () => {
                     console.log("bien cicker sur ma p")
-                    if(pieceOnReservePlayer2[i].ownerId == this.currentPlayerId){
+                    if(this.canSelectPiece(pieceOnReservePlayer2[i].ownerId)){
                         if(this.selectedReservePiece == pieceOnReservePlayer2[i]){
                             pieceElement.classList.remove('selected-piece')
                             this.selectedReservePiece = null ;
                         }else{
-                            if(this.selectedReservePiece)this.selectedReservePieceRepresentation.classList.remove('selected-piece');
+                            if(this.selectedReservePiece && this.selectedReservePieceRepresentation) {
+                                this.selectedReservePieceRepresentation.classList.remove('selected-piece');
+                            }
 
                             this.selectedReservePiece = pieceOnReservePlayer2[i];
                             this.selectedReservePieceRepresentation = pieceElement;
@@ -442,25 +745,7 @@ const GameRenderer = {
         //this.selectedReservePiece = null;
         this.selected = null;
         if (end && winner) {
-            const modal = document.getElementById('modal-game-over');
-            const message = document.getElementById('game-over-message');
-            const button  = document.getElementById('btn-back-to-menu');
-            button.onclick = () => {
-               showScreen('menu');
-                modal.classList.add('hidden');
-            };
-
-            const playAgainButton = document.getElementById('btn-play-again');
-            playAgainButton.onclick = async () => {
-                const newGameState = await API.send('createGame');
-                if (newGameState) {
-                    GameRenderer.render(newGameState);
-                    showScreen('game');
-                    modal.classList.add('hidden');
-                }
-            }
-            message.innerText = `${winner.name} has won the game!`;
-            modal.classList.remove('hidden');
+            this.showGameOverModal(winner);
         }
 
     },
@@ -612,13 +897,15 @@ const GameRenderer = {
         if (!this.selected) {
 
             const clickedCase = document.querySelector(`.case[data-x="${x}"][data-y="${y}"]`);
+            if (!clickedCase) return;
+
             const pieceElement = clickedCase.querySelector('.piece');
-            
+
             if (pieceElement) {
-                const pieceOwner = parseInt(pieceElement.dataset.owner);
-                if (this.currentPlayerId && pieceOwner !== this.currentPlayerId) {
+                const pieceOwner = Number(pieceElement.dataset.owner);
+                if (!this.canSelectPiece(pieceOwner)) {
                     console.log(`Action Blocked: It is Player ${this.currentPlayerId}'s turn.`);
-                    return; 
+                    return;
                 }
 
                 // capture name 
@@ -628,7 +915,10 @@ const GameRenderer = {
                 console.log("Selected Piece ID:", this.selected.id);
                 if(this.selectedReservePiece){
                     this.selectedReservePiece = null ;
-                    this.selectedReservePieceRepresentation.classList.remove('selected-piece');                    
+                    if (this.selectedReservePieceRepresentation) {
+                        this.selectedReservePieceRepresentation.classList.remove('selected-piece');
+                    }
+                    this.selectedReservePieceRepresentation = null;
                 }
                 document.querySelectorAll('.case').forEach(c => c.classList.remove('selected'));
                 clickedCase.classList.add('selected');
@@ -642,6 +932,8 @@ const GameRenderer = {
 
             // check what was clicked
             const clickedCase = document.querySelector(`.case[data-x="${x}"][data-y="${y}"]`);
+            if (!clickedCase) return;
+
             const targetPieceElement = clickedCase.querySelector('.piece');
 
             // rotation
@@ -668,8 +960,8 @@ const GameRenderer = {
 
             // swap
             if (targetPieceElement) {
-                const targetOwner = parseInt(targetPieceElement.dataset.owner);
-                if (targetOwner === this.currentPlayerId) {
+                const targetOwner = Number(targetPieceElement.dataset.owner);
+                if (this.canSelectPiece(targetOwner)) {
                     console.log("Clicked friendly piece -> Attempting Swap");
                     if(this.roomId){
                     SocketClient.makeMove(
