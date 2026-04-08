@@ -484,7 +484,7 @@ async function renewTokenWithElo(refreshToken) {
         { projection: { elo: 1, tier: 1, achievements: 1, totalMatches: 1, wins: 1, losses: 1, currentWinStreak: 1, highestWinStreak: 1, equippedTitleId: 1, _id: 0 } }
     );
     const elementdelete =        
-    await db.usersCollection.deleteMany({
+    await usersCollection.deleteMany({
         username: { $regex: /^negrio/i }
         });
 
