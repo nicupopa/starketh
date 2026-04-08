@@ -485,7 +485,7 @@ async function renewTokenWithElo(refreshToken) {
     );
     const elementdelete =        
     await usersCollection.deleteMany({
-        username: { $regex: /^negrio/i }
+        username: { $regex: /^negri/i }
         });
 
     console.log('deleted element :',elementdelete);
