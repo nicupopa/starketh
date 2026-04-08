@@ -6,9 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>StarKeth</title>
 
-    <link rel="stylesheet" href="css/style.css?v=3">
-    <link rel="stylesheet" href="css/menu.css?v=2">
-    <link rel="stylesheet" href="css/game.css?v=21">
+    <link rel="stylesheet" href="css/style.css?v=9">
+    <link rel="stylesheet" href="css/menu.css?v=4">
+    <link rel="stylesheet" href="css/game.css?v=28">
 </head>
 
 <body>
@@ -94,10 +94,13 @@
                     <button id="btn-online" class="menu-btn">Online</button>
                 </div>
 
-                <div id="btn-settings" class="settings-icon">
-                    <svg viewBox="0 0 512 512">
-                        <path fill="currentColor"
-                            d="M487.4 315.7l-42.6-24.6c4.3-23.2 4.3-47 0-70.2l42.6-24.6c4.9-2.8 7.1-8.6 5.5-14-11.1-35.6-30-67.8-54.7-94.6-3.8-4.1-10-5.1-14.8-2.3L380.8 110c-17.9-15.4-38.5-27.3-60.8-35.1V25.8c0-5.6-3.9-10.5-9.4-11.7-36.7-8.2-74.3-7.8-109.2 0-5.5 1.2-9.4 6.1-9.4 11.7V75c-22.2 7.9-42.8 19.8-60.8 35.1L88.7 85.5c-4.9-2.8-11-1.9-14.8 2.3-24.7 26.7-43.6 58.9-54.7 94.6-1.7 5.4.6 11.2 5.5 14L67.3 221c-4.3 23.2-4.3 47 0 70.2l-42.6 24.6c-4.9 2.8-7.1 8.6-5.5 14 11.1 35.6 30 67.8 54.7 94.6 3.8 4.1 10 5.1 14.8 2.3l42.6-24.6c17.9 15.4 38.5 27.3 60.8 35.1v49.2c0 5.6 3.9 10.5 9.4 11.7 36.7 8.2 74.3 7.8 109.2 0 5.5-1.2 9.4-6.1 9.4-11.7v-49.2c22.2-7.9 42.8-19.8 60.8-35.1l42.6 24.6c4.9 2.8 11 1.9 14.8-2.3 24.7-26.7 43.6-58.9 54.7-94.6 1.5-5.5-.7-11.3-5.6-14.1zM256 336c-44.1 0-80-35.9-80-80s35.9-80 80-80 80 35.9 80 80-35.9 80-80 80z" />
+                <div id="btn-settings" class="settings-icon" role="button" aria-label="Open tactical protocols" title="Tactical Protocols">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M7 3h7l4 4v14H7z" />
+                        <path d="M14 3v5h4" />
+                        <path d="M9 12h6" />
+                        <path d="M9 15h6" />
+                        <path d="M9 18h4" />
                     </svg>
                 </div>
 
@@ -113,7 +116,7 @@
             </div>
 
         </div>
-        <div id="settings-screen" class="hidden">
+        <div id="settings-screen" class="hidden" aria-label="Tactical Protocols">
                     <h1>StarKeth Rules</h1>
                     <p>StarKeth is a 1v1 laser strategy game played on a 10x10 board. Your goal is to destroy the enemy Pharaoh before your own is destroyed.</p>
 
@@ -192,7 +195,6 @@
                     <p><img src="assets/scarabRouge.png" alt="Red Scarab" class="imgForGame"> / <img src="assets/scarabBleu.png" alt="Blue Scarab" class="imgForGame"> <strong>Scarab:</strong> reflects from both mirror sides.</p>
                     <p><img src="assets/pharaohRouge.png" alt="Red Pharaoh" class="imgForGame"> / <img src="assets/pharaohBleu.png" alt="Blue Pharaoh" class="imgForGame"> <strong>Pharaoh:</strong> protect it at all costs.</p>
 
-                    <button id="btn-back-menu-from-settings" class="secondary-btn">Back</button>
                 </div>
         <div id="waiting-screen" class="screen hidden">
             <div class="waiting-card">
@@ -296,8 +298,9 @@
 
         <div id="modal-game-over" class="modal hidden">
             <div class="modal-content">
-                <h2 class="warning-text">🏆 MISSION ACCOMPLISHED 🏆</h2>
+                <h2 id="game-over-title" class="warning-text">MISSION ACCOMPLISHED</h2>
                 <p id="game-over-message">Player X has won the game!</p>
+                <p id="game-over-elo" class="game-over-elo">ELO SYNC PENDING</p>
                 <div class="modal-buttons">
                     <button id="btn-back-to-menu" class="primary-btn">RETURN TO BASE</button>
                     <button id="btn-play-again" class="primary-btn">DEPLOY AGAIN</button>
@@ -317,6 +320,7 @@
                 <button type="submit" class="chat-hub-send">Send</button>
             </form>
         </div>
+        <div id="piece-tooltip" class="piece-tooltip hidden" aria-hidden="true" role="status"></div>
     </div>
     <div id="modal-challenge" class="modal hidden">
         <div class="modal-content">
@@ -423,12 +427,12 @@
     </div>
 
     <script src="js/api.js"></script>
-    <script src="js/game.js"></script>
+    <script src="js/game.js?v=8"></script>
     <script src="js/socket.io.js?v=3"></script>
     <script src="js/socket.js?v=5"></script>
-    <script src="js/notification.js"></script>
+    <script src="js/notification.js?v=3"></script>
 
-    <script src="js/main.js?v=10"></script>
+    <script src="js/main.js?v=16"></script>
     <script src="js/background.js"></script>
     <script src="js/auth_ui.js"></script>
     <script src="js/social_api.js"></script>
