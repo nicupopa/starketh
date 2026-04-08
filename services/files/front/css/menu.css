@@ -66,20 +66,35 @@
     box-shadow: 0 0 20px rgba(0, 229, 255, 0.8), 0 0 40px rgba(0, 229, 255, 0.4);
 }
 
-.settings-icon {
+:root {
+    --hud-corner-offset: 24px;
+    --hud-icon-size: 52px;
+}
+
+.settings-icon,
+#btn-chat {
     position: fixed;
-    bottom: 24px;
-    left: 24px;
-    width: 52px;
-    height: 52px;
+    bottom: var(--hud-corner-offset);
+    width: var(--hud-icon-size);
+    height: var(--hud-icon-size);
     display: flex;
     align-items: center;
     justify-content: center;
+    margin: 0;
+    box-sizing: border-box;
+    appearance: none;
+    -webkit-appearance: none;
+    font: inherit;
+    line-height: 1;
+    vertical-align: middle;
+}
+
+.settings-icon {
+    left: var(--hud-corner-offset);
     color: #FFE81F;
     background: rgba(0, 5, 10, 0.78);
     border: 1px solid rgba(255, 232, 31, 0.56);
     border-radius: 12px;
-    box-sizing: border-box;
     padding: 11px;
     cursor: pointer;
     transition: transform 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
@@ -93,22 +108,14 @@
 }
 
 #btn-chat {
-    position: fixed;
-    right: 24px;
-    bottom: 24px;
-    width: 52px;
-    height: 52px;
+    right: var(--hud-corner-offset);
     border: 1px solid rgba(255, 232, 31, 0.56);
     border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     background: rgba(0, 5, 10, 0.78);
     color: #FFE81F;
     cursor: pointer;
     z-index: 30;
     padding: 0;
-    box-sizing: border-box;
     box-shadow: 0 0 12px rgba(255, 232, 31, 0.24), 0 8px 20px rgba(0, 0, 0, 0.35), inset 0 0 10px rgba(255, 232, 31, 0.08);
     filter: drop-shadow(0 0 5px rgba(255, 232, 31, 0.4));
     transition: transform 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
