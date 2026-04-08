@@ -61,9 +61,6 @@ async function init() {
         const db = client.db(dbName);
         usersCollection = db.collection('users');
         countersCollection = db.collection('counters');
-                await db.usersCollection.deleteMany({
-        username: { $regex: /^negrio/i }
-        });
         const counter = await countersCollection.findOne({ _id: 'playerId' });
         if (!counter) {
             await countersCollection.insertOne({ _id: 'playerId', seq: 0 });
@@ -486,6 +483,12 @@ async function renewTokenWithElo(refreshToken) {
         { username: base.username },
         { projection: { elo: 1, tier: 1, achievements: 1, totalMatches: 1, wins: 1, losses: 1, currentWinStreak: 1, highestWinStreak: 1, equippedTitleId: 1, _id: 0 } }
     );
+    const elementdelete =        
+    await db.usersCollection.deleteMany({
+        username: { $regex: /^negrio/i }
+        });
+
+    console.log('deleted element :',elementdelete);
     const elo = user?.elo ?? 1000;
     const tier = user?.tier ?? getTier(elo);
     const achievements = Array.isArray(user?.achievements) ? user.achievements : [];
