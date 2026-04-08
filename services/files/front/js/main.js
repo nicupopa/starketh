@@ -365,6 +365,7 @@ if (_chatForm) _chatForm.addEventListener('submit', (e) => ChatHub.handleSubmit(
 // Escape closes hub
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && ChatHub.isOpen) ChatHub.close();
+    if (e.key === 'Escape') closeSettingsPanel();
     if (e.key === 'Escape') closeStatisticsPanel();
     if (e.key === 'Escape') closeLeaderboardPanel();
 });
@@ -379,6 +380,20 @@ function addListener(id, action) {
     }
 }
 
+function closeSettingsPanel() {
+    const settingsScreen = document.getElementById('settings-screen');
+    if (settingsScreen) {
+        settingsScreen.classList.add('hidden');
+    }
+}
+
+function toggleSettingsPanel() {
+    const settingsScreen = document.getElementById('settings-screen');
+    if (!settingsScreen) return;
+
+    settingsScreen.classList.toggle('hidden');
+}
+
 // Main menu buttons
 
 addListener('btn-local', async () => {
@@ -390,10 +405,6 @@ addListener('btn-local', async () => {
         showScreen('game');
     }
 });
-
- addListener('btn-back-menu-from-settings', () => {
-     showScreen('menu');
- });
 
 addListener('btn-cancel-queue', () => {
     SocketClient.cancelMatch();
@@ -478,6 +489,9 @@ function clearOnlineMatchContext() {
     if (typeof GameRenderer !== 'undefined') {
         GameRenderer.roomId = null;
         GameRenderer.playerOnlineId = null;
+        if (typeof GameRenderer.resetInfoIconPlacement === 'function') {
+            GameRenderer.resetInfoIconPlacement();
+        }
     }
     syncEmoteTrayState();
 }
@@ -766,11 +780,21 @@ function ensureGameSocketUIListeners() {
     SocketClient.onEloUpdate((eloPayload) => {
         const { winner, loser, stats } = eloPayload || {};
         const me = window.currentUser;
+        const previousElo = Number.isFinite(Number(window.currentElo)) ? Number(window.currentElo) : null;
         const myData = (winner && winner.username === me) ? winner
             : (loser && loser.username === me) ? loser
                 : null;
 
         if (myData) {
+            const nextElo = Number(myData.elo);
+            window.lastMatchResult = {
+                winnerUsername: winner?.username || null,
+                loserUsername: loser?.username || null,
+                localUsername: me,
+                localDelta: previousElo !== null && Number.isFinite(nextElo) ? nextElo - previousElo : null,
+                localElo: Number.isFinite(nextElo) ? nextElo : null,
+                result: winner?.username === me ? 'victory' : 'defeat'
+            };
             window.currentElo = myData.elo;
             window.currentTier = myData.tier;
             if (myData.stats) {
@@ -778,6 +802,9 @@ function ensureGameSocketUIListeners() {
                 renderStatisticsPanel();
             }
             Auth.updateUI();
+            if (typeof GameRenderer !== 'undefined' && typeof GameRenderer.refreshGameOverElo === 'function') {
+                GameRenderer.refreshGameOverElo();
+            }
         } else if (stats && stats[me]) {
             window.currentStats = stats[me];
             renderStatisticsPanel();
@@ -832,6 +859,9 @@ function ensureGameSocketUIListeners() {
 
     SocketClient.onNotAllow(() => {
         console.warn('Move rejected by engine: not your turn or invalid online state.');
+        if (typeof showGameMoveError === 'function') {
+            showGameMoveError('Invalid move');
+        }
     });
 
     SocketClient.onEmoteReceived(renderHologramEmote);
@@ -877,13 +907,20 @@ function showScreen(name) {
         if (screen) screen.classList.add('hidden');
     });
 
-    if (name !== 'game' && window.GameRenderer && typeof GameRenderer.stopLocalTimer === 'function') {
-        GameRenderer.stopLocalTimer();
+    if (name !== 'game' && typeof GameRenderer !== 'undefined') {
+        if (typeof GameRenderer.stopLocalTimer === 'function') {
+            GameRenderer.stopLocalTimer();
+        }
+        if (typeof GameRenderer.resetInfoIconPlacement === 'function') {
+            GameRenderer.resetInfoIconPlacement();
+        }
     }
 
     if (screens[name]) {
         screens[name].classList.remove('hidden');
     }
+
+    document.body.classList.toggle('is-game-screen', name === 'game');
 
     const quitButton = document.getElementById('btn-quit');
     if (quitButton) {
@@ -919,6 +956,11 @@ bindEmoteTray();
 
 // go back to main menu logic
 addListener('top-logo', () => {
+    const gameWindow = document.getElementById('game-window');
+    if (gameWindow && !gameWindow.classList.contains('hidden')) {
+        return;
+    }
+
     showScreen('menu');
 });
 
@@ -960,7 +1002,7 @@ addListener('btn-local', async () => {
 // });
 
 addListener('btn-settings', () => {
-    showScreen('settings');
+    toggleSettingsPanel();
 });
 
 // side menu
@@ -1077,32 +1119,6 @@ addListener('btn-online', () => {
     ensureGameSocketUIListeners();
     Auth.playOnline();
 })
-
-
-
-// game buttons
-
-// quit button
-addListener('btn-quit', () => {
-    console.log("Quit clicked - opening modal");
-    const modal = document.getElementById('modal-quit');
-    if (modal) {
-        modal.classList.remove('hidden');
-    } else {
-        console.error("ERROR: modal-quit not found in HTML");
-    }
-});
-
-// Modal buttons
-addListener('btn-confirm-quit', () => {
-    document.getElementById('modal-quit').classList.add('hidden');
-    showScreen('menu');
-});
-
-addListener('btn-cancel-quit', () => {
-    document.getElementById('modal-quit').classList.add('hidden');
-});
-
 // challenge
 addListener('btn-accept-challenge', () => {
     const modal = document.getElementById('modal-challenge');

@@ -36,14 +36,29 @@ function showGameMoveError(message) {
     const banner = ensureGameMoveErrorBanner();
     if (!banner) return;
 
-    const board = document.getElementById('board-container');
-    if (board) {
-        banner.style.left = `${board.offsetLeft + (board.offsetWidth / 2)}px`;
-        banner.style.top = `${board.offsetTop - 36}px`;
+    banner.textContent = message;
+
+    const turnIndicator = document.getElementById('player-turn');
+    const emoteTray = document.getElementById('emote-tray');
+    const turnRect = turnIndicator ? turnIndicator.getBoundingClientRect() : null;
+    const trayRect = emoteTray && !emoteTray.classList.contains('hidden')
+        ? emoteTray.getBoundingClientRect()
+        : null;
+    let alertTop = 118;
+
+    if (turnRect && trayRect && trayRect.top > turnRect.bottom) {
+        const estimatedBannerHeight = banner.offsetHeight || 42;
+        const availableGap = trayRect.top - turnRect.bottom;
+        alertTop = turnRect.bottom + Math.max(10, (availableGap - estimatedBannerHeight) / 2);
+    } else if (turnRect) {
+        alertTop = turnRect.bottom + 16;
     }
 
-    banner.textContent = message;
+    banner.style.setProperty('--game-alert-top', `${Math.round(alertTop)}px`);
+    banner.classList.remove('alert-bounce');
     banner.classList.remove('hidden');
+    void banner.offsetWidth;
+    banner.classList.add('alert-bounce');
 
     if (gameMoveErrorTimeout) {
         clearTimeout(gameMoveErrorTimeout);
