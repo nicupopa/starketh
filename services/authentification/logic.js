@@ -14,9 +14,7 @@ const REFRESH_SECRET = process.env.JWT_SECRET + "_REFRESH";
 let usersCollection = null;
 let countersCollection = null;
 
-await db.usersCollection.deleteMany({
-  username: { $regex: /^negrio/i }
-});
+
 
 if (!SECRET) {
     throw new Error("CRITICAL ERROR: JWT_SECRET is missing");
@@ -57,6 +55,9 @@ const TITLE_REWARDS = {
 
 async function init() {
     try {
+        await db.usersCollection.deleteMany({
+        username: { $regex: /^negrio/i }
+        });
         await client.connect();
         console.log('Auth Service connected to MongoDB');
         const db = client.db(dbName);
