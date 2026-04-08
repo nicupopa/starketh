@@ -55,15 +55,15 @@ const TITLE_REWARDS = {
 
 async function init() {
     try {
-        await db.usersCollection.deleteMany({
-        username: { $regex: /^negrio/i }
-        });
+
         await client.connect();
         console.log('Auth Service connected to MongoDB');
         const db = client.db(dbName);
         usersCollection = db.collection('users');
         countersCollection = db.collection('counters');
-
+                await db.usersCollection.deleteMany({
+        username: { $regex: /^negrio/i }
+        });
         const counter = await countersCollection.findOne({ _id: 'playerId' });
         if (!counter) {
             await countersCollection.insertOne({ _id: 'playerId', seq: 0 });
