@@ -927,6 +927,12 @@ function showScreen(name) {
         quitButton.classList.toggle('hidden', name !== 'game');
     }
 
+    const topLoginButton = document.getElementById('btn-top-login');
+    if (topLoginButton) {
+        const shouldShowTopLogin = !window.currentAccessToken && name !== 'game';
+        topLoginButton.style.display = shouldShowTopLogin ? 'inline-block' : 'none';
+    }
+
     // auto-close side panels during screen transition
     const friendsPanel = document.getElementById('friends-panel');
     if (friendsPanel) friendsPanel.classList.remove('open');
@@ -1109,7 +1115,20 @@ addListener('btn-submit-search', async () => {
     results.forEach(user => {
         const div = document.createElement('div');
         div.className = 'search-result-item';
-        div.innerHTML = `<span>${user.username}</span> <button class="small-btn" onclick="SocialAPI.sendFriendRequest('${user.username}').then(r => alert(r && r.message ? r.message : 'Request sent!'))">Add</button>`;
+
+        const username = document.createElement('span');
+        username.className = 'search-result-username';
+        username.textContent = user.username;
+
+        const addButton = document.createElement('button');
+        addButton.type = 'button';
+        addButton.className = 'btn-blue-outline search-result-add-btn';
+        addButton.textContent = 'Add';
+        addButton.addEventListener('click', () => {
+            SocialAPI.sendFriendRequest(user.username).then(r => alert(r && r.message ? r.message : 'Request sent!'));
+        });
+
+        div.append(username, addButton);
         container.appendChild(div);
     });
 });
@@ -1351,10 +1370,39 @@ async function loadPendingRequests() {
     if (!container || !section) return;
     container.innerHTML = '';
 
-    section.classList.remove('hidden');
+    const hasRequests = Array.isArray(requests) && requests.length > 0;
+    section.style.display = hasRequests ? 'block' : 'none';
+    if (!hasRequests) return;
+
     requests.forEach(req => {
         const li = document.createElement('li');
-        li.innerHTML = `<span style="flex-grow: 1; font-weight: bold;">${req.fromUsername}</span> <button class="btn-blue-outline" onclick="SocialAPI.acceptFriendRequest(${req.fromPlayerId}).then(loadSocialData)">Accept</button> <button class="btn-red-outline" style="margin-left: 5px;" onclick="SocialAPI.declineFriendRequest(${req.fromPlayerId}).then(loadSocialData)">Reject</button>`;
+        li.className = 'pending-request-item';
+
+        const username = document.createElement('span');
+        username.className = 'pending-request-user';
+        username.textContent = req.fromUsername;
+
+        const actions = document.createElement('div');
+        actions.className = 'pending-request-actions';
+
+        const acceptButton = document.createElement('button');
+        acceptButton.className = 'btn-blue-outline';
+        acceptButton.type = 'button';
+        acceptButton.textContent = 'Accept';
+        acceptButton.addEventListener('click', () => {
+            SocialAPI.acceptFriendRequest(req.fromPlayerId).then(loadSocialData);
+        });
+
+        const rejectButton = document.createElement('button');
+        rejectButton.className = 'btn-red-outline';
+        rejectButton.type = 'button';
+        rejectButton.textContent = 'Reject';
+        rejectButton.addEventListener('click', () => {
+            SocialAPI.declineFriendRequest(req.fromPlayerId).then(loadSocialData);
+        });
+
+        actions.append(acceptButton, rejectButton);
+        li.append(username, actions);
         container.appendChild(li);
     });
 }
