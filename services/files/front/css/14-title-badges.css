@@ -1,0 +1,157 @@
+﻿.title-badge {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    margin-left: 0;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    background: rgba(0, 0, 0, 0.72);
+    line-height: 1;
+    vertical-align: middle;
+    overflow: visible;
+}
+
+.title-badge-icon {
+    width: 14px;
+    height: 14px;
+    display: block;
+    flex: 0 0 14px;
+}
+
+.title-badge--profile {
+    margin-left: 0;
+}
+
+.title-badge--leaderboard {
+    flex-shrink: 0;
+    margin-left: 0;
+}
+
+.title-badge--chat {
+    margin-left: 0;
+}
+
+.title-badge--friend {
+    flex-shrink: 0;
+    margin-left: 0;
+}
+
+.title-badge--achievement {
+    margin-left: 0;
+    width: 24px;
+    height: 24px;
+    flex-basis: 24px;
+}
+
+.title-badge--achievement .title-badge-icon {
+    width: 18px;
+    height: 18px;
+    flex-basis: 18px;
+}
+
+.title-initiate {
+    color: #00e5ff;
+    background: radial-gradient(circle, rgba(0, 229, 255, 0.18), rgba(0, 0, 0, 0.72) 72%);
+    filter: drop-shadow(0 0 5px rgba(0, 229, 255, 0.78));
+}
+
+.title-veteran {
+    color: #d8dee9;
+    background:
+        linear-gradient(110deg, rgba(192, 192, 192, 0.06), rgba(255, 255, 255, 0.28), rgba(192, 192, 192, 0.06)),
+        rgba(0, 0, 0, 0.72);
+    background-size: 220% 100%;
+    filter: drop-shadow(0 0 5px rgba(216, 222, 233, 0.7));
+    animation: title-silver-shimmer 2.8s linear infinite;
+}
+
+.title-master {
+    color: #FFE81F;
+    background:
+        radial-gradient(circle, rgba(255, 232, 31, 0.2), rgba(0, 0, 0, 0.72) 72%),
+        rgba(0, 0, 0, 0.72);
+    filter: drop-shadow(0 0 6px rgba(255, 232, 31, 0.86));
+    animation: title-gold-pulse 2.2s ease-in-out infinite, title-holo-flicker 4.6s steps(1, end) infinite;
+}
+
+.achievement-title-reward {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.achievement-equip-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 232, 31, 0.6);
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.55);
+    color: #FFE81F;
+    cursor: pointer;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 5px 10px;
+    text-transform: uppercase;
+    transition: background-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.achievement-equip-btn:hover:not(:disabled) {
+    background: #FFE81F;
+    color: #000;
+    box-shadow: 0 0 14px rgba(255, 232, 31, 0.55);
+}
+
+.achievement-equip-btn.is-equipped,
+.achievement-equip-btn:disabled {
+    cursor: default;
+    border-color: rgba(0, 229, 255, 0.55);
+    color: #00e5ff;
+    background: rgba(0, 229, 255, 0.08);
+    box-shadow: inset 0 0 10px rgba(0, 229, 255, 0.08);
+}
+
+@keyframes title-silver-shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -40% 0;
+    }
+}
+
+@keyframes title-gold-pulse {
+    0%, 100% {
+        filter: drop-shadow(0 0 5px rgba(255, 232, 31, 0.72));
+    }
+
+    50% {
+        filter: drop-shadow(0 0 9px rgba(255, 232, 31, 0.94));
+    }
+}
+
+@keyframes title-holo-flicker {
+    0%, 86%, 100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    88% {
+        opacity: 0.78;
+        transform: translateY(-0.5px);
+    }
+
+    90% {
+        opacity: 0.96;
+        transform: translateY(0.5px);
+    }
+}
+
+

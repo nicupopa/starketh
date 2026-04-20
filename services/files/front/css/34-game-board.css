@@ -1,0 +1,121 @@
+﻿@keyframes rotateBoard {
+    from {
+        transform: rotate(0deg);
+    }to {
+        transform: rotate(180deg);
+    }
+}
+
+@keyframes rotateBoardReverse {
+    from {
+        transform: rotate(180deg);
+    }to {
+        transform: rotate(0deg);
+    }
+}
+
+#board-container.player-one {
+
+    animation : rotateBoard 1s forwards;
+}
+
+#board-container {
+    animation : rotateBoardReverse 1s forwards;
+}
+
+
+/* Source: game.css lines 824-916 */
+#board-container {
+    display: grid;
+    grid-template-columns: repeat(10, clamp(38px, 4.9vmin, 50px));
+    grid-template-rows: repeat(10, clamp(38px, 4.9vmin, 50px));
+    gap: clamp(2px, 0.35vmin, 4px);
+
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            rgba(255, 255, 255, 0.032) 0,
+            rgba(255, 255, 255, 0.032) 1px,
+            transparent 1px,
+            transparent 5px
+        ),
+        linear-gradient(135deg, rgba(var(--active-player-rgb), 0.065), rgba(0, 174, 239, 0.025)),
+        rgba(0, 5, 10, 0.85);
+    padding: clamp(8px, 1.4vmin, 15px);
+    margin-bottom: 12px;
+    border-radius: 10px;
+
+    border: 1px solid rgba(var(--active-player-rgb), 0.62);
+    box-shadow:
+        0 0 20px rgba(var(--active-player-rgb), 0.34),
+        0 0 52px rgba(var(--active-player-rgb), 0.12),
+        inset 0 0 30px rgba(var(--active-player-rgb), 0.12),
+        inset 0 0 18px rgba(255, 255, 255, 0.025);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    position: relative;
+    isolation: isolate;
+}
+
+#board-container::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    z-index: 0;
+    border: 1px solid rgba(var(--active-player-rgb), 0.52);
+    border-radius: 14px;
+    pointer-events: none;
+    box-shadow: 0 0 18px rgba(var(--active-player-rgb), 0.28);
+    animation: boardTurnPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes boardTurnPulse {
+    0%, 100% {
+        opacity: 0.45;
+        box-shadow: 0 0 16px rgba(var(--active-player-rgb), 0.24);
+    }
+
+    50% {
+        opacity: 0.92;
+        box-shadow: 0 0 30px rgba(var(--active-player-rgb), 0.46);
+    }
+}
+
+.case {
+    position: relative;
+    z-index: 1;
+    width: clamp(38px, 4.9vmin, 50px);
+    height: clamp(38px, 4.9vmin, 50px);
+
+    background-color: rgba(0, 10, 20, 0.34);
+    border: 1px solid rgba(255, 255, 255, 0.055);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.case:hover {
+    background:
+        linear-gradient(135deg, rgba(var(--active-player-rgb), 0.14), rgba(255, 255, 255, 0.025)),
+        rgba(0, 18, 34, 0.62);
+    border-color: rgba(var(--active-player-rgb), 0.46);
+    box-shadow:
+        inset 0 0 12px rgba(var(--active-player-rgb), 0.24),
+        0 0 10px rgba(var(--active-player-rgb), 0.18);
+}
+
+.piece {
+    width: clamp(28px, 3.7vmin, 38px);
+    height: clamp(28px, 3.7vmin, 38px);
+}
+
+.piece:hover {
+    cursor: pointer;
+    filter: brightness(1.2);
+}
+
+

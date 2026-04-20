@@ -1,0 +1,225 @@
+﻿@media (max-width: 520px) {
+    #pending-requests-container .pending-request-item {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    #pending-requests-container .pending-request-actions {
+        width: 100%;
+    }
+
+    #pending-requests-container .btn-blue-outline,
+    #pending-requests-container .btn-red-outline {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+/* Source: style.css lines 927-947 */
+@media (max-width: 600px) {
+    #settings-screen{
+        left: 9px;
+        bottom: 100px;
+        width: calc(100vw - 18px);
+        height: min(420px, calc(100vh - 120px));
+        min-height: 280px;
+        max-height: min(420px, calc(100vh - 120px));
+        padding: 22px 16px 16px;
+    }
+
+    #settings-screen p img{
+        width: 30px;
+        height: 30px;
+    }
+
+    #settings-screen .settings-piece-images img{
+        width: 54px;
+        height: 54px;
+    }
+}
+
+/* Source: style.css lines 1691-1700 */
+@media (max-width: 620px) {
+    .statistics-item {
+        min-height: 76px;
+        padding: 14px 16px;
+    }
+
+    .statistics-value {
+        font-size: 30px;
+    }
+}
+
+/* Source: style.css lines 2000-2009 */
+@media (max-width: 520px) {
+    .leaderboard-row {
+        grid-template-columns: 46px 1fr;
+    }
+
+    .leaderboard-elo {
+        grid-column: 2;
+        justify-self: start;
+    }
+}
+
+/* Source: style.css lines 2180-2191 */
+@media (max-width: 600px) {
+    .chat-popup {
+        width: calc(100vw - 18px);
+        right: 9px;
+        bottom: 84px;
+    }
+
+    .chat-messages {
+        height: 200px;
+        max-height: 200px;
+    }
+}
+
+/* Source: style.css lines 2520-2552 */
+@media (max-width: 520px) {
+    .side-panel {
+        padding: 80px 20px 20px 20px;
+    }
+
+    .drawer-profile-header {
+        gap: 12px;
+    }
+
+    .drawer-profile-pic {
+        width: 56px;
+        height: 56px;
+        font-size: 20px;
+    }
+
+    .drawer-username {
+        font-size: 22px;
+    }
+
+    .achievement-card {
+        padding: 12px;
+        gap: 12px;
+    }
+
+    .achievement-icon-slot {
+        width: 54px;
+        height: 54px;
+    }
+
+    .achievement-title {
+        font-size: 18px;
+    }
+}
+
+/* Source: style.css lines 2739-2762 */
+@media (max-width: 520px) {
+    .friend-card-summary {
+        padding: 12px 14px;
+        gap: 12px;
+    }
+
+    .friend-card-avatar {
+        width: 42px;
+        height: 42px;
+        font-size: 18px;
+    }
+
+    .friend-card-username {
+        font-size: 18px;
+    }
+
+    .friend-card.is-expanded .friend-card-actions {
+        max-height: 164px;
+    }
+
+    .friend-card-actions-inner {
+        flex-direction: column;
+    }
+}
+
+/* Source: style.css lines 2989-2997 */
+@media (max-width: 600px) {
+    .chat-hub {
+        width: calc(100vw - 18px);
+        right: 9px;
+        bottom: 100px;
+        height: min(420px, calc(100vh - 120px));
+        min-height: 280px;
+    }
+}
+
+/* Source: game.css lines 645-659 */
+@media (max-width: 980px) {
+    #game-arena-wrapper {
+        grid-template-columns: minmax(140px, 1fr) minmax(0, auto) minmax(140px, 1fr);
+        column-gap: 18px;
+        padding-inline: 18px;
+    }
+
+    .player-timer-card {
+        min-width: 138px;
+    }
+
+    .player-timer-value {
+        font-size: 22px;
+    }
+}
+
+/* Source: game.css lines 661-715 */
+@media (max-width: 720px) {
+    .game-header {
+        justify-content: center;
+        border-radius: 0;
+        text-align: center;
+    }
+
+    #game-arena-wrapper {
+        grid-template-columns: 1fr;
+        grid-auto-rows: auto;
+        row-gap: 12px;
+        overflow-y: auto;
+        justify-items: center;
+        padding-inline: 12px;
+    }
+
+    .arena-left {
+        order: 1;
+    }
+
+    .arena-center {
+        order: 2;
+    }
+
+    .arena-right {
+        order: 3;
+    }
+
+    .player-timer-left,
+    .player-timer-right {
+        align-items: center;
+    }
+
+    #command-deck {
+        width: 100%;
+        padding: 0 12px 10px;
+        gap: 10px;
+    }
+
+    #command-deck .secondary-btn,
+    #command-deck .starketh-btn {
+        flex: 1 1 calc(50% - 10px);
+        max-width: none;
+    }
+
+    .emote-button {
+        width: 38px;
+        height: 36px;
+        font-size: 18px;
+    }
+
+    .hologram-emote {
+        font-size: 3.25rem;
+    }
+}
+

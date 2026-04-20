@@ -484,33 +484,32 @@ const GameRenderer = {
             const gameWindow = document.getElementById('game-window');
             if (!infoIcon || !chatIcon || !gameWindow || !this.roomId) return;
 
-            if (infoIcon.parentElement !== gameWindow) {
-                gameWindow.appendChild(infoIcon);
-            }
-            if (chatIcon.parentElement !== gameWindow) {
-                gameWindow.appendChild(chatIcon);
-            }
+            if (infoIcon.parentElement !== gameWindow) gameWindow.appendChild(infoIcon);
+            if (chatIcon.parentElement !== gameWindow) gameWindow.appendChild(chatIcon);
 
             const localPlayerId = Number(this.playerOnlineId);
-            const infoSideClass = localPlayerId === 1 ? 'opponent-right' : 'opponent-left';
-            const chatSideClass = localPlayerId === 1 ? 'opponent-left' : 'opponent-right';
-            const settingsPanel = document.getElementById('settings-screen');
-            const chatPanel = document.getElementById('chat-hub');
+            const isPlayerOne = localPlayerId === 1;
 
-            infoIcon.classList.remove('hidden', 'opponent-left', 'opponent-right');
-            infoIcon.classList.add('in-game-info', infoSideClass);
+            const infoSideClass = isPlayerOne ? 'opponent-right' : 'opponent-left';
+            const chatSideClass = isPlayerOne ? 'opponent-left' : 'opponent-right';
+
+            infoIcon.classList.remove('hidden', 'opponent-left', 'opponent-right', 'in-game-info');
+            infoIcon.classList.add('settings-icon', 'in-game-info', infoSideClass);
             infoIcon.setAttribute('aria-label', 'Toggle tactical protocols');
             infoIcon.setAttribute('title', 'Tactical Protocols');
 
-            chatIcon.classList.remove('hidden', 'opponent-left', 'opponent-right');
-            chatIcon.classList.add('in-game-chat', chatSideClass);
+            chatIcon.classList.remove('hidden', 'opponent-left', 'opponent-right', 'in-game-chat');
+            chatIcon.classList.add('chat-icone', 'in-game-chat', chatSideClass);
             chatIcon.setAttribute('aria-label', 'Toggle tactical comms');
             chatIcon.setAttribute('title', 'Tactical Comms');
 
+            const settingsPanel = document.getElementById('settings-screen');
             if (settingsPanel) {
                 settingsPanel.classList.remove('info-panel-opponent-left', 'info-panel-opponent-right');
                 settingsPanel.classList.add(`info-panel-${infoSideClass}`);
             }
+
+            const chatPanel = document.getElementById('chat-hub');
             if (chatPanel) {
                 chatPanel.classList.remove('chat-panel-opponent-left', 'chat-panel-opponent-right');
                 chatPanel.classList.add(`chat-panel-${chatSideClass}`);
