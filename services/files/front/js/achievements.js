@@ -132,7 +132,10 @@
         }
 
         try {
-            const response = await fetch('/api/auth/equip-title', {
+            const titleUrl = window.StarkethRuntime && typeof window.StarkethRuntime.apiUrl === 'function'
+                ? window.StarkethRuntime.apiUrl('/api/auth/equip-title')
+                : '/api/auth/equip-title';
+            const response = await fetch(titleUrl, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

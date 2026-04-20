@@ -394,124 +394,15 @@ function toggleSettingsPanel() {
     settingsScreen.classList.toggle('hidden');
 }
 
-window.LocalAiContext = window.LocalAiContext || {
-    enabled: false,
-    humanPlayerId: 1,
-    aiPlayerId: 2,
-    turnStartState: null,
-    aiBusy: false,
-    startingMatch: false,
-};
-
-function cloneGameState(data) {
-    return data ? JSON.parse(JSON.stringify(data)) : null;
-}
-
-function resetLocalAiContext() {
-    window.LocalAiContext.enabled = false;
-    window.LocalAiContext.turnStartState = null;
-    window.LocalAiContext.aiBusy = false;
-}
-
-function engineToSpecCell(x, y) {
-    return ((9 - Number(y)) * 10) + Number(x);
-}
-
-function findBoardPiecePosition(gameState, predicate) {
-    const board = gameState?.game?.board?.board || [];
-    for (let y = 0; y < board.length; y += 1) {
-        for (let x = 0; x < (board[y] || []).length; x += 1) {
-            const piece = board[y]?.[x]?.piece || null;
-            if (piece && predicate(piece)) {
-                return { x, y, piece };
-            }
-        }
-    }
-    return null;
-}
-
-function buildAiSetupDictionary(gameState) {
-    const sphinx = findBoardPiecePosition(gameState, (piece) => piece.ownerId === 1 && piece.type === 'Sphinx');
-    const pharaoh = findBoardPiecePosition(gameState, (piece) => piece.ownerId === 1 && piece.type === 'Pharaoh');
-    const scarab = findBoardPiecePosition(gameState, (piece) => piece.ownerId === 1 && piece.type === 'Scarab');
-
-    if (!sphinx || !pharaoh || !scarab) {
-        return null;
-    }
-
-    return {
-        sphinx: engineToSpecCell(sphinx.x, sphinx.y),
-        pharaoh: engineToSpecCell(pharaoh.x, pharaoh.y),
-        scarab: {
-            position: engineToSpecCell(scarab.x, scarab.y),
-            orientation: scarab.piece.orientation === 'N' ? 0 : 9,
-        },
-    };
-}
-
-window.startLocalMatch = async function() {
-    if (window.LocalAiContext.startingMatch) return;
-    window.LocalAiContext.startingMatch = true;
-
-    try {
-        resetLocalAiContext();
-        const gameState = await API.send('createGame');
-        if (!gameState) return;
-
-        clearOnlineMatchContext();
-        GameRenderer.render(gameState);
-        showScreen('game');
-    } finally {
-        window.LocalAiContext.startingMatch = false;
-    }
-};
-
-window.startLocalAiMatch = async function() {
-    if (window.LocalAiContext.startingMatch) return null;
-    window.LocalAiContext.startingMatch = true;
-
-    try {
-        resetLocalAiContext();
-        await API.sendTo('ai', 'reset');
-
-        const gameState = await API.send('createGame');
-        const setupDictionary = buildAiSetupDictionary(gameState);
-        if (!gameState || !setupDictionary) {
-            return false;
-        }
-
-        const setupResult = await API.sendTo('ai', 'setup', {
-            setupDictionnary: JSON.stringify(setupDictionary),
-            isFirstPlayer: 'false',
-        });
-
-        if (!setupResult || setupResult.ok !== true) {
-            return false;
-        }
-
-        clearOnlineMatchContext();
-        window.LocalAiContext.enabled = true;
-        window.LocalAiContext.turnStartState = cloneGameState(gameState);
-        GameRenderer.render(gameState);
-        showScreen('game');
-        return true;
-    } finally {
-        window.LocalAiContext.startingMatch = false;
-    }
-};
-
 // Main menu buttons
 
 addListener('btn-local', async () => {
     console.log("Local Game Clicked");
-    await window.startLocalMatch();
-});
-
-addListener('btn-local-ai', async () => {
-    console.log("Local AI Game Clicked");
-    const started = await window.startLocalAiMatch();
-    if (started === false) {
-        alert("Impossible d'initialiser la partie");
+    const gameState = await API.send('createGame');
+    if (gameState) {
+        clearOnlineMatchContext();
+        GameRenderer.render(gameState);
+        showScreen('game');
     }
 });
 
@@ -752,7 +643,10 @@ function backToProfileFromStatistics() {
 }
 
 async function fetchLeaderboard() {
-    const response = await fetch('/api/auth/leaderboard?limit=50', {
+    const leaderboardUrl = window.StarkethRuntime && typeof window.StarkethRuntime.apiUrl === 'function'
+        ? window.StarkethRuntime.apiUrl('/api/auth/leaderboard?limit=50')
+        : '/api/auth/leaderboard?limit=50';
+    const response = await fetch(leaderboardUrl, {
         method: 'GET',
         credentials: 'include'
     });
@@ -781,7 +675,7 @@ function renderLeaderboard(players) {
 
     players.forEach((player, index) => {
         const rank = index + 1;
-        const elo = player.elo ?? 1000;
+        const elo = player.elo !== undefined && player.elo !== null ? player.elo : 1000;
         const tier = player.tier || 'Bronze';
         const equippedTitleId = player.equippedTitleId || (player.username === window.currentUser ? window.currentTitleId : null);
 
@@ -897,12 +791,12 @@ function ensureGameSocketUIListeners() {
         if (myData) {
             const nextElo = Number(myData.elo);
             window.lastMatchResult = {
-                winnerUsername: winner?.username || null,
-                loserUsername: loser?.username || null,
+                winnerUsername: winner && winner.username ? winner.username : null,
+                loserUsername: loser && loser.username ? loser.username : null,
                 localUsername: me,
                 localDelta: previousElo !== null && Number.isFinite(nextElo) ? nextElo - previousElo : null,
                 localElo: Number.isFinite(nextElo) ? nextElo : null,
-                result: winner?.username === me ? 'victory' : 'defeat'
+                result: winner && winner.username === me ? 'victory' : 'defeat'
             };
             window.currentElo = myData.elo;
             window.currentTier = myData.tier;
@@ -959,11 +853,11 @@ function ensureGameSocketUIListeners() {
             return;
         }
 
-        GameRenderer.updateTurnDisplay({
-            ...timerData,
-            player1: timerData.gameState?.game?.player1,
-            player2: timerData.gameState?.game?.player2,
-        });
+        const timerGame = timerData.gameState && timerData.gameState.game ? timerData.gameState.game : null;
+        GameRenderer.updateTurnDisplay(Object.assign({}, timerData, {
+            player1: timerGame ? timerGame.player1 : null,
+            player2: timerGame ? timerGame.player2 : null,
+        }));
     });
 
     SocketClient.onNotAllow(() => {
@@ -1036,12 +930,6 @@ function showScreen(name) {
         quitButton.classList.toggle('hidden', name !== 'game');
     }
 
-    const topLoginButton = document.getElementById('btn-top-login');
-    if (topLoginButton) {
-        const shouldShowTopLogin = !window.currentAccessToken && name !== 'game';
-        topLoginButton.style.display = shouldShowTopLogin ? 'inline-block' : 'none';
-    }
-
     // auto-close side panels during screen transition
     const friendsPanel = document.getElementById('friends-panel');
     if (friendsPanel) friendsPanel.classList.remove('open');
@@ -1104,14 +992,11 @@ window.addEventListener('popstate', (event) => {
 
 addListener('btn-local', async () => {
     console.log("Local Game Clicked");
-    await window.startLocalMatch();
-});
-
-addListener('btn-local-ai', async () => {
-    console.log("Local AI Game Clicked");
-    const started = await window.startLocalAiMatch();
-    if (started === false) {
-        alert("Impossible d'initialiser la partie");
+    const gameState = await API.send('createGame');
+    if (gameState) {
+        clearOnlineMatchContext();
+        GameRenderer.render(gameState);
+        showScreen('game');
     }
 });
 
@@ -1227,20 +1112,7 @@ addListener('btn-submit-search', async () => {
     results.forEach(user => {
         const div = document.createElement('div');
         div.className = 'search-result-item';
-
-        const username = document.createElement('span');
-        username.className = 'search-result-username';
-        username.textContent = user.username;
-
-        const addButton = document.createElement('button');
-        addButton.type = 'button';
-        addButton.className = 'btn-blue-outline search-result-add-btn';
-        addButton.textContent = 'Add';
-        addButton.addEventListener('click', () => {
-            SocialAPI.sendFriendRequest(user.username).then(r => alert(r && r.message ? r.message : 'Request sent!'));
-        });
-
-        div.append(username, addButton);
+        div.innerHTML = `<span>${user.username}</span> <button class="small-btn" onclick="SocialAPI.sendFriendRequest('${user.username}').then(r => alert(r && r.message ? r.message : 'Request sent!'))">Add</button>`;
         container.appendChild(div);
     });
 });
@@ -1482,39 +1354,10 @@ async function loadPendingRequests() {
     if (!container || !section) return;
     container.innerHTML = '';
 
-    const hasRequests = Array.isArray(requests) && requests.length > 0;
-    section.style.display = hasRequests ? 'block' : 'none';
-    if (!hasRequests) return;
-
+    section.classList.remove('hidden');
     requests.forEach(req => {
         const li = document.createElement('li');
-        li.className = 'pending-request-item';
-
-        const username = document.createElement('span');
-        username.className = 'pending-request-user';
-        username.textContent = req.fromUsername;
-
-        const actions = document.createElement('div');
-        actions.className = 'pending-request-actions';
-
-        const acceptButton = document.createElement('button');
-        acceptButton.className = 'btn-blue-outline';
-        acceptButton.type = 'button';
-        acceptButton.textContent = 'Accept';
-        acceptButton.addEventListener('click', () => {
-            SocialAPI.acceptFriendRequest(req.fromPlayerId).then(loadSocialData);
-        });
-
-        const rejectButton = document.createElement('button');
-        rejectButton.className = 'btn-red-outline';
-        rejectButton.type = 'button';
-        rejectButton.textContent = 'Reject';
-        rejectButton.addEventListener('click', () => {
-            SocialAPI.declineFriendRequest(req.fromPlayerId).then(loadSocialData);
-        });
-
-        actions.append(acceptButton, rejectButton);
-        li.append(username, actions);
+        li.innerHTML = `<span style="flex-grow: 1; font-weight: bold;">${req.fromUsername}</span> <button class="btn-blue-outline" onclick="SocialAPI.acceptFriendRequest(${req.fromPlayerId}).then(loadSocialData)">Accept</button> <button class="btn-red-outline" style="margin-left: 5px;" onclick="SocialAPI.declineFriendRequest(${req.fromPlayerId}).then(loadSocialData)">Reject</button>`;
         container.appendChild(li);
     });
 }

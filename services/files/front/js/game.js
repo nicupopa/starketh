@@ -6,6 +6,17 @@ const PIECE_TOOLTIP_LABELS = {
     Pyramid: 'Pyramid'
 };
 
+function getNestedValue(source, path, fallback) {
+    let cursor = source;
+    for (let index = 0; index < path.length; index += 1) {
+        if (cursor === null || cursor === undefined) {
+            return fallback;
+        }
+        cursor = cursor[path[index]];
+    }
+    return cursor === null || cursor === undefined ? fallback : cursor;
+}
+
 function ensurePieceTooltip() {
     try {
         let tooltip = document.getElementById('piece-tooltip');
@@ -91,7 +102,7 @@ function hidePieceTooltip() {
 }
 
 function unwrapGameState(data) {
-    return data?.gameState ? data.gameState : data;
+    return data && data.gameState ? data.gameState : data;
 }
 
 function cloneStateSnapshot(data) {
@@ -152,16 +163,17 @@ function inferRotationDirection(beforeOrientation, afterOrientation) {
 }
 
 function getPieceById(gameState, pieceId) {
-    const pieces = gameState?.game?.pieces || [];
+    const pieces = getNestedValue(gameState, ['game', 'pieces'], []);
     return pieces.find((piece) => String(piece.id) === String(pieceId)) || null;
 }
 
 function getBoardPositionMap(gameState) {
     const map = new Map();
-    const board = gameState?.game?.board?.board || [];
+    const board = getNestedValue(gameState, ['game', 'board', 'board'], []);
     for (let y = 0; y < board.length; y += 1) {
         for (let x = 0; x < (board[y] || []).length; x += 1) {
-            const piece = board[y]?.[x]?.piece || null;
+            const cell = board[y] && board[y][x] ? board[y][x] : null;
+            const piece = cell ? cell.piece : null;
             if (piece) {
                 map.set(String(piece.id), { x, y, piece });
             }
@@ -172,16 +184,17 @@ function getBoardPositionMap(gameState) {
 
 function getBoardPieceAtSpecCell(gameState, specCell) {
     const position = specToEngineCell(specCell);
-    const board = gameState?.game?.board?.board || [];
-    const cell = board?.[position.y]?.[position.x];
-    return cell?.piece || null;
+    const board = getNestedValue(gameState, ['game', 'board', 'board'], []);
+    const row = board && board[position.y] ? board[position.y] : null;
+    const cell = row && row[position.x] ? row[position.x] : null;
+    return cell && cell.piece ? cell.piece : null;
 }
 
 function inferOpponentAction(beforeState, afterState, ownerId) {
     if (!beforeState || !afterState) return null;
 
-    const beforePieces = (beforeState.game?.pieces || []).filter((piece) => piece.ownerId === ownerId);
-    const afterPieces = (afterState.game?.pieces || []).filter((piece) => piece.ownerId === ownerId);
+    const beforePieces = getNestedValue(beforeState, ['game', 'pieces'], []).filter((piece) => piece.ownerId === ownerId);
+    const afterPieces = getNestedValue(afterState, ['game', 'pieces'], []).filter((piece) => piece.ownerId === ownerId);
     const afterMap = new Map(afterPieces.map((piece) => [String(piece.id), piece]));
     const beforeBoardMap = getBoardPositionMap(beforeState);
     const afterBoardMap = getBoardPositionMap(afterState);
@@ -270,10 +283,12 @@ function inferOpponentAction(beforeState, afterState, ownerId) {
 }
 
 function buildActionFromLastMove(gameState, ownerId) {
-    const history = gameState?.history || [];
+    const history = gameState && gameState.history ? gameState.history : [];
     const lastEntry = history.length ? history[history.length - 1] : null;
-    const move = lastEntry?.move || null;
-    if (!move || Number(move.player?.id || lastEntry?.player?.id) !== Number(ownerId)) {
+    const move = lastEntry && lastEntry.move ? lastEntry.move : null;
+    const movePlayerId = move && move.player ? move.player.id : null;
+    const entryPlayerId = lastEntry && lastEntry.player ? lastEntry.player.id : null;
+    if (!move || Number(movePlayerId || entryPlayerId) !== Number(ownerId)) {
         return null;
     }
 
@@ -365,10 +380,10 @@ const GameRenderer = {
             return;
         }
 
-        const currentPlayer = data?.currentPlayer || null;
-        const playerTimers = data?.playerTimers || null;
-        const player1 = data?.player1 || null;
-        const player2 = data?.player2 || null;
+        const currentPlayer = data && data.currentPlayer ? data.currentPlayer : null;
+        const playerTimers = data && data.playerTimers ? data.playerTimers : null;
+        const player1 = data && data.player1 ? data.player1 : null;
+        const player2 = data && data.player2 ? data.player2 : null;
         if (!currentPlayer) {
             turnText.innerText = 'Please wait...';
             this.syncTurnHudState(null);
@@ -379,10 +394,10 @@ const GameRenderer = {
         this.syncTurnHudState(currentPlayer.id);
 
         if (playerOneName) {
-            playerOneName.innerText = player1?.name || 'Player 1';
+            playerOneName.innerText = player1 && player1.name ? player1.name : 'Player 1';
         }
         if (playerTwoName) {
-            playerTwoName.innerText = player2?.name || 'Player 2';
+            playerTwoName.innerText = player2 && player2.name ? player2.name : 'Player 2';
         }
 
         if (playerTimers) {
@@ -429,7 +444,7 @@ const GameRenderer = {
                 currentTurnPlayerId === localOnlinePlayerId;
         }
 
-        if (window.LocalAiContext?.enabled) {
+        if (window.LocalAiContext && window.LocalAiContext.enabled) {
             const humanPlayerId = Number(window.LocalAiContext.humanPlayerId);
             return !window.LocalAiContext.aiBusy &&
                 ownerId === humanPlayerId &&
@@ -547,8 +562,8 @@ const GameRenderer = {
     },
 
     getMatchResultKind: function(winner) {
-        const winnerName = winner?.name || winner?.username || '';
-        const winnerId = Number(winner?.id);
+        const winnerName = winner ? (winner.name || winner.username || '') : '';
+        const winnerId = Number(winner ? winner.id : null);
         const localPlayerId = Number(this.playerOnlineId);
 
         if (this.roomId && Number.isFinite(localPlayerId) && Number.isFinite(winnerId)) {
@@ -595,7 +610,7 @@ const GameRenderer = {
         const playAgainButton = document.getElementById('btn-play-again');
         if (!modal || !title || !message || !button || !playAgainButton) return;
 
-        const winnerName = winner?.name || winner?.username || 'Unknown Pilot';
+        const winnerName = winner ? (winner.name || winner.username || 'Unknown Pilot') : 'Unknown Pilot';
         const resultKind = this.getMatchResultKind(winner);
 
         modal.classList.remove('match-result-victory', 'match-result-defeat');
@@ -614,7 +629,7 @@ const GameRenderer = {
         };
 
         playAgainButton.onclick = async () => {
-            if (window.LocalAiContext?.enabled && typeof window.startLocalAiMatch === 'function') {
+            if (window.LocalAiContext && window.LocalAiContext.enabled && typeof window.startLocalAiMatch === 'function') {
                 const started = await window.startLocalAiMatch();
                 if (started) {
                     modal.classList.add('hidden');
@@ -682,8 +697,8 @@ const GameRenderer = {
             if (Number(aiAction.cell) >= 0) {
                 piece = getBoardPieceAtSpecCell(gameState, aiAction.cell);
             } else {
-                piece = (gameState.game?.pieces || []).find((candidate) =>
-                    candidate.ownerId === Number(window.LocalAiContext?.aiPlayerId || 2) &&
+                piece = getNestedValue(gameState, ['game', 'pieces'], []).find((candidate) =>
+                    candidate.ownerId === Number(window.LocalAiContext ? window.LocalAiContext.aiPlayerId || 2 : 2) &&
                     candidate.type === 'Pyramid' &&
                     candidate.onBoard === false
                 ) || null;
@@ -744,15 +759,15 @@ const GameRenderer = {
 
         if (aiAction.action === 'PLACE') {
             let currentState = gameState;
-            let reservePiece = (currentState.game?.pieces || []).find((candidate) =>
-                candidate.ownerId === Number(window.LocalAiContext?.aiPlayerId || 2) &&
+            let reservePiece = getNestedValue(currentState, ['game', 'pieces'], []).find((candidate) =>
+                candidate.ownerId === Number(window.LocalAiContext ? window.LocalAiContext.aiPlayerId || 2 : 2) &&
                 candidate.type === 'Pyramid' &&
                 candidate.onBoard === false
             ) || null;
 
             if (!reservePiece) return null;
 
-            const targetOrientation = decodeSpecOrientation(aiAction.result?.orientation);
+            const targetOrientation = decodeSpecOrientation(aiAction.result ? aiAction.result.orientation : null);
             let guard = 0;
             while (reservePiece.orientation !== targetOrientation && guard < 4) {
                 const rotationResult = await API.send('makeMoove', {
@@ -767,7 +782,7 @@ const GameRenderer = {
                 guard += 1;
             }
 
-            const destination = specToEngineCell(aiAction.result?.destination);
+            const destination = specToEngineCell(aiAction.result ? aiAction.result.destination : null);
             const result = await API.send('makeMoove', {
                 gameId: this.idOfMyGame,
                 piece: reservePiece.id,
@@ -784,7 +799,7 @@ const GameRenderer = {
     },
 
     maybePlayAi: async function(opponentAction) {
-        if (!window.LocalAiContext?.enabled || this.roomId || window.LocalAiContext.aiBusy) {
+        if (!window.LocalAiContext || !window.LocalAiContext.enabled || this.roomId || window.LocalAiContext.aiBusy) {
             return;
         }
 
@@ -793,7 +808,7 @@ const GameRenderer = {
             return;
         }
 
-        if (Number(currentState.currentPlayer?.id) !== Number(window.LocalAiContext.aiPlayerId)) {
+        if (Number(currentState.currentPlayer ? currentState.currentPlayer.id : null) !== Number(window.LocalAiContext.aiPlayerId)) {
             return;
         }
 
@@ -864,7 +879,13 @@ const GameRenderer = {
         // update player id
         this.currentPlayerId = gameState.currentPlayer.id;
         this.syncBoardOrientation(this.currentPlayerId);
-        if (window.LocalAiContext?.enabled && !this.roomId && Number(gameState.currentPlayer?.id) === Number(window.LocalAiContext.humanPlayerId) && !end) {
+        if (
+            window.LocalAiContext &&
+            window.LocalAiContext.enabled &&
+            !this.roomId &&
+            Number(gameState.currentPlayer ? gameState.currentPlayer.id : null) === Number(window.LocalAiContext.humanPlayerId) &&
+            !end
+        ) {
             window.LocalAiContext.turnStartState = cloneStateSnapshot(gameState);
         }
         if (this.roomId) {
@@ -1174,7 +1195,7 @@ const GameRenderer = {
                 return;
             }
 
-            const humanAction = window.LocalAiContext?.enabled
+            const humanAction = window.LocalAiContext && window.LocalAiContext.enabled
                 ? (
                     inferOpponentAction(
                         window.LocalAiContext.turnStartState,
@@ -1201,7 +1222,7 @@ const GameRenderer = {
             this.selected = null;
             this.render(result);
 
-            if (window.LocalAiContext?.enabled && humanAction) {
+            if (window.LocalAiContext && window.LocalAiContext.enabled && humanAction) {
                 await this.maybePlayAi(humanAction);
             }
         };

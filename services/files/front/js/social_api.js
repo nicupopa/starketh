@@ -1,5 +1,11 @@
 // HTTP REST client for the social service
 const SocialAPI = {
+    apiUrl: function(path) {
+        return window.StarkethRuntime && typeof window.StarkethRuntime.apiUrl === 'function'
+            ? window.StarkethRuntime.apiUrl(path)
+            : path;
+    },
+
     _fetch: async function(method, path, body = null) {
         const token = window.currentAccessToken;
         if (!token) return null;
@@ -9,14 +15,14 @@ const SocialAPI = {
         if (body) options.body = JSON.stringify(body);
 
         try {
-            let res = await fetch(`/api/social${path}`, options);
+            let res = await fetch(SocialAPI.apiUrl(`/api/social${path}`), options);
 
             // attempt token renewal on 401
             if (res.status === 401) {
                 const renewed = await Auth.checkAndRenew();
                 if (renewed) {
                     headers['Authorization'] = `Bearer ${window.currentAccessToken}`;
-                    res = await fetch(`/api/social${path}`, options);
+                    res = await fetch(SocialAPI.apiUrl(`/api/social${path}`), options);
                 } else {
                     Auth.logout();
                     return null;
