@@ -1,6 +1,6 @@
 let socialSocket = null;
 
-let urlSocial = "http://localhost:8000/social";
+let urlSocial = `http://startketh.ps8.pns.academy:80/social`;
 
 function connectSocialSocket() {
     if (socialSocket) return;

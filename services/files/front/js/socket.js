@@ -3,7 +3,7 @@ let socketChat = null;
 let socketSocial = null;
 let socketNotification = null;
 let notificationUsername = null;
-const baseUrl = "http://localhost:8000/";
+const baseUrl = "http://startketh.ps8.pns.academy:80";
 const engineEventListeners = {
     matchFound: [],
     moveDone: [],
@@ -60,7 +60,7 @@ function emitToEngineWhenConnected(eventName, ...args) {
 }
 
 function connectEngine() {
-    const url = baseUrl + "engine";
+    const url = `${baseUrl}/engine`;
     console.log("socket url :", url);
     if (socketEngine) return;
     socketEngine = io(url, {
@@ -84,7 +84,7 @@ function disconnectEngine() {
 }
 
 function connectSocial() {
-    const url = baseUrl + "/social";
+    const url = `${baseUrl}/social`;
     console.log("socket url :", url);
     if (socketSocial) return;
     socketSocial = io(url, {
@@ -98,7 +98,7 @@ function connectSocial() {
 function connectBackground() {
     if (socketSocial) return;
 
-    socketSocial = io(baseUrl + "/social", { reconnection: false });
+    socketSocial = io(`${baseUrl}/social`, { reconnection: false });
     console.log("Background socket connecting to Gateway...");
 
     socketSocial.on("connect", () => {
@@ -203,7 +203,7 @@ function onMatchAbandoned(cb) {
 }
 
 function connectChat() {
-    const url = baseUrl + "globalChat";
+    const url = `${baseUrl}/globalChat`;
     console.log("socket url :", url);
     if (socketChat) return;
 
@@ -300,7 +300,7 @@ function disconnectFromPrivateChat() {
 }
 
 function connectNotification(username) {
-    const url = baseUrl + "notification";
+    const url = `${baseUrl}/notification`;
     if (username) {
         notificationUsername = username;
     }

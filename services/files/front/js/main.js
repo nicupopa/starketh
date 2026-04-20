@@ -394,15 +394,124 @@ function toggleSettingsPanel() {
     settingsScreen.classList.toggle('hidden');
 }
 
+window.LocalAiContext = window.LocalAiContext || {
+    enabled: false,
+    humanPlayerId: 1,
+    aiPlayerId: 2,
+    turnStartState: null,
+    aiBusy: false,
+    startingMatch: false,
+};
+
+function cloneGameState(data) {
+    return data ? JSON.parse(JSON.stringify(data)) : null;
+}
+
+function resetLocalAiContext() {
+    window.LocalAiContext.enabled = false;
+    window.LocalAiContext.turnStartState = null;
+    window.LocalAiContext.aiBusy = false;
+}
+
+function engineToSpecCell(x, y) {
+    return ((9 - Number(y)) * 10) + Number(x);
+}
+
+function findBoardPiecePosition(gameState, predicate) {
+    const board = gameState?.game?.board?.board || [];
+    for (let y = 0; y < board.length; y += 1) {
+        for (let x = 0; x < (board[y] || []).length; x += 1) {
+            const piece = board[y]?.[x]?.piece || null;
+            if (piece && predicate(piece)) {
+                return { x, y, piece };
+            }
+        }
+    }
+    return null;
+}
+
+function buildAiSetupDictionary(gameState) {
+    const sphinx = findBoardPiecePosition(gameState, (piece) => piece.ownerId === 1 && piece.type === 'Sphinx');
+    const pharaoh = findBoardPiecePosition(gameState, (piece) => piece.ownerId === 1 && piece.type === 'Pharaoh');
+    const scarab = findBoardPiecePosition(gameState, (piece) => piece.ownerId === 1 && piece.type === 'Scarab');
+
+    if (!sphinx || !pharaoh || !scarab) {
+        return null;
+    }
+
+    return {
+        sphinx: engineToSpecCell(sphinx.x, sphinx.y),
+        pharaoh: engineToSpecCell(pharaoh.x, pharaoh.y),
+        scarab: {
+            position: engineToSpecCell(scarab.x, scarab.y),
+            orientation: scarab.piece.orientation === 'N' ? 0 : 9,
+        },
+    };
+}
+
+window.startLocalMatch = async function() {
+    if (window.LocalAiContext.startingMatch) return;
+    window.LocalAiContext.startingMatch = true;
+
+    try {
+        resetLocalAiContext();
+        const gameState = await API.send('createGame');
+        if (!gameState) return;
+
+        clearOnlineMatchContext();
+        GameRenderer.render(gameState);
+        showScreen('game');
+    } finally {
+        window.LocalAiContext.startingMatch = false;
+    }
+};
+
+window.startLocalAiMatch = async function() {
+    if (window.LocalAiContext.startingMatch) return null;
+    window.LocalAiContext.startingMatch = true;
+
+    try {
+        resetLocalAiContext();
+        await API.sendTo('ai', 'reset');
+
+        const gameState = await API.send('createGame');
+        const setupDictionary = buildAiSetupDictionary(gameState);
+        if (!gameState || !setupDictionary) {
+            return false;
+        }
+
+        const setupResult = await API.sendTo('ai', 'setup', {
+            setupDictionnary: JSON.stringify(setupDictionary),
+            isFirstPlayer: 'false',
+        });
+
+        if (!setupResult || setupResult.ok !== true) {
+            return false;
+        }
+
+        clearOnlineMatchContext();
+        window.LocalAiContext.enabled = true;
+        window.LocalAiContext.turnStartState = cloneGameState(gameState);
+        GameRenderer.render(gameState);
+        showScreen('game');
+        return true;
+    } finally {
+        window.LocalAiContext.startingMatch = false;
+    }
+};
+
 // Main menu buttons
 
 addListener('btn-local', async () => {
     console.log("Local Game Clicked");
-    const gameState = await API.send('createGame');
-    if (gameState) {
-        clearOnlineMatchContext();
-        GameRenderer.render(gameState);
-        showScreen('game');
+    await window.startLocalMatch();
+});
+
+addListener('btn-local-ai', async () => {
+    console.log("Local AI Game Clicked");
+    const started = await window.startLocalAiMatch();
+    if (started === false) {
+        alert("Impossible d'initialiser la partie");
     }
 });
 
@@ -995,11 +1104,14 @@ window.addEventListener('popstate', (event) => {
 
 addListener('btn-local', async () => {
     console.log("Local Game Clicked");
-    const gameState = await API.send('createGame');
-    if (gameState) {
-        clearOnlineMatchContext();
-        GameRenderer.render(gameState);
-        showScreen('game');
+    await window.startLocalMatch();
+});
+
+addListener('btn-local-ai', async () => {
+    console.log("Local AI Game Clicked");
+    const started = await window.startLocalAiMatch();
+    if (started === false) {
+        alert("Impossible d'initialiser la partie");
     }
 });
 

@@ -60,10 +60,22 @@
     box-shadow: 0 0 10px rgba(0, 229, 255, 0.2), inset 0 0 10px rgba(0, 229, 255, 0.1);
 }
 
+#btn-local-ai {
+    color: #ff8c42;
+    border-color: #ff8c42;
+    box-shadow: 0 0 10px rgba(255, 140, 66, 0.22), inset 0 0 10px rgba(255, 140, 66, 0.08);
+}
+
 #btn-online:hover {
     background-color: #00e5ff;
     color: black;
     box-shadow: 0 0 20px rgba(0, 229, 255, 0.8), 0 0 40px rgba(0, 229, 255, 0.4);
+}
+
+#btn-local-ai:hover {
+    background-color: #ff8c42;
+    color: black;
+    box-shadow: 0 0 20px rgba(255, 140, 66, 0.8), 0 0 40px rgba(255, 140, 66, 0.4);
 }
 
 :root {
