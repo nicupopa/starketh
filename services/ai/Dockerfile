@@ -9,7 +9,7 @@ RUN npm install
 
 COPY . .
 
-EXPOSE 8002
+EXPOSE 8004
 
 # Start the server
 CMD ["node", "index.js"]

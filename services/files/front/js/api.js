@@ -1,5 +1,9 @@
 const API = {
     send: async function(action, params = {}) {
+        return this.sendTo('game', action, params);
+    },
+
+    sendTo: async function(service, action, params = {}) {
         try {
             // GET TOKEN and id FROM MEMORY
             const token = window.currentAccessToken;
@@ -13,7 +17,7 @@ const API = {
             }
 
             let queryString = new URLSearchParams(params).toString();
-            let url = `/api/game/${action}?${queryString}`;
+            let url = `/api/${service}/${action}?${queryString}`;
 
             console.log(`API: Sending Command -> ${url}`);
             
@@ -40,7 +44,7 @@ const API = {
             return await response.json();
 
         } catch (error) {
-            console.error(`API Error (${action}):`, error);
+            console.error(`API Error (${service}/${action}):`, error);
             return null;
         }
     }
