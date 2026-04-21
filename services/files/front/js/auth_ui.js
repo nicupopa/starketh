@@ -1,18 +1,3 @@
-
-
-window.currentAccessToken = null;
-window.currentUser = null;
-window.currentAchievements = [];
-window.currentTier = null;
-window.currentTitleId = null;
-window.currentStats = {
-    totalMatches: 0,
-    wins: 0,
-    losses: 0,
-    currentWinStreak: 0,
-    highestWinStreak: 0
-};
-
 const AUTH_BOOT_RENEW_TIMEOUT_MS = 3500;
 
 function resolveAuthApiUrl(path) {
@@ -455,4 +440,4 @@ const Auth = {
     }
 };
 
-window.onload = function() { Auth.init(); };
+window.Auth = Auth;
