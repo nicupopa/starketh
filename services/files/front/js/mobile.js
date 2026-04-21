@@ -98,21 +98,27 @@
         return button;
     }
 
-    function closeMobilePanels() {
-        var ids = [
+    function getNativePanelIds() {
+        return [
             'side-menu',
             'friends-panel',
             'statistics-panel',
             'leaderboard-panel',
             'achievements-panel'
         ];
+    }
 
+    function closeMobilePanels() {
+        var ids = getNativePanelIds();
         for (var i = 0; i < ids.length; i++) {
             var panel = document.getElementById(ids[i]);
             if (panel) {
                 panel.classList.remove('open');
             }
         }
+
+        closeAchievementsExtras();
+        syncBottomNavActive();
     }
 
     function isPanelOpen(id) {
@@ -120,10 +126,89 @@
         return !!(panel && panel.classList.contains('open'));
     }
 
+    function isAnyNativePanelOpen() {
+        var ids = getNativePanelIds();
+        for (var i = 0; i < ids.length; i++) {
+            if (isPanelOpen(ids[i])) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    function syncNativeMenuBackdropState() {
+        if (!document.body) {
+            return;
+        }
+
+        if (isAnyNativePanelOpen()) {
+            document.body.classList.add('native-menu-open');
+        } else {
+            document.body.classList.remove('native-menu-open');
+        }
+    }
+
     function closeAchievementsExtras() {
         if (window.AchievementsUI && typeof window.AchievementsUI.hideTooltip === 'function') {
             window.AchievementsUI.hideTooltip();
         }
+    }
+
+    function getBottomNavButtons() {
+        var nav = document.getElementById('mobile-bottom-nav');
+        if (!nav) {
+            return [];
+        }
+
+        return Array.prototype.slice.call(nav.querySelectorAll('.mobile-bottom-nav-button'));
+    }
+
+    function clearBottomNavActive() {
+        var buttons = getBottomNavButtons();
+        for (var i = 0; i < buttons.length; i++) {
+            buttons[i].classList.remove('active');
+            buttons[i].setAttribute('aria-pressed', 'false');
+        }
+    }
+
+    function setBottomNavActive(action) {
+        clearBottomNavActive();
+
+        if (!action) {
+            return;
+        }
+
+        var nav = document.getElementById('mobile-bottom-nav');
+        if (!nav) {
+            return;
+        }
+
+        var button = nav.querySelector('[data-mobile-action="' + action + '"]');
+        if (button) {
+            button.classList.add('active');
+            button.setAttribute('aria-pressed', 'true');
+        }
+
+        if (document.body) {
+            document.body.classList.add('native-menu-open');
+        }
+    }
+
+    function syncBottomNavActive() {
+        if (isPanelOpen('leaderboard-panel')) {
+            setBottomNavActive('leaderboard');
+        } else if (isPanelOpen('achievements-panel')) {
+            setBottomNavActive('achievements');
+        } else if (isPanelOpen('friends-panel')) {
+            setBottomNavActive('friends');
+        } else if (isPanelOpen('side-menu')) {
+            setBottomNavActive('profile');
+        } else {
+            clearBottomNavActive();
+        }
+
+        syncNativeMenuBackdropState();
     }
 
     function activateExistingControl(id) {
@@ -139,38 +224,46 @@
     function openNativeProfile() {
         if (isPanelOpen('side-menu')) {
             closeMobilePanels();
+            clearBottomNavActive();
             return;
         }
 
         if (!window.currentAccessToken && window.Auth && typeof window.Auth.showLogin === 'function') {
             closeMobilePanels();
+            clearBottomNavActive();
             window.Auth.showLogin();
             return;
         }
 
+        closeMobilePanels();
         if (activateExistingControl('user-profile-pic')) {
+            setBottomNavActive('profile');
             return;
         }
 
-        closeMobilePanels();
         var sideMenu = document.getElementById('side-menu');
         if (sideMenu) {
             sideMenu.classList.add('open');
+            setBottomNavActive('profile');
         }
     }
 
     function openNativeLeaderboard() {
         if (isPanelOpen('leaderboard-panel')) {
             closeMobilePanels();
+            clearBottomNavActive();
             return;
         }
 
+        closeMobilePanels();
         if (activateExistingControl('btn-leaderboard')) {
+            setBottomNavActive('leaderboard');
             return;
         }
 
         if (typeof window.openLeaderboardPanel === 'function') {
             window.openLeaderboardPanel();
+            setBottomNavActive('leaderboard');
         }
     }
 
@@ -178,23 +271,27 @@
         if (isPanelOpen('achievements-panel')) {
             closeMobilePanels();
             closeAchievementsExtras();
+            clearBottomNavActive();
             return;
         }
 
         if (!window.currentAccessToken && window.Auth && typeof window.Auth.showLogin === 'function') {
             closeMobilePanels();
+            clearBottomNavActive();
             window.Auth.showLogin();
             return;
         }
 
+        closeMobilePanels();
         if (activateExistingControl('btn-open-achievements')) {
+            setBottomNavActive('achievements');
             return;
         }
 
         var achievementsPanel = document.getElementById('achievements-panel');
         if (achievementsPanel) {
-            closeMobilePanels();
             achievementsPanel.classList.add('open');
+            setBottomNavActive('achievements');
         }
 
         if (window.AchievementsUI && typeof window.AchievementsUI.render === 'function') {
@@ -205,23 +302,27 @@
     function openNativeFriends() {
         if (isPanelOpen('friends-panel')) {
             closeMobilePanels();
+            clearBottomNavActive();
             return;
         }
 
         if (!window.currentAccessToken && window.Auth && typeof window.Auth.showLogin === 'function') {
             closeMobilePanels();
+            clearBottomNavActive();
             window.Auth.showLogin();
             return;
         }
 
+        closeMobilePanels();
         if (activateExistingControl('btn-open-friends')) {
+            setBottomNavActive('friends');
             return;
         }
 
         var friendsPanel = document.getElementById('friends-panel');
         if (friendsPanel) {
-            closeMobilePanels();
             friendsPanel.classList.add('open');
+            setBottomNavActive('friends');
         }
 
         if (window.currentAccessToken && typeof window.loadSocialData === 'function') {
@@ -278,6 +379,26 @@
 
         nav.addEventListener('click', handleBottomNavClick);
         document.body.appendChild(nav);
+        syncBottomNavActive();
+        observePanelStateForBottomNav();
+    }
+
+    function observePanelStateForBottomNav() {
+        if (!window.MutationObserver || window.__starkethBottomNavObserverBound) {
+            return;
+        }
+
+        var panelIds = getNativePanelIds();
+
+        for (var i = 0; i < panelIds.length; i++) {
+            var panel = document.getElementById(panelIds[i]);
+            if (panel) {
+                var observer = new MutationObserver(syncBottomNavActive);
+                observer.observe(panel, { attributes: true, attributeFilter: ['class'] });
+            }
+        }
+
+        window.__starkethBottomNavObserverBound = true;
     }
 
     function init() {
@@ -297,7 +418,8 @@
         isNative: isNative,
         applyNativeClass: applyNativeClass,
         injectBottomNav: injectBottomNav,
-        hideSystemNavigationBar: hideSystemNavigationBar
+        hideSystemNavigationBar: hideSystemNavigationBar,
+        syncBottomNavActive: syncBottomNavActive
     };
 
     init();

@@ -597,9 +597,10 @@ body.is-native #mobile-bottom-nav {
 }
 
 body.is-native .mobile-bottom-nav-button {
-    width: 24%;
+    flex: 1 1 0;
+    width: auto;
     min-width: 64px;
-    max-width: 96px;
+    max-width: none;
     min-height: 64px;
     margin: 0;
     padding: 6px 4px;
@@ -618,10 +619,27 @@ body.is-native .mobile-bottom-nav-button {
     text-align: center;
     background: transparent;
     border: 0;
+    border-right: 1px solid rgba(255, 215, 0, 0.3);
     border-radius: 10px;
     text-shadow: 0 0 8px rgba(255, 232, 31, 0.55);
     -webkit-tap-highlight-color: transparent;
     transform: translateY(-4px);
+}
+
+body.is-native .mobile-bottom-nav-button:last-child {
+    border-right: none;
+}
+
+body.is-native #mobile-bottom-nav .mobile-bottom-nav-button.active {
+    color: #fff6a8;
+    background-color: rgba(255, 215, 0, 0.15);
+    box-shadow: inset 0 0 16px rgba(255, 215, 0, 0.18), 0 0 12px rgba(255, 232, 31, 0.12);
+    text-shadow: 0 0 10px rgba(255, 232, 31, 0.85);
+}
+
+body.is-native #mobile-bottom-nav .mobile-bottom-nav-button.active .mobile-bottom-nav-icon {
+    color: #fff6a8;
+    filter: drop-shadow(0 0 8px rgba(255, 232, 31, 0.95));
 }
 
 body.is-native .mobile-bottom-nav-button:active {
@@ -1426,6 +1444,86 @@ body.is-native #achievements-panel .achievement-icon-slot .title-badge--achievem
     width: 30px;
     height: 30px;
     flex: 0 0 30px;
+}
+
+/* Native bottom navigation and full-screen panel motion polish. */
+body.is-native #mobile-bottom-nav .mobile-bottom-nav-button {
+    border: none;
+    border-right: 1px solid rgba(255, 215, 0, 0.3);
+    border-radius: 0 !important;
+}
+
+body.is-native #mobile-bottom-nav .mobile-bottom-nav-button:last-child {
+    border-right: none;
+}
+
+body.is-native #mobile-bottom-nav .mobile-bottom-nav-button.active {
+    border-radius: 0 !important;
+}
+
+body.is-native #side-menu,
+body.is-native #friends-panel,
+body.is-native #statistics-panel,
+body.is-native #leaderboard-panel,
+body.is-native #achievements-panel {
+    left: 0;
+    right: auto;
+    transform: translateY(100%);
+    transition: transform 0.3s ease-out;
+}
+
+body.is-native #side-menu.open,
+body.is-native #friends-panel.open,
+body.is-native #statistics-panel.open,
+body.is-native #leaderboard-panel.open,
+body.is-native #achievements-panel.open {
+    right: auto;
+    transform: translateY(0);
+}
+
+/* Native nav mask: prevent scrolling panel text from showing through the dock. */
+body.is-native #mobile-bottom-nav {
+    z-index: 5000;
+    overflow: hidden;
+    background: #000 !important;
+}
+
+body.is-native #mobile-bottom-nav::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 0;
+    background: #000;
+    pointer-events: none;
+}
+
+body.is-native #mobile-bottom-nav .mobile-bottom-nav-button {
+    position: relative;
+    z-index: 1;
+}
+
+body.is-native #achievements-panel #achievements-list.achievements-list {
+    padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Native transparent menus: show the starfield, not the inactive main controls. */
+body.is-native #side-menu,
+body.is-native #friends-panel,
+body.is-native #statistics-panel,
+body.is-native #leaderboard-panel,
+body.is-native #achievements-panel {
+    background: transparent !important;
+    background-color: transparent !important;
+}
+
+body.is-native.native-menu-open #main-menu .menu-content {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.12s ease-out;
 }
 
 @media (max-width: 380px) {
