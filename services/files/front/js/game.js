@@ -1226,4 +1226,133 @@ const GameRenderer = {
 
 };
 
+function findLocalAiSetupPiece(gameState, ownerId, pieceType) {
+    const board = getNestedValue(gameState, ['game', 'board', 'board'], []);
+    for (let y = 0; y < board.length; y += 1) {
+        const row = board[y] || [];
+        for (let x = 0; x < row.length; x += 1) {
+            const cell = row[x] || null;
+            const piece = cell && cell.piece ? cell.piece : null;
+            if (!piece) continue;
+
+            const type = piece.type || '';
+            const name = piece.name || '';
+            const matchesType = type === pieceType || name.indexOf(pieceType) !== -1;
+            if (Number(piece.ownerId) === Number(ownerId) && matchesType) {
+                return {
+                    piece: piece,
+                    x: x,
+                    y: y,
+                    cell: engineToSpecCell(x, y),
+                };
+            }
+        }
+    }
+    return null;
+}
+
+function buildLocalAiSetupDictionary(gameState) {
+    const unwrappedState = unwrapGameState(gameState);
+    const sphinx = findLocalAiSetupPiece(unwrappedState, 1, 'Sphinx');
+    const pharaoh = findLocalAiSetupPiece(unwrappedState, 1, 'Pharaoh');
+    const scarab = findLocalAiSetupPiece(unwrappedState, 1, 'Scarab');
+
+    if (!sphinx || !pharaoh || !scarab) {
+        console.error('[LOCAL AI] Cannot build setup dictionary from local game state.', {
+            sphinx: !!sphinx,
+            pharaoh: !!pharaoh,
+            scarab: !!scarab,
+        });
+        return null;
+    }
+
+    return {
+        sphinx: sphinx.cell,
+        pharaoh: pharaoh.cell,
+        scarab: {
+            position: scarab.cell,
+            orientation: scarab.piece && scarab.piece.orientation === 'N' ? 0 : 9,
+        },
+    };
+}
+
+function clearLocalAiContext(resetAiService) {
+    window.LocalAiContext = {
+        enabled: false,
+        humanPlayerId: 1,
+        aiPlayerId: 2,
+        aiBusy: false,
+        turnStartState: null,
+    };
+
+    if (resetAiService && window.API && typeof API.sendTo === 'function') {
+        API.sendTo('ai', 'reset').catch(function (error) {
+            console.warn('[LOCAL AI] AI reset failed:', error);
+        });
+    }
+}
+
+async function startLocalAiMatch() {
+    console.log('Local AI Game Clicked');
+
+    if (typeof clearOnlineMatchContext === 'function') {
+        clearOnlineMatchContext();
+    }
+
+    const gameState = await API.send('createGame');
+    if (!gameState) {
+        console.error('[LOCAL AI] Could not create local game.');
+        clearLocalAiContext(false);
+        return false;
+    }
+
+    const unwrappedState = unwrapGameState(gameState);
+    const setupDictionary = buildLocalAiSetupDictionary(unwrappedState);
+    if (!setupDictionary) {
+        clearLocalAiContext(false);
+        return false;
+    }
+
+    const setupResult = await API.sendTo('ai', 'setup', {
+        setupDictionnary: JSON.stringify(setupDictionary),
+        isFirstPlayer: false,
+    });
+
+    if (!setupResult || setupResult.error || setupResult.ok === false) {
+        console.error('[LOCAL AI] AI setup failed:', setupResult);
+        clearLocalAiContext(false);
+        return false;
+    }
+
+    window.LocalAiContext = {
+        enabled: true,
+        humanPlayerId: 1,
+        aiPlayerId: 2,
+        aiBusy: false,
+        turnStartState: cloneStateSnapshot(unwrappedState),
+    };
+
+    GameRenderer.roomId = null;
+    GameRenderer.playerOnlineId = null;
+    GameRenderer.selected = null;
+    GameRenderer.selectedReservePiece = null;
+    GameRenderer.selectedReservePieceRepresentation = null;
+    GameRenderer.render(gameState);
+
+    if (typeof showScreen === 'function') {
+        showScreen('game');
+    }
+
+    return true;
+}
+
 window.GameRenderer = GameRenderer;
+window.LocalAiContext = window.LocalAiContext || {
+    enabled: false,
+    humanPlayerId: 1,
+    aiPlayerId: 2,
+    aiBusy: false,
+    turnStartState: null,
+};
+window.clearLocalAiContext = clearLocalAiContext;
+window.startLocalAiMatch = startLocalAiMatch;

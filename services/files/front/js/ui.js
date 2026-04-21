@@ -93,6 +93,10 @@ function confirmQuit() {
         clearOnlineMatchContext();
     }
 
+    if (typeof clearLocalAiContext === 'function') {
+        clearLocalAiContext(true);
+    }
+
     showScreen('menu');
 }
 
@@ -103,6 +107,10 @@ function cancelQuit() {
 
 async function startLocalGame() {
     console.log("Local Game Clicked");
+    if (typeof clearLocalAiContext === 'function') {
+        clearLocalAiContext(false);
+    }
+
     const gameState = await API.send('createGame');
     if (gameState) {
         if (typeof clearOnlineMatchContext === 'function') {
@@ -113,13 +121,26 @@ async function startLocalGame() {
     }
 }
 
+async function startLocalAiGame() {
+    if (typeof window.startLocalAiMatch !== 'function') {
+        console.error('[LOCAL AI] startLocalAiMatch is not available.');
+        return;
+    }
+
+    await window.startLocalAiMatch();
+}
+
 function bindNavigation() {
     addListener('btn-local', startLocalGame);
+    addListener('btn-local-ai', startLocalAiGame);
 
     addListener('btn-cancel-queue', function () {
         SocketClient.cancelMatch();
         if (typeof clearOnlineMatchContext === 'function') {
             clearOnlineMatchContext();
+        }
+        if (typeof clearLocalAiContext === 'function') {
+            clearLocalAiContext(true);
         }
         showScreen('menu');
     });
@@ -246,7 +267,8 @@ window.AppUI = {
     showScreen: showScreen,
     closeSettingsPanel: closeSettingsPanel,
     toggleSettingsPanel: toggleSettingsPanel,
-    startLocalGame: startLocalGame
+    startLocalGame: startLocalGame,
+    startLocalAiGame: startLocalAiGame
 };
 
 window.showScreen = showScreen;
