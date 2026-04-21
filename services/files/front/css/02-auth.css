@@ -1,0 +1,344 @@
+﻿#auth-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: transparent;
+    backdrop-filter: blur(5px);
+    display: flex;
+    overflow-y: auto;
+    z-index: 2000;
+}
+
+.auth-container {
+    background: rgba(0, 0, 0, 0.8);
+    padding: 50px 40px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 232, 31, 0.3);
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.9), inset 0 0 15px rgba(255, 232, 31, 0.05);
+    text-align: center;
+    color: white;
+    width: 100%;
+    max-width: 350px;
+    max-height: 85vh;
+    overflow-y: auto;
+    margin: auto;
+}
+
+.auth-container h1 {
+    font-family: "Impact", "Arial Black", sans-serif;
+    font-size: 48px;
+    margin-top: 0;
+    margin-bottom: 30px;
+    letter-spacing: 3px;
+    color: #FFE81F;
+    text-shadow: 0 0 10px rgba(255, 232, 31, 0.6);
+    text-transform: uppercase;
+}
+
+.auth-container h2 {
+    font-family: "Courier New", Courier, monospace;
+    color: #00e5ff;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+    font-size: 18px;
+    text-shadow: 0 0 5px rgba(0, 229, 255, 0.5);
+}
+
+.auth-container input {
+    display: block;
+    width: 100%;
+    padding: 12px 15px;
+    margin: 15px 0;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.05);
+    color: white;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.auth-container input::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.auth-container input:focus {
+    border-color: #FFE81F;
+    background: rgba(255, 232, 31, 0.1);
+    box-shadow: 0 0 10px rgba(255, 232, 31, 0.3);
+}
+
+.auth-container button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 20px;
+    background-color: transparent;
+    color: #FFE81F;
+    border: 2px solid #FFE81F;
+    border-radius: 5px;
+    font-size: 16px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 10px rgba(255, 232, 31, 0.2), inset 0 0 10px rgba(255, 232, 31, 0.1);
+}
+
+.auth-container button:hover {
+    background-color: #FFE81F;
+    color: black;
+    box-shadow: 0 0 20px rgba(255, 232, 31, 0.8), 0 0 40px rgba(255, 232, 31, 0.4);
+    transform: scale(1.02);
+}
+
+.auth-container p {
+    margin-top: 20px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.auth-container a {
+    color: #00e5ff;
+    text-decoration: none;
+    font-weight: bold;
+    transition: color 0.3s;
+}
+
+.auth-container a:hover {
+    color: #FFE81F;
+    text-shadow: 0 0 5px rgba(255, 232, 31, 0.6);
+}
+
+.auth-container select.auth-select {
+    width: 100%;
+    padding: 12px 15px;
+    margin: 15px 0;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background-color: rgba(255, 255, 255, 0.05);
+    color: white;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    outline: none;
+    box-sizing: border-box;
+    cursor: pointer;
+
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+
+    background-image: url('data:image/svg+xml;utf8,<svg fill="white" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>');
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+}
+
+.auth-container select.auth-select:focus {
+    border-color: #FFE81F;
+    background-color: rgba(255, 232, 31, 0.1);
+    box-shadow: 0 0 10px rgba(255, 232, 31, 0.3);
+}
+
+.auth-container select.auth-select option {
+    background-color: #1a1a2e;
+    color: white;
+    padding: 10px;
+}
+
+.error-msg {
+    color: #ff4757;
+    font-size: 0.9em;
+    margin-top: 15px;
+    min-height: 20px;
+    font-weight: bold;
+    text-shadow: 0 0 5px rgba(255, 71, 87, 0.5);
+}
+
+
+/* Source: style.css lines 2211-2223 */
+.auth-back-link {
+    display: inline-block;
+    margin-top: 25px;
+    font-size: 1.0em;
+    color: #aaaaaa;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.auth-back-link:hover {
+    color: #ffffff;
+}
+
+
+/* Source: menu.css lines 177-341 */
+#auth-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+}
+
+.auth-container {
+    background-color: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(10px);
+    padding: 40px 50px;
+    border-radius: 20px;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+    text-align: center;
+    color: white;
+    width: 100%;
+    max-width: 400px;
+    box-sizing: border-box;
+}
+
+.auth-container h1 {
+    font-size: 3rem;
+    margin: 0 0 20px 0;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.auth-container h2 {
+    font-size: 1.5rem;
+    margin-bottom: 25px;
+    font-weight: normal;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.auth-container input[type="text"],
+.auth-container input[type="password"] {
+    width: 100%;
+    padding: 15px;
+    margin-bottom: 15px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid transparent;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.5);
+    border-radius: 5px;
+    color: white;
+    font-size: 1.1rem;
+    outline: none;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+}
+
+.auth-container input::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.auth-container input:focus {
+    background: rgba(255, 255, 255, 0.15);
+    border-bottom-color: white;
+}
+
+.auth-container button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 10px;
+    background: transparent;
+    border: 2px solid white;
+    border-radius: 30px;
+    color: white;
+    font-size: 1.2rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.auth-container button:hover {
+    background: white;
+    color: black;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
+}
+
+#auth-screen .auth-container h2 {
+    margin: 0 0 24px;
+    color: #00E5FF;
+    font-family: "Courier New", monospace;
+    font-size: clamp(1.35rem, 4vw, 1.85rem);
+    font-weight: 900;
+    letter-spacing: 4px;
+    line-height: 1.1;
+    text-transform: uppercase;
+    text-shadow: 0 0 10px rgba(0, 229, 255, 0.72), 0 0 22px rgba(255, 232, 31, 0.18);
+}
+
+#auth-screen .auth-container button {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 12px auto 0;
+    padding: 13px 16px;
+    border: 1px solid #00E5FF;
+    border-radius: 0;
+    background:
+        linear-gradient(135deg, rgba(0, 229, 255, 0.07), rgba(0, 5, 10, 0.9)),
+        transparent;
+    color: #00E5FF;
+    font-family: "Courier New", monospace;
+    font-size: 0.92rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+    line-height: 1.1;
+    text-transform: uppercase;
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.24), inset 0 0 10px rgba(0, 229, 255, 0.08);
+    transition: all 0.2s ease-in-out;
+}
+
+#auth-screen .auth-container button:hover,
+#auth-screen .auth-container button:focus-visible {
+    color: #ffffff;
+    border-color: #7af4ff;
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            rgba(255, 255, 255, 0.08) 0,
+            rgba(255, 255, 255, 0.08) 1px,
+            transparent 1px,
+            transparent 4px
+        ),
+        linear-gradient(135deg, rgba(0, 229, 255, 0.18), rgba(0, 10, 20, 0.94));
+    box-shadow: 0 0 16px rgba(0, 229, 255, 0.58), inset 0 0 16px rgba(0, 229, 255, 0.16);
+    transform: translateY(-1px);
+    outline: none;
+}
+
+#auth-screen .auth-container button:active {
+    transform: translateY(0);
+}
+
+.auth-container p {
+    margin-top: 20px;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.9rem;
+}
+
+.auth-container a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+    margin-left: 5px;
+}
+
+.auth-container a:hover {
+    text-decoration: underline;
+}
+
+.error-msg {
+    color: #ff5252;
+    font-weight: bold;
+    margin-top: 15px;
+    min-height: 1.2em;
+}
+

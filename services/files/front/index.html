@@ -6,9 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>StarKeth</title>
 
-    <link rel="stylesheet" href="css/style.css?v=9">
-    <link rel="stylesheet" href="css/menu.css?v=5">
-    <link rel="stylesheet" href="css/game.css?v=29">
+    <link rel="stylesheet" href="css/app.css?v=2">
 </head>
 
 <body>
@@ -77,10 +75,9 @@
             <div id="top-logo" class="logo">StarKeth</div>
 
             <div class="top-bar-right">
-                <span id="user-pseudo" class="nav-text">pseudo</span>
+                <span id="user-pseudo" class="nav-text">Guest</span>
                 <div id="user-profile-pic" class="profile-circle"></div>
-                <button id="btn-top-login" onclick="Auth.showLogin()"
-                    style="background: #4CAF50; border:none; color:white; padding: 5px 10px; margin-right:10px; cursor:pointer; display:none;">Login</button>
+                <button id="btn-top-login" onclick="Auth.showLogin()">Login</button>
                 <button id="btn-quit" class="starketh-btn btn-quit-small hidden">Quit Game</button>
             </div>
         </header>
@@ -91,6 +88,7 @@
 
                 <div class="button-group">
                     <button id="btn-local" class="menu-btn">Local</button>
+                    <button id="btn-local-ai" class="menu-btn">Local vs AI</button>
                     <button id="btn-online" class="menu-btn">Online</button>
                 </div>
 
@@ -426,18 +424,30 @@
         </div>
     </div>
 
+    <script src="js/capacitor.min.js"></script>
+    <script src="js/runtime-config.js"></script>
+    <script src="js/mobile.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/dom.js"></script>
     <script src="js/api.js"></script>
-    <script src="js/game.js?v=8"></script>
+    <script src="js/social_api.js"></script>
     <script src="js/socket.io.js?v=3"></script>
     <script src="js/socket.js?v=5"></script>
-    <script src="js/notification.js?v=3"></script>
-
-    <script src="js/main.js?v=16"></script>
-    <script src="js/background.js"></script>
-    <script src="js/auth_ui.js"></script>
-    <script src="js/social_api.js"></script>
     <script src="js/social.js"></script>
+    <script src="js/auth_ui.js"></script>
+    <script src="js/titles.js"></script>
+    <script src="js/game_mechanics.js"></script>
+    <script src="js/game.js?v=9"></script>
+    <script src="js/notification.js?v=4"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/chat_hub.js"></script>
+    <script src="js/emotes.js"></script>
+    <script src="js/stats_leaderboard.js"></script>
+    <script src="js/game_socket_ui.js"></script>
+    <script src="js/social_ui.js"></script>
     <script src="js/achievements.js"></script>
+    <script src="js/background.js"></script>
+    <script src="js/main.js?v=21"></script>
 
 </body>
 

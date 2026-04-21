@@ -7,8 +7,81 @@ const { io: ioClient } = require('socket.io-client');
 
 
 const PORT = process.env.PORT || 8000;
+const DEFAULT_ALLOWED_ORIGINS = [
+    'capacitor://localhost',
+    'http://localhost',
+    'http://localhost:80',
+    'http://localhost:8000',
+    'http://localhost:8001',
+    'https://localhost',
+    'https://localhost:443',
+    'https://localhost:8000',
+    'https://localhost:8001',
+    'http://127.0.0.1',
+    'http://127.0.0.1:80',
+    'http://127.0.0.1:8000',
+    'http://127.0.0.1:8001',
+    'https://127.0.0.1',
+    'https://127.0.0.1:443',
+    'https://127.0.0.1:8000',
+    'https://127.0.0.1:8001',
+    'http://10.0.2.2',
+    'http://10.0.2.2:80',
+    'https://10.0.2.2',
+    'https://10.0.2.2:443'
+];
+const EXTRA_ALLOWED_ORIGINS = (process.env.CORS_ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+const ALLOWED_ORIGINS = new Set([
+    ...DEFAULT_ALLOWED_ORIGINS,
+    ...EXTRA_ALLOWED_ORIGINS
+]);
 
 const proxy = httpProxy.createProxyServer();
+
+function isAllowedOrigin(origin) {
+    return !origin || ALLOWED_ORIGINS.has(origin);
+}
+
+function applyCorsHeaders(req, res) {
+    const origin = req.headers.origin;
+
+    if (origin && isAllowedOrigin(origin)) {
+        res.setHeader('Access-Control-Allow-Origin', origin);
+        res.setHeader('Vary', 'Origin');
+    }
+
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
+}
+
+function handlePreflight(req, res) {
+    if (req.method !== 'OPTIONS') return false;
+
+    applyCorsHeaders(req, res);
+
+    if (!isAllowedOrigin(req.headers.origin)) {
+        res.writeHead(403);
+        res.end('CORS origin denied');
+        return true;
+    }
+
+    res.writeHead(204);
+    res.end();
+    return true;
+}
+
+function allowSocketOrigin(origin, callback) {
+    if (isAllowedOrigin(origin)) {
+        callback(null, true);
+        return;
+    }
+
+    callback(new Error(`CORS origin denied: ${origin}`), false);
+}
 
 
 
@@ -18,11 +91,23 @@ proxy.on('error', function (err, req, res) {
     res.end('Proxy Error');
 });
 
+proxy.on('proxyRes', function (_proxyRes, req, res) {
+    applyCorsHeaders(req, res);
+});
+
 const server = http.createServer(async function(req, res) {
+    if (handlePreflight(req, res)) return;
+    applyCorsHeaders(req, res);
     await router.handleRequest(req, res, proxy);
 });
 
-const io = new Server(server);
+const io = new Server(server, {
+    cors: {
+        origin: allowSocketOrigin,
+        credentials: true,
+        methods: ['GET', 'POST']
+    }
+});
 
 
 io.of('/engine').on('connection',(socket) => {

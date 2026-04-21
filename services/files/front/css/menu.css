@@ -60,10 +60,22 @@
     box-shadow: 0 0 10px rgba(0, 229, 255, 0.2), inset 0 0 10px rgba(0, 229, 255, 0.1);
 }
 
+#btn-local-ai {
+    color: #ff8c42;
+    border-color: #ff8c42;
+    box-shadow: 0 0 10px rgba(255, 140, 66, 0.22), inset 0 0 10px rgba(255, 140, 66, 0.08);
+}
+
 #btn-online:hover {
     background-color: #00e5ff;
     color: black;
     box-shadow: 0 0 20px rgba(0, 229, 255, 0.8), 0 0 40px rgba(0, 229, 255, 0.4);
+}
+
+#btn-local-ai:hover {
+    background-color: #ff8c42;
+    color: black;
+    box-shadow: 0 0 20px rgba(255, 140, 66, 0.8), 0 0 40px rgba(255, 140, 66, 0.4);
 }
 
 :root {
@@ -246,6 +258,62 @@
     background: white;
     color: black;
     box-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
+}
+
+#auth-screen .auth-container h2 {
+    margin: 0 0 24px;
+    color: #00E5FF;
+    font-family: "Courier New", monospace;
+    font-size: clamp(1.35rem, 4vw, 1.85rem);
+    font-weight: 900;
+    letter-spacing: 4px;
+    line-height: 1.1;
+    text-transform: uppercase;
+    text-shadow: 0 0 10px rgba(0, 229, 255, 0.72), 0 0 22px rgba(255, 232, 31, 0.18);
+}
+
+#auth-screen .auth-container button {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 12px auto 0;
+    padding: 13px 16px;
+    border: 1px solid #00E5FF;
+    border-radius: 0;
+    background:
+        linear-gradient(135deg, rgba(0, 229, 255, 0.07), rgba(0, 5, 10, 0.9)),
+        transparent;
+    color: #00E5FF;
+    font-family: "Courier New", monospace;
+    font-size: 0.92rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+    line-height: 1.1;
+    text-transform: uppercase;
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.24), inset 0 0 10px rgba(0, 229, 255, 0.08);
+    transition: all 0.2s ease-in-out;
+}
+
+#auth-screen .auth-container button:hover,
+#auth-screen .auth-container button:focus-visible {
+    color: #ffffff;
+    border-color: #7af4ff;
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            rgba(255, 255, 255, 0.08) 0,
+            rgba(255, 255, 255, 0.08) 1px,
+            transparent 1px,
+            transparent 4px
+        ),
+        linear-gradient(135deg, rgba(0, 229, 255, 0.18), rgba(0, 10, 20, 0.94));
+    box-shadow: 0 0 16px rgba(0, 229, 255, 0.58), inset 0 0 16px rgba(0, 229, 255, 0.16);
+    transform: translateY(-1px);
+    outline: none;
+}
+
+#auth-screen .auth-container button:active {
+    transform: translateY(0);
 }
 
 .auth-container p {

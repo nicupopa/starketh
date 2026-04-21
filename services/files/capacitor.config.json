@@ -1,0 +1,9 @@
+{
+  "appId": "starketh.app",
+  "appName": "starKeth",
+  "webDir": "./front/",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  }
+}

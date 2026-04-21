@@ -1,4 +1,4 @@
-const PIECE_TOOLTIP_LABELS = {
+﻿const PIECE_TOOLTIP_LABELS = {
     Pharaoh: 'Pharaoh',
     Anubis: 'Anubis',
     Sphinx: 'Sphinx',
@@ -89,7 +89,6 @@ function hidePieceTooltip() {
         console.error("Tooltip Error:", e);
     }
 }
-
 const GameRenderer = {
     selected: null,
     currentPlayerId: null,
@@ -100,6 +99,7 @@ const GameRenderer = {
     playerOnlineId:null,
     localTimerIntervalId: null,
     localTimerGameId: null,
+    latestLocalGameState: null,
 
     formatTimer: function(seconds) {
         const safeSeconds = Math.max(0, Number(seconds) || 0);
@@ -118,10 +118,10 @@ const GameRenderer = {
             return;
         }
 
-        const currentPlayer = data?.currentPlayer || null;
-        const playerTimers = data?.playerTimers || null;
-        const player1 = data?.player1 || null;
-        const player2 = data?.player2 || null;
+        const currentPlayer = data && data.currentPlayer ? data.currentPlayer : null;
+        const playerTimers = data && data.playerTimers ? data.playerTimers : null;
+        const player1 = data && data.player1 ? data.player1 : null;
+        const player2 = data && data.player2 ? data.player2 : null;
         if (!currentPlayer) {
             turnText.innerText = 'Please wait...';
             this.syncTurnHudState(null);
@@ -132,10 +132,10 @@ const GameRenderer = {
         this.syncTurnHudState(currentPlayer.id);
 
         if (playerOneName) {
-            playerOneName.innerText = player1?.name || 'Player 1';
+            playerOneName.innerText = player1 && player1.name ? player1.name : 'Player 1';
         }
         if (playerTwoName) {
-            playerTwoName.innerText = player2?.name || 'Player 2';
+            playerTwoName.innerText = player2 && player2.name ? player2.name : 'Player 2';
         }
 
         if (playerTimers) {
@@ -182,6 +182,13 @@ const GameRenderer = {
                 currentTurnPlayerId === localOnlinePlayerId;
         }
 
+        if (window.LocalAiContext && window.LocalAiContext.enabled) {
+            const humanPlayerId = Number(window.LocalAiContext.humanPlayerId);
+            return !window.LocalAiContext.aiBusy &&
+                ownerId === humanPlayerId &&
+                currentTurnPlayerId === humanPlayerId;
+        }
+
         return ownerId === currentTurnPlayerId;
     },
 
@@ -209,6 +216,20 @@ const GameRenderer = {
         }
     },
 
+    syncBoardOrientation: function(currentPlayerId = null) {
+        const boardContainer = document.getElementById('board-container');
+        if (!boardContainer) return;
+
+        let shouldUsePlayerOneView = false;
+        if (this.roomId) {
+            shouldUsePlayerOneView = Number(this.playerOnlineId) === 1;
+        } else {
+            shouldUsePlayerOneView = Number(currentPlayerId) === 1;
+        }
+
+        boardContainer.classList.toggle('player-one', shouldUsePlayerOneView);
+    },
+
     positionInfoIconForGame: function() {
         try {
             const infoIcon = document.getElementById('btn-settings');
@@ -216,36 +237,38 @@ const GameRenderer = {
             const gameWindow = document.getElementById('game-window');
             if (!infoIcon || !chatIcon || !gameWindow || !this.roomId) return;
 
-            if (infoIcon.parentElement !== gameWindow) {
-                gameWindow.appendChild(infoIcon);
-            }
-            if (chatIcon.parentElement !== gameWindow) {
-                gameWindow.appendChild(chatIcon);
-            }
+            if (infoIcon.parentElement !== gameWindow) gameWindow.appendChild(infoIcon);
+            if (chatIcon.parentElement !== gameWindow) gameWindow.appendChild(chatIcon);
 
             const localPlayerId = Number(this.playerOnlineId);
-            const infoSideClass = localPlayerId === 1 ? 'opponent-right' : 'opponent-left';
-            const chatSideClass = localPlayerId === 1 ? 'opponent-left' : 'opponent-right';
-            const settingsPanel = document.getElementById('settings-screen');
-            const chatPanel = document.getElementById('chat-hub');
+            const isPlayerOne = localPlayerId === 1;
 
-            infoIcon.classList.remove('hidden', 'opponent-left', 'opponent-right');
-            infoIcon.classList.add('in-game-info', infoSideClass);
+            const infoSideClass = isPlayerOne ? 'opponent-right' : 'opponent-left';
+            const chatSideClass = isPlayerOne ? 'opponent-left' : 'opponent-right';
+
+            infoIcon.classList.remove('hidden', 'opponent-left', 'opponent-right', 'in-game-info');
+            infoIcon.classList.add('settings-icon', 'in-game-info', infoSideClass);
             infoIcon.setAttribute('aria-label', 'Toggle tactical protocols');
             infoIcon.setAttribute('title', 'Tactical Protocols');
 
-            chatIcon.classList.remove('hidden', 'opponent-left', 'opponent-right');
-            chatIcon.classList.add('in-game-chat', chatSideClass);
+            chatIcon.classList.remove('hidden', 'opponent-left', 'opponent-right', 'in-game-chat');
+            chatIcon.classList.add('chat-icone', 'in-game-chat', chatSideClass);
             chatIcon.setAttribute('aria-label', 'Toggle tactical comms');
             chatIcon.setAttribute('title', 'Tactical Comms');
 
+            const settingsPanel = document.getElementById('settings-screen');
             if (settingsPanel) {
                 settingsPanel.classList.remove('info-panel-opponent-left', 'info-panel-opponent-right');
                 settingsPanel.classList.add(`info-panel-${infoSideClass}`);
             }
+
+            const chatPanel = document.getElementById('chat-hub');
             if (chatPanel) {
                 chatPanel.classList.remove('chat-panel-opponent-left', 'chat-panel-opponent-right');
                 chatPanel.classList.add(`chat-panel-${chatSideClass}`);
+            }
+            if (window.ChatHub && typeof window.ChatHub.bindControls === 'function') {
+                window.ChatHub.bindControls();
             }
         } catch (error) {
             console.error('[TACTICAL HUD] Failed to position in-game HUD icons:', error);
@@ -274,14 +297,17 @@ const GameRenderer = {
                 menuContent.appendChild(infoIcon);
                 menuContent.appendChild(chatIcon);
             }
+            if (window.ChatHub && typeof window.ChatHub.bindControls === 'function') {
+                window.ChatHub.bindControls();
+            }
         } catch (error) {
             console.error('[TACTICAL HUD] Failed to reset HUD icon placement:', error);
         }
     },
 
     getMatchResultKind: function(winner) {
-        const winnerName = winner?.name || winner?.username || '';
-        const winnerId = Number(winner?.id);
+        const winnerName = winner ? (winner.name || winner.username || '') : '';
+        const winnerId = Number(winner ? winner.id : null);
         const localPlayerId = Number(this.playerOnlineId);
 
         if (this.roomId && Number.isFinite(localPlayerId) && Number.isFinite(winnerId)) {
@@ -328,7 +354,7 @@ const GameRenderer = {
         const playAgainButton = document.getElementById('btn-play-again');
         if (!modal || !title || !message || !button || !playAgainButton) return;
 
-        const winnerName = winner?.name || winner?.username || 'Unknown Pilot';
+        const winnerName = winner ? (winner.name || winner.username || 'Unknown Pilot') : 'Unknown Pilot';
         const resultKind = this.getMatchResultKind(winner);
 
         modal.classList.remove('match-result-victory', 'match-result-defeat');
@@ -347,6 +373,14 @@ const GameRenderer = {
         };
 
         playAgainButton.onclick = async () => {
+            if (window.LocalAiContext && window.LocalAiContext.enabled && typeof window.startLocalAiMatch === 'function') {
+                const started = await window.startLocalAiMatch();
+                if (started) {
+                    modal.classList.add('hidden');
+                }
+                return;
+            }
+
             const newGameState = await API.send('createGame');
             if (newGameState) {
                 GameRenderer.render(newGameState);
@@ -398,8 +432,166 @@ const GameRenderer = {
         }, 1000);
     },
 
+    applyAiAction: async function(aiAction) {
+        const gameState = this.latestLocalGameState;
+        if (!aiAction || !gameState) return null;
+
+        if (aiAction.action === 'ROTATE') {
+            let piece = null;
+            if (Number(aiAction.cell) >= 0) {
+                piece = getBoardPieceAtSpecCell(gameState, aiAction.cell);
+            } else {
+                piece = getNestedValue(gameState, ['game', 'pieces'], []).find((candidate) =>
+                    candidate.ownerId === Number(window.LocalAiContext ? window.LocalAiContext.aiPlayerId || 2 : 2) &&
+                    candidate.type === 'Pyramid' &&
+                    candidate.onBoard === false
+                ) || null;
+            }
+
+            if (!piece) return null;
+
+            const result = await API.send('makeMoove', {
+                gameId: this.idOfMyGame,
+                piece: piece.id,
+                moove: aiAction.result === 'CLOCKWISE' ? 'ROTATE_RIGHT' : 'ROTATE_LEFT',
+            });
+
+            this.latestLocalGameState = cloneStateSnapshot(unwrapGameState(result));
+            return result;
+        }
+
+        if (aiAction.action === 'MOVE') {
+            const piece = getBoardPieceAtSpecCell(gameState, aiAction.cell);
+            if (!piece) return null;
+
+            const destination = specToEngineCell(aiAction.result);
+            const origin = specToEngineCell(aiAction.cell);
+            const dx = destination.x - origin.x;
+            const dy = destination.y - origin.y;
+            let command = null;
+
+            if (dx === 0 && dy === -1) command = 'UP';
+            else if (dx === 0 && dy === 1) command = 'DOWN';
+            else if (dx === -1 && dy === 0) command = 'LEFT';
+            else if (dx === 1 && dy === 0) command = 'RIGHT';
+
+            if (!command) return null;
+
+            const result = await API.send('makeMoove', {
+                gameId: this.idOfMyGame,
+                piece: piece.id,
+                moove: command,
+            });
+
+            this.latestLocalGameState = cloneStateSnapshot(unwrapGameState(result));
+            return result;
+        }
+
+        if (aiAction.action === 'EXCHANGE') {
+            const targetPiece = getBoardPieceAtSpecCell(gameState, aiAction.result);
+            if (!targetPiece) return null;
+
+            const result = await API.send('makeMoove', {
+                gameId: this.idOfMyGame,
+                piece: targetPiece.id,
+                moove: 'SWAP_WITH_SCARAB',
+            });
+
+            this.latestLocalGameState = cloneStateSnapshot(unwrapGameState(result));
+            return result;
+        }
+
+        if (aiAction.action === 'PLACE') {
+            let currentState = gameState;
+            let reservePiece = getNestedValue(currentState, ['game', 'pieces'], []).find((candidate) =>
+                candidate.ownerId === Number(window.LocalAiContext ? window.LocalAiContext.aiPlayerId || 2 : 2) &&
+                candidate.type === 'Pyramid' &&
+                candidate.onBoard === false
+            ) || null;
+
+            if (!reservePiece) return null;
+
+            const targetOrientation = decodeSpecOrientation(aiAction.result ? aiAction.result.orientation : null);
+            let guard = 0;
+            while (reservePiece.orientation !== targetOrientation && guard < 4) {
+                const rotationResult = await API.send('makeMoove', {
+                    gameId: this.idOfMyGame,
+                    piece: reservePiece.id,
+                    moove: 'ROTATE_RIGHT',
+                });
+
+                currentState = unwrapGameState(rotationResult);
+                this.latestLocalGameState = cloneStateSnapshot(currentState);
+                reservePiece = getPieceById(currentState, reservePiece.id);
+                guard += 1;
+            }
+
+            const destination = specToEngineCell(aiAction.result ? aiAction.result.destination : null);
+            const result = await API.send('makeMoove', {
+                gameId: this.idOfMyGame,
+                piece: reservePiece.id,
+                moove: 'PUT',
+                x: destination.x,
+                y: destination.y,
+            });
+
+            this.latestLocalGameState = cloneStateSnapshot(unwrapGameState(result));
+            return result;
+        }
+
+        return null;
+    },
+
+    maybePlayAi: async function(opponentAction) {
+        if (!window.LocalAiContext || !window.LocalAiContext.enabled || this.roomId || window.LocalAiContext.aiBusy) {
+            return;
+        }
+
+        const currentState = this.latestLocalGameState;
+        if (!currentState || currentState.end || currentState.winner) {
+            return;
+        }
+
+        if (Number(currentState.currentPlayer ? currentState.currentPlayer.id : null) !== Number(window.LocalAiContext.aiPlayerId)) {
+            return;
+        }
+
+        window.LocalAiContext.aiBusy = true;
+        try {
+            const aiAction = await API.sendTo('ai', 'nextMove', {
+                opponentAction: opponentAction ? JSON.stringify(opponentAction) : 'null',
+            });
+
+            if (!aiAction || aiAction.error) {
+                return;
+            }
+
+            const moveResult = await this.applyAiAction(aiAction);
+            if (!moveResult) {
+                return;
+            }
+
+            this.render(moveResult);
+            await delay(450);
+
+            const endTurnResult = await API.send('endTurn', {
+                gameId: this.idOfMyGame,
+            });
+
+            if (endTurnResult) {
+                this.selectedReservePiece = null;
+                this.selectedReservePieceRepresentation = null;
+                this.selected = null;
+                this.render(endTurnResult);
+            }
+        } finally {
+            window.LocalAiContext.aiBusy = false;
+        }
+    },
+
     render: function(data,rId=null) {
         let gameState = data.gameState ? data.gameState : data;
+        this.latestLocalGameState = cloneStateSnapshot(gameState);
         if(rId){this.roomId= rId 
             console.log("je suis une game online avec pour room id :",this.roomId);
             //new event cause need roomId to disconect on the click best solution for now but the real probleme is deeper in our architecture 
@@ -428,29 +620,18 @@ const GameRenderer = {
 
         if (!gameState || !gameState.game) return;
 
-
-        //put the good class at the beginning of the game to avoid bug of render on the first turn
-        if(gameState.turnNumber == 0 || gameState.turnNumber == 1){
-            if(this.roomId){
-                if(this.playerOnlineId == 1){
-                    document.getElementById('board-container').classList.add('player-one');
-                }else{
-                    document.getElementById('board-container').classList.remove('player-one');
-                }
-            }
-            else{
-                if(this.currentPlayerId == 1){
-                    console.log("je suis le player 1");
-                    document.getElementById('board-container').classList.add('player-one');
-                }else{
-                    document.getElementById('board-container').classList.remove('player-one');
-                    console.log("je suis le player 2");
-                }
-            }
-        }
-
         // update player id
         this.currentPlayerId = gameState.currentPlayer.id;
+        this.syncBoardOrientation(this.currentPlayerId);
+        if (
+            window.LocalAiContext &&
+            window.LocalAiContext.enabled &&
+            !this.roomId &&
+            Number(gameState.currentPlayer ? gameState.currentPlayer.id : null) === Number(window.LocalAiContext.humanPlayerId) &&
+            !end
+        ) {
+            window.LocalAiContext.turnStartState = cloneStateSnapshot(gameState);
+        }
         if (this.roomId) {
             this.positionInfoIconForGame();
         } else {
@@ -576,20 +757,6 @@ const GameRenderer = {
                     }     
                 }
             },500);
-            if(this.roomId){
-            if(this.currentPlayerId == 2){
-                document.getElementById('board-container').classList.add('player-two');
-            }
-        }
-        else{
-            if(this.currentPlayerId == 1){
-                console.log("je suis le player 1");
-                document.getElementById('board-container').classList.add('player-one');
-            }else{
-                document.getElementById('board-container').classList.remove('player-one');
-                console.log("je suis le player 2");
-            }
-        }
         }
         this.updateTurnDisplay({
             currentPlayer: gameState.currentPlayer,
@@ -766,21 +933,43 @@ const GameRenderer = {
         btnEnd.className = "starketh-btn btn-fire";
         btnEnd.onclick = async () => {
             if(this.roomId){
-                    SocketClient.endTurn(
-                        this.roomId,
-                    );
-                }else{
+                SocketClient.endTurn(
+                    this.roomId,
+                );
+                return;
+            }
+
+            const humanAction = window.LocalAiContext && window.LocalAiContext.enabled
+                ? (
+                    inferOpponentAction(
+                        window.LocalAiContext.turnStartState,
+                        this.latestLocalGameState,
+                        Number(window.LocalAiContext.humanPlayerId)
+                    ) ||
+                    buildActionFromLastMove(
+                        this.latestLocalGameState,
+                        Number(window.LocalAiContext.humanPlayerId)
+                    )
+                )
+                : null;
+
             const result = await API.send('endTurn', {
                 gameId: this.idOfMyGame,
             });
-            if (result) 
-                this.selectedReservePiece = null ;
-                this.selectedReservePieceRepresentation = null ;
-                this.selected = null
-                this.render(result);
+
+            if (!result || result.error) {
+                return;
+            }
+
+            this.selectedReservePiece = null;
+            this.selectedReservePieceRepresentation = null;
+            this.selected = null;
+            this.render(result);
+
+            if (window.LocalAiContext && window.LocalAiContext.enabled && humanAction) {
+                await this.maybePlayAi(humanAction);
+            }
         };
-    }
-    
 
         let btnUndo = document.getElementById('btn-undo');
         if (!btnUndo) {
@@ -1036,3 +1225,5 @@ const GameRenderer = {
     
 
 };
+
+window.GameRenderer = GameRenderer;

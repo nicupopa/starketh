@@ -1,0 +1,117 @@
+﻿.hidden {
+    display: none !important;
+}
+
+.side-panel {
+    position: fixed;
+    top: 0;
+    right: -100vw;
+    width: min(450px, 100vw);
+    height: 100vh;
+
+    background-color: rgba(0, 0, 0, 0.95);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+
+    border-left: 2px solid #FFE81F;
+    color: white;
+    box-shadow: -10px 0 30px rgba(0, 0, 0, 0.9);
+    transition: right 0.3s ease-in-out;
+
+    z-index: 2000;
+
+    padding: 80px 40px 20px 40px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+}
+
+.side-panel.open {
+    right: 0;
+}
+
+.panel-title {
+    margin-top: 0;
+    font-family: "Impact", sans-serif;
+    color: #FFE81F;
+    border-bottom: 1px solid rgba(255, 232, 31, 0.3);
+    padding-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px rgba(255, 232, 31, 0.4);
+}
+
+.close-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: transparent;
+    border: none;
+    color: #FFE81F;
+    font-size: 32px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.close-btn:hover {
+    color: white;
+    text-shadow: 0 0 15px white;
+    transform: scale(1.2);
+}
+
+
+/* Source: style.css lines 2224-2276 */
+.drawer-panel-title {
+    margin-bottom: 16px;
+}
+
+.drawer-profile-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.drawer-profile-pic {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    font-size: 24px;
+}
+
+.drawer-profile-copy {
+    min-width: 0;
+}
+
+.drawer-username {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: "Impact", sans-serif;
+    font-size: 28px;
+    letter-spacing: 1px;
+    color: #FFE81F;
+    text-transform: uppercase;
+    text-shadow: 0 0 8px rgba(255, 232, 31, 0.3);
+    word-break: break-word;
+}
+
+.drawer-rank {
+    margin-top: 6px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 12px;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: #00e5ff;
+    text-shadow: 0 0 4px rgba(0, 229, 255, 0.35);
+}
+
+.drawer-divider {
+    width: 100%;
+    height: 1px;
+    margin: 0 0 18px 0;
+    background: linear-gradient(90deg, rgba(255, 232, 31, 0.45), rgba(0, 229, 255, 0.15), rgba(255, 232, 31, 0));
+}
+
+

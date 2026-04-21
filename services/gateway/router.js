@@ -6,6 +6,7 @@ const ENGINE_URL = process.env.ENGINE_URL || "http://engine:8002";
 const FILES_URL = process.env.FILES_URL || "http://files:8001";
 const AUTH_URL = process.env.AUTH_URL || "http://authentification:8003";
 const SOCIAL_URL = process.env.SOCIAL_URL || "http://social:8005";
+const AI_URL = process.env.AI_URL || "http://ai:8004";
 
 async function handleRequest(req, res, proxy) {
     const parsedUrl = url.parse(req.url, true);
@@ -33,6 +34,10 @@ async function handleRequest(req, res, proxy) {
                 req.url = req.url.replace('/api/social', '');
                 proxy.web(req, res, { target: SOCIAL_URL });
             });
+        }
+        else if (splitPath[2] === "ai") {
+            req.url = req.url.replace('/api/ai', '');
+            proxy.web(req, res, { target: AI_URL });
         }
         
         else {

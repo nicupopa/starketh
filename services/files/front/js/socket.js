@@ -3,7 +3,13 @@ let socketChat = null;
 let socketSocial = null;
 let socketNotification = null;
 let notificationUsername = null;
-const baseUrl = "http://localhost:8000/";
+
+function getSocketUrl(namespace) {
+    return window.StarkethRuntime && typeof window.StarkethRuntime.socketUrl === 'function'
+        ? window.StarkethRuntime.socketUrl(namespace)
+        : namespace;
+}
+
 const engineEventListeners = {
     matchFound: [],
     moveDone: [],
@@ -60,7 +66,7 @@ function emitToEngineWhenConnected(eventName, ...args) {
 }
 
 function connectEngine() {
-    const url = baseUrl + "engine";
+    const url = getSocketUrl('/engine');
     console.log("socket url :", url);
     if (socketEngine) return;
     socketEngine = io(url, {
@@ -84,7 +90,7 @@ function disconnectEngine() {
 }
 
 function connectSocial() {
-    const url = baseUrl + "/social";
+    const url = getSocketUrl('/social');
     console.log("socket url :", url);
     if (socketSocial) return;
     socketSocial = io(url, {
@@ -98,7 +104,7 @@ function connectSocial() {
 function connectBackground() {
     if (socketSocial) return;
 
-    socketSocial = io(baseUrl + "/social", { reconnection: false });
+    socketSocial = io(getSocketUrl('/social'), { reconnection: false });
     console.log("Background socket connecting to Gateway...");
 
     socketSocial.on("connect", () => {
@@ -203,7 +209,7 @@ function onMatchAbandoned(cb) {
 }
 
 function connectChat() {
-    const url = baseUrl + "globalChat";
+    const url = getSocketUrl('/globalChat');
     console.log("socket url :", url);
     if (socketChat) return;
 
@@ -300,7 +306,7 @@ function disconnectFromPrivateChat() {
 }
 
 function connectNotification(username) {
-    const url = baseUrl + "notification";
+    const url = getSocketUrl('/notification');
     if (username) {
         notificationUsername = username;
     }
