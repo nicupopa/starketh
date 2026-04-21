@@ -63,6 +63,10 @@
             .join('');
     }
 
+    function isNativeAchievementLayout() {
+        return !!(document.body && document.body.classList.contains('is-native'));
+    }
+
     function ensureTooltip() {
         let tooltip = getElement(tooltipId);
         if (tooltip) return tooltip;
@@ -180,6 +184,7 @@
         const unlocked = isAchievementUnlocked(achievement.id);
         const titleReward = getTitleReward(achievement.id);
         const isEquippedTitle = !!(titleReward && window.currentTitleId === titleReward.id);
+        const nativeLayout = isNativeAchievementLayout();
         const item = document.createElement('div');
         item.className = `achievement-card ${unlocked ? 'unlocked' : 'locked'}`;
         item.tabIndex = 0;
@@ -188,10 +193,20 @@
         const iconSlot = document.createElement('div');
         iconSlot.className = `achievement-icon-slot ${unlocked ? 'achievement-icon-slot--unlocked' : 'achievement-icon-slot--locked'}`;
 
-        const initials = document.createElement('span');
-        initials.className = 'achievement-icon-text';
-        initials.textContent = getInitials(achievement.name);
-        iconSlot.appendChild(initials);
+        if (nativeLayout && titleReward && window.TitleUI && typeof window.TitleUI.createBadge === 'function') {
+            const iconBadge = window.TitleUI.createBadge(titleReward.id, 'title-badge--achievement-icon');
+            if (iconBadge) iconSlot.appendChild(iconBadge);
+        } else if (nativeLayout) {
+            const fallbackIcon = document.createElement('span');
+            fallbackIcon.className = 'achievement-generic-icon';
+            fallbackIcon.setAttribute('aria-hidden', 'true');
+            iconSlot.appendChild(fallbackIcon);
+        } else {
+            const initials = document.createElement('span');
+            initials.className = 'achievement-icon-text';
+            initials.textContent = getInitials(achievement.name);
+            iconSlot.appendChild(initials);
+        }
 
         if (!unlocked) {
             const lockBadge = document.createElement('span');
@@ -223,13 +238,26 @@
             const titleRewardRow = document.createElement('div');
             titleRewardRow.className = 'achievement-title-reward';
 
-            const rewardBadge = window.TitleUI.createBadge(titleReward.id, 'title-badge--achievement');
-            if (rewardBadge) titleRewardRow.appendChild(rewardBadge);
+            if (!nativeLayout && window.TitleUI && typeof window.TitleUI.createBadge === 'function') {
+                const rewardBadge = window.TitleUI.createBadge(titleReward.id, 'title-badge--achievement');
+                if (rewardBadge) titleRewardRow.appendChild(rewardBadge);
+            }
 
             const equipButton = document.createElement('button');
             equipButton.type = 'button';
             equipButton.className = 'achievement-equip-btn';
-            equipButton.textContent = isEquippedTitle ? 'EQUIPPED' : 'EQUIP';
+            if (isEquippedTitle && nativeLayout) {
+                const checkmarkIcon = document.createElement('span');
+                checkmarkIcon.className = 'achievement-equipped-checkmark';
+                checkmarkIcon.setAttribute('aria-hidden', 'true');
+                equipButton.appendChild(checkmarkIcon);
+                equipButton.setAttribute('aria-label', `Equipped title: ${titleReward.name}`);
+                equipButton.setAttribute('title', 'Equipped');
+            } else {
+                equipButton.textContent = isEquippedTitle ? 'EQUIPPED' : 'EQUIP';
+                equipButton.setAttribute('aria-label', isEquippedTitle ? `Equipped title: ${titleReward.name}` : `Equip title: ${titleReward.name}`);
+                equipButton.setAttribute('title', isEquippedTitle ? 'Equipped' : 'Equip title');
+            }
             equipButton.disabled = isEquippedTitle;
             equipButton.classList.toggle('is-equipped', isEquippedTitle);
             equipButton.addEventListener('click', (event) => {
