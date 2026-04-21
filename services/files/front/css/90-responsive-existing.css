@@ -166,6 +166,49 @@
     }
 }
 
+@media (max-width: 900px) {
+    #reserve-left,
+    #reserve-right,
+    #reserve-left .ship-image,
+    #reserve-right .ship-image {
+        display: none !important;
+    }
+
+    .mobile-reserve-controls {
+        display: block;
+        position: fixed;
+        top: 50%;
+        right: 8px;
+        z-index: 1900;
+        width: auto;
+        transform: translateY(-50%);
+    }
+
+    .btn-mobile-reserve {
+        width: 42px;
+        min-width: 42px;
+        height: 124px;
+        min-height: 124px;
+        padding: 8px 4px;
+        writing-mode: vertical-rl;
+        text-orientation: mixed;
+    }
+
+    .mobile-reserve-menu {
+        position: absolute;
+        top: 50%;
+        right: calc(100% + 8px);
+        width: 178px;
+        margin-top: 0;
+        grid-template-columns: 1fr;
+        transform: translateY(-50%);
+    }
+
+    .mobile-reserve-tile {
+        min-height: 58px;
+    }
+}
+
 /* Source: game.css lines 661-715 */
 @media (max-width: 720px) {
     .game-header {
@@ -220,6 +263,59 @@
 
     .hologram-emote {
         font-size: 3.25rem;
+    }
+
+    #board-container {
+        grid-template-columns: repeat(10, min(8.4vw, 38px));
+        grid-template-rows: repeat(10, min(8.4vw, 38px));
+        gap: 2px;
+        padding: 8px;
+        margin-bottom: 0;
+    }
+
+    .case {
+        width: min(8.4vw, 38px);
+        height: min(8.4vw, 38px);
+    }
+
+    .piece {
+        width: min(6.5vw, 30px);
+        height: min(6.5vw, 30px);
+    }
+
+}
+
+@media (max-width: 420px) {
+    .mobile-reserve-controls {
+        right: 6px;
+    }
+
+    .mobile-reserve-menu {
+        width: 164px;
+        gap: 8px;
+        padding: 8px;
+    }
+
+    .mobile-reserve-tile {
+        grid-template-columns: 30px minmax(0, 1fr) auto;
+        min-height: 64px;
+        padding: 7px;
+        gap: 6px;
+    }
+
+    .mobile-reserve-piece {
+        width: 28px;
+        height: 28px;
+    }
+
+    .mobile-reserve-label {
+        font-size: 10px;
+    }
+
+    .mobile-reserve-count {
+        min-width: 25px;
+        height: 25px;
+        font-size: 14px;
     }
 }
 

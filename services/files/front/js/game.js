@@ -168,6 +168,85 @@ const GameRenderer = {
         document.querySelectorAll('.selected-piece').forEach((piece) => piece.classList.remove('selected-piece'));
     },
 
+    toggleMobileReserveMenu: function() {
+        const controls = document.getElementById('mobile-reserve-controls');
+        const toggleButton = document.getElementById('btn-mobile-reserve');
+        const menu = document.getElementById('mobile-reserve-menu');
+        if (!controls || !toggleButton || !menu) return;
+
+        const isOpen = controls.classList.toggle('is-open');
+        toggleButton.setAttribute('aria-expanded', String(isOpen));
+        menu.setAttribute('aria-hidden', String(!isOpen));
+    },
+
+    closeMobileReserveMenu: function() {
+        const controls = document.getElementById('mobile-reserve-controls');
+        const toggleButton = document.getElementById('btn-mobile-reserve');
+        const menu = document.getElementById('mobile-reserve-menu');
+        if (!controls || !toggleButton || !menu) return;
+
+        controls.classList.remove('is-open');
+        toggleButton.setAttribute('aria-expanded', 'false');
+        menu.setAttribute('aria-hidden', 'true');
+    },
+
+    selectMobileReservePiece: function(reservePieces, ownerId, tileElement) {
+        if (!Array.isArray(reservePieces) || reservePieces.length === 0 || !tileElement) return;
+        if (!this.canSelectPiece(ownerId)) return;
+
+        const reservePiece = reservePieces[0];
+        if (this.selectedReservePiece && this.selectedReservePiece.id == reservePiece.id) {
+            this.clearSelectionState();
+            this.closeMobileReserveMenu();
+            return;
+        }
+
+        if (this.selectedReservePieceRepresentation) {
+            this.selectedReservePieceRepresentation.classList.remove('selected-piece');
+        }
+
+        document.querySelectorAll('.case.selected').forEach((cell) => cell.classList.remove('selected'));
+        document.querySelectorAll('.selected-piece').forEach((piece) => piece.classList.remove('selected-piece'));
+
+        this.selected = null;
+        this.selectedReservePiece = reservePiece;
+        this.selectedReservePieceRepresentation = tileElement;
+        tileElement.classList.add('selected-piece');
+        this.closeMobileReserveMenu();
+    },
+
+    updateMobileReserveMenu: function(pieceOnReservePlayer1, pieceOnReservePlayer2) {
+        const controls = document.getElementById('mobile-reserve-controls');
+        const toggleButton = document.getElementById('btn-mobile-reserve');
+        const redTile = document.getElementById('mobile-reserve-red');
+        const blueTile = document.getElementById('mobile-reserve-blue');
+        const redCount = document.getElementById('mobile-reserve-red-count');
+        const blueCount = document.getElementById('mobile-reserve-blue-count');
+        if (!controls || !toggleButton || !redTile || !blueTile || !redCount || !blueCount) return;
+
+        const redReserve = Array.isArray(pieceOnReservePlayer1) ? pieceOnReservePlayer1.filter((piece) => piece.type === 'Pyramid') : [];
+        const blueReserve = Array.isArray(pieceOnReservePlayer2) ? pieceOnReservePlayer2.filter((piece) => piece.type === 'Pyramid') : [];
+
+        redCount.innerText = String(redReserve.length);
+        blueCount.innerText = String(blueReserve.length);
+
+        redTile.disabled = redReserve.length === 0 || !this.canSelectPiece(1);
+        blueTile.disabled = blueReserve.length === 0 || !this.canSelectPiece(2);
+
+        redTile.classList.toggle('selected-piece', !!(this.selectedReservePiece && redReserve.some((piece) => piece.id == this.selectedReservePiece.id)));
+        blueTile.classList.toggle('selected-piece', !!(this.selectedReservePiece && blueReserve.some((piece) => piece.id == this.selectedReservePiece.id)));
+
+        if (redTile.classList.contains('selected-piece')) {
+            this.selectedReservePieceRepresentation = redTile;
+        } else if (blueTile.classList.contains('selected-piece')) {
+            this.selectedReservePieceRepresentation = blueTile;
+        }
+
+        toggleButton.onclick = () => this.toggleMobileReserveMenu();
+        redTile.onclick = () => this.selectMobileReservePiece(redReserve, 1, redTile);
+        blueTile.onclick = () => this.selectMobileReservePiece(blueReserve, 2, blueTile);
+    },
+
     canSelectPiece: function(pieceOwner) {
         const ownerId = Number(pieceOwner);
         if (!Number.isFinite(ownerId)) return false;
@@ -908,6 +987,8 @@ const GameRenderer = {
             }
 
         }
+
+        this.updateMobileReserveMenu(pieceOnReservePlayer1, pieceOnReservePlayer2);
 
         //this.selectedReservePiece = null;
         this.selected = null;
