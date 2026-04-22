@@ -13,11 +13,7 @@ function openAddFriendPanel() {
     searchContainer.setAttribute('aria-hidden', 'false');
 
     if (friendsPanel && isNativeSocialLayout()) {
-        friendsPanel.classList.add('add-friend-open');
-        const input = document.getElementById('input-friend-search');
-        if (input) {
-            window.setTimeout(() => input.focus(), 50);
-        }
+        showNativeFriendsSearch();
     }
 }
 
@@ -35,6 +31,22 @@ function closeAddFriendPanel() {
     }
 }
 
+function showNativeFriendsSearch() {
+    if (!isNativeSocialLayout()) return;
+
+    const friendsPanel = document.getElementById('friends-panel');
+    const searchContainer = document.getElementById('friend-search-container');
+
+    if (friendsPanel) {
+        friendsPanel.classList.remove('add-friend-open');
+    }
+
+    if (searchContainer) {
+        searchContainer.classList.remove('hidden');
+        searchContainer.setAttribute('aria-hidden', 'false');
+    }
+}
+
 function bindSocialPanelControls() {
     addListener('btn-open-friends', function () {
         const achievementsPanel = document.getElementById('achievements-panel');
@@ -44,6 +56,7 @@ function bindSocialPanelControls() {
         closeAddFriendPanel();
         document.getElementById('friends-panel').classList.add('open');
         document.getElementById('side-menu').classList.remove('open');
+        showNativeFriendsSearch();
         if (window.currentAccessToken) loadSocialData();
     });
 
@@ -62,7 +75,7 @@ function bindSocialPanelControls() {
         const searchContainer = document.getElementById('friend-search-container');
         if (!searchContainer) return;
         if (isNativeSocialLayout()) {
-            openAddFriendPanel();
+            showNativeFriendsSearch();
             return;
         }
 
@@ -352,7 +365,8 @@ window.SocialUI = {
     loadPendingRequests: loadPendingRequests,
     updateFriendStatus: updateFriendStatus,
     openAddFriendPanel: openAddFriendPanel,
-    closeAddFriendPanel: closeAddFriendPanel
+    closeAddFriendPanel: closeAddFriendPanel,
+    showNativeFriendsSearch: showNativeFriendsSearch
 };
 window.initSocialUI = initSocialUI;
 window.loadSocialData = loadSocialData;
@@ -362,4 +376,5 @@ window.updateFriendStatus = updateFriendStatus;
 window.removeFriendUI = removeFriendUI;
 window.openAddFriendPanel = openAddFriendPanel;
 window.closeAddFriendPanel = closeAddFriendPanel;
+window.showNativeFriendsSearch = showNativeFriendsSearch;
 bindSocialPanelControls();
