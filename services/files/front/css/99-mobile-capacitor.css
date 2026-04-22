@@ -1726,6 +1726,11 @@ html.is-native body {
     background-color: #090a0f;
 }
 
+body.is-native {
+    --starketh-bottom-nav-height: 88px;
+    --starketh-bottom-nav-lift: 6px;
+}
+
 body.is-native #space-bg {
     z-index: 0;
     background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
@@ -1733,9 +1738,11 @@ body.is-native #space-bg {
 }
 
 body.is-native #mobile-bottom-nav {
-    bottom: 0;
-    min-height: calc(88px + env(safe-area-inset-bottom, 0px));
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+    bottom: var(--starketh-bottom-nav-lift);
+    height: var(--starketh-bottom-nav-height);
+    min-height: var(--starketh-bottom-nav-height);
+    padding: 8px calc(16px + env(safe-area-inset-right, 0px)) 0 calc(16px + env(safe-area-inset-left, 0px));
+    overflow: visible;
     background:
         linear-gradient(180deg, rgba(0, 14, 22, 0.9), rgba(0, 5, 10, 0.98)),
         radial-gradient(ellipse at bottom, rgba(27, 39, 53, 0.98), rgba(9, 10, 15, 0.98)) !important;
@@ -1745,6 +1752,33 @@ body.is-native #mobile-bottom-nav::before {
     background:
         linear-gradient(180deg, rgba(0, 14, 22, 0.9), rgba(0, 5, 10, 0.98)),
         radial-gradient(ellipse at bottom, rgba(27, 39, 53, 0.98), rgba(9, 10, 15, 0.98));
+}
+
+body.is-native #mobile-bottom-nav::after {
+    content: "";
+    position: absolute;
+    bottom: calc(0px - var(--starketh-bottom-nav-lift) - env(safe-area-inset-bottom, 0px));
+    left: 0;
+    z-index: 0;
+    width: 100%;
+    height: calc(var(--starketh-bottom-nav-lift) + env(safe-area-inset-bottom, 0px));
+    background:
+        linear-gradient(180deg, rgba(0, 14, 22, 0.9), rgba(0, 5, 10, 0.98)),
+        radial-gradient(ellipse at bottom, rgba(27, 39, 53, 0.98), rgba(9, 10, 15, 0.98));
+    pointer-events: none;
+}
+
+body.is-native .settings-icon,
+body.is-native #game-window .settings-icon.in-game-info {
+    bottom: calc(var(--starketh-bottom-nav-height) + var(--starketh-bottom-nav-lift) + 18px) !important;
+}
+
+body.is-native #mobile-bottom-nav .mobile-bottom-nav-button {
+    transform: translateY(-7px);
+}
+
+body.is-native #mobile-bottom-nav .mobile-bottom-nav-button:active {
+    transform: translateY(-5px);
 }
 
 body.is-native #settings-screen {
@@ -1791,6 +1825,23 @@ body.is-native #chat-hub .mobile-overlay-close {
 body.is-native.chat-keyboard-open #mobile-bottom-nav {
     display: none !important;
     pointer-events: none;
+}
+
+body.is-native.local-selection-open #mobile-bottom-nav {
+    display: none !important;
+    pointer-events: none;
+}
+
+body.is-native.local-selection-open #side-menu,
+body.is-native.local-selection-open #friends-panel,
+body.is-native.local-selection-open #statistics-panel,
+body.is-native.local-selection-open #leaderboard-panel,
+body.is-native.local-selection-open #achievements-panel,
+body.is-native.local-selection-open #chat-hub,
+body.is-native.local-selection-open #settings-screen {
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
 }
 
 body.is-native #friends-panel:not(.add-friend-open) > #friend-search-container {
@@ -1986,4 +2037,803 @@ body.is-native #side-menu #btn-logout.drawer-logout-btn {
     text-align: center;
     line-height: 1.2;
     transform: translateX(-50%);
+}
+
+/* Native bottom action clearance: keep Friends/Add Friend and Profile/Logout above the dock. */
+body.is-native #friends-panel {
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px));
+}
+
+body.is-native #friends-panel > #btn-toggle-search {
+    bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+}
+
+body.is-native #friends-panel > #pending-requests-section {
+    bottom: calc(168px + env(safe-area-inset-bottom, 0px));
+}
+
+body.is-native #friends-panel > #friends-list-container {
+    max-height: calc(100vh - 270px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    max-height: calc(100dvh - 270px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(170px + env(safe-area-inset-bottom, 0px));
+}
+
+body.is-native #side-menu #btn-logout.drawer-logout-btn {
+    bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Native menu revision: header back buttons, inline friends search, and profile alignment. */
+body.is-native #statistics-panel > #btn-back-statistics,
+body.is-native #achievements-panel > #btn-back-achievements {
+    position: absolute;
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    left: calc(10px + env(safe-area-inset-left, 0px)) !important;
+    z-index: 3300;
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    min-height: 48px;
+    margin: 0;
+    padding: 0;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    color: #FFE81F;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    font-size: 0;
+    line-height: 1;
+    transform: none;
+}
+
+body.is-native #statistics-panel > #btn-back-statistics::before,
+body.is-native #achievements-panel > #btn-back-achievements::before {
+    content: "<";
+    font-size: 32px;
+    font-weight: normal;
+    line-height: 1;
+}
+
+body.is-native #statistics-panel .panel-title,
+body.is-native #achievements-panel .panel-title {
+    left: calc(70px + env(safe-area-inset-left, 0px));
+    right: calc(70px + env(safe-area-inset-right, 0px));
+    height: 48px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+body.is-native #side-menu {
+    padding-top: calc(78px + env(safe-area-inset-top, 0px));
+}
+
+body.is-native #side-menu .drawer-panel-title {
+    position: absolute;
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    left: calc(20px + env(safe-area-inset-left, 0px));
+    right: calc(70px + env(safe-area-inset-right, 0px));
+    width: auto;
+    height: 48px;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    line-height: 1;
+    border-bottom: 0;
+}
+
+body.is-native #side-menu .drawer-profile-header {
+    margin-top: 0;
+}
+
+body.is-native #side-menu #btn-logout.drawer-logout-btn {
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+body.is-native #friends-panel {
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    padding-top: calc(84px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    align-content: stretch;
+    overflow: hidden;
+}
+
+body.is-native #friends-panel > #btn-toggle-search,
+body.is-native #friends-panel .add-friend-back-btn,
+body.is-native #friends-panel .add-friend-title {
+    display: none !important;
+}
+
+body.is-native #friends-panel > #friend-search-container,
+body.is-native #friends-panel:not(.add-friend-open) > #friend-search-container,
+body.is-native #friends-panel.add-friend-open > #friend-search-container,
+body.is-native #friends-panel > #friend-search-container.hidden {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    z-index: 1;
+    order: 2;
+    width: calc(100% - 40px);
+    height: auto;
+    min-height: 52px;
+    max-height: none;
+    margin: 0 20px 12px;
+    padding: 0;
+    display: flex !important;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 8px;
+    background: transparent;
+    border: 0;
+    overflow: visible;
+    box-sizing: border-box;
+}
+
+body.is-native #friends-panel #input-friend-search {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    min-height: 48px;
+    margin: 0;
+    padding: 0 14px;
+    font-size: 16px !important;
+    border-radius: 4px 0 0 4px;
+}
+
+body.is-native #friends-panel #btn-submit-search {
+    flex: 0 0 68px !important;
+    width: 68px !important;
+    min-width: 68px !important;
+    min-height: 48px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 0 4px 4px 0 !important;
+    font-size: 0 !important;
+}
+
+body.is-native #friends-panel #btn-submit-search::before {
+    content: "GO";
+    font-family: "Courier New", Courier, monospace;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 1.4px;
+}
+
+body.is-native #friends-panel #friend-search-results {
+    flex: 0 0 100%;
+    width: 100%;
+    max-height: 32vh;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+body.is-native #friends-panel > #pending-requests-section {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    z-index: 1;
+    order: 3;
+    width: calc(100% - 40px);
+    max-height: none;
+    margin: 0 20px 12px;
+    padding: 0;
+    overflow: visible;
+}
+
+body.is-native #friends-panel > #friends-list-container {
+    order: 4;
+    flex: 1 1 auto;
+    width: calc(100% - 40px);
+    height: auto;
+    max-height: none;
+    min-height: 0;
+    margin: 0 20px;
+    padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+body.is-native #statistics-panel .statistics-grid {
+    flex: 1 1 auto;
+    width: calc(100% - 32px);
+    height: calc(100vh - 190px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    height: calc(100dvh - 190px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    max-height: calc(100vh - 190px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    max-height: calc(100dvh - 190px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    margin-left: 16px;
+    margin-right: 16px;
+    padding: 0 0 calc(120px + env(safe-area-inset-bottom, 0px)) 0;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-gutter: stable;
+}
+
+body.is-native #statistics-panel .statistics-item {
+    width: 100%;
+    min-height: 108px;
+    height: auto;
+    margin: 0 0 8px;
+    padding: 15px;
+    box-sizing: border-box;
+    border-radius: 10px;
+}
+
+body.is-native #achievements-panel .achievements-panel-body {
+    width: calc(100% - 32px);
+    margin-left: 16px;
+    margin-right: 16px;
+}
+
+body.is-native #achievements-panel #achievements-list.achievements-list {
+    padding-right: 0;
+    gap: 8px;
+}
+
+body.is-native #achievements-panel .achievement-card {
+    margin-bottom: 8px;
+}
+
+/* Native dedicated chat view. Desktop keeps the original floating chat hub. */
+body.is-native #chat-hub {
+    --starketh-mobile-nav-height: calc(88px + env(safe-area-inset-bottom, 0px));
+    position: fixed;
+    top: 0;
+    right: auto;
+    bottom: auto;
+    left: 0;
+    z-index: 6200;
+    width: 100vw;
+    height: calc(100vh - var(--starketh-mobile-nav-height));
+    height: calc(100dvh - var(--starketh-mobile-nav-height));
+    min-width: 0;
+    min-height: 0;
+    max-width: 100vw;
+    max-height: calc(100vh - var(--starketh-mobile-nav-height));
+    max-height: calc(100dvh - var(--starketh-mobile-nav-height));
+    margin: 0;
+    padding-top: calc(12px + env(safe-area-inset-top, 0px));
+    padding-right: calc(12px + env(safe-area-inset-right, 0px));
+    padding-bottom: 10px;
+    padding-left: calc(12px + env(safe-area-inset-left, 0px));
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    background: #00050a !important;
+    background-color: #00050a !important;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+body.is-native #chat-hub.hidden {
+    display: none !important;
+}
+
+body.is-native #chat-hub.open {
+    display: flex;
+}
+
+body.is-native.chat-keyboard-open #chat-hub {
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+}
+
+body.is-native #chat-hub .mobile-overlay-close,
+body.is-native #chat-hub-tabs {
+    display: none !important;
+}
+
+body.is-native #mobile-chat-header {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    min-width: 0;
+    min-height: 52px;
+    margin: 0 0 8px;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: stretch;
+    gap: 8px;
+    box-sizing: border-box;
+}
+
+body.is-native #mobile-chat-global-tab {
+    flex: 0 0 auto;
+    min-width: 96px;
+    max-width: 128px;
+    min-height: 48px;
+    margin: 0;
+    padding: 0 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    overflow: hidden;
+    color: #FFE81F;
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            rgba(255, 255, 255, 0.045) 0,
+            rgba(255, 255, 255, 0.045) 1px,
+            transparent 1px,
+            transparent 5px
+        ),
+        rgba(0, 5, 10, 0.92);
+    border: 1px solid rgba(255, 232, 31, 0.72);
+    border-radius: 4px;
+    box-shadow: 0 0 12px rgba(255, 232, 31, 0.24), inset 0 0 10px rgba(255, 232, 31, 0.08);
+    font-family: "Impact", sans-serif;
+    font-size: 20px;
+    font-weight: normal;
+    letter-spacing: 1px;
+    line-height: 1;
+    text-align: center;
+    text-shadow: 0 0 10px rgba(255, 232, 31, 0.42);
+    white-space: nowrap;
+}
+
+body.is-native #mobile-chat-global-tab.active {
+    color: #ffffff;
+    border-color: #FFE81F;
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            rgba(255, 255, 255, 0.07) 0,
+            rgba(255, 255, 255, 0.07) 1px,
+            transparent 1px,
+            transparent 5px
+        ),
+        rgba(255, 232, 31, 0.16);
+}
+
+body.is-native #mobile-chat-add-friend {
+    flex: 0 0 52px;
+    width: 52px;
+    min-width: 52px;
+    min-height: 48px;
+    margin: 0;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    background: rgba(0, 5, 10, 0.72) !important;
+    color: #00e5ff !important;
+    border: 1px solid #00e5ff !important;
+    border-radius: 4px !important;
+    font-family: "Courier New", Courier, monospace !important;
+    font-size: 26px !important;
+    font-weight: bold !important;
+    line-height: 1 !important;
+    text-align: center !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0 !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+    box-shadow: 0 0 5px rgba(0, 229, 255, 0.2), inset 0 0 5px rgba(0, 229, 255, 0.1) !important;
+}
+
+body.is-native #mobile-chat-add-friend:hover,
+body.is-native #mobile-chat-add-friend:focus-visible {
+    background-color: #00e5ff !important;
+    color: #000000 !important;
+    border-color: #00e5ff !important;
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.8), 0 0 20px rgba(0, 229, 255, 0.4) !important;
+    transform: scale(1.05) !important;
+    outline: none !important;
+}
+
+body.is-native #mobile-chat-friend-tabs {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 48px;
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    box-sizing: border-box;
+}
+
+body.is-native #mobile-chat-friend-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+body.is-native .mobile-chat-friend-tab {
+    flex: 0 0 auto;
+    min-width: 92px;
+    max-width: 148px;
+    min-height: 48px;
+    margin: 0;
+    padding: 0 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    box-sizing: border-box;
+    color: rgba(235, 252, 255, 0.76);
+    background: rgba(0, 5, 10, 0.72);
+    border: 1px solid rgba(255, 232, 31, 0.34);
+    border-radius: 4px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 13px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 1px;
+    text-align: center;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+body.is-native .mobile-chat-friend-tab.active {
+    color: #FFE81F;
+    border-color: #FFE81F;
+    box-shadow: 0 0 12px rgba(255, 232, 31, 0.22), inset 0 0 10px rgba(255, 232, 31, 0.08);
+}
+
+body.is-native #mobile-chat-friend-popup {
+    position: absolute;
+    top: calc(72px + env(safe-area-inset-top, 0px));
+    right: calc(12px + env(safe-area-inset-right, 0px));
+    left: calc(12px + env(safe-area-inset-left, 0px));
+    z-index: 6600;
+    display: block;
+    max-height: min(42vh, 320px);
+    max-height: min(42dvh, 320px);
+    padding: 8px;
+    box-sizing: border-box;
+    background: #00050a;
+    border: 1px solid rgba(0, 229, 255, 0.72);
+    border-radius: 4px;
+    box-shadow: 0 0 18px rgba(0, 229, 255, 0.34), 0 16px 34px rgba(0, 0, 0, 0.72);
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+body.is-native #mobile-chat-friend-popup.hidden {
+    display: none !important;
+}
+
+body.is-native .mobile-chat-friend-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+}
+
+body.is-native .mobile-chat-friend-option {
+    width: 100%;
+    min-height: 46px;
+    margin: 0;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-sizing: border-box;
+    color: rgba(235, 252, 255, 0.94);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 232, 31, 0.22);
+    border-radius: 4px;
+    font-family: "Courier New", Courier, monospace;
+    text-align: left;
+}
+
+body.is-native .mobile-chat-friend-name {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+body.is-native .mobile-chat-friend-status {
+    flex: 0 0 auto;
+    color: rgba(255, 255, 255, 0.54);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+}
+
+body.is-native .mobile-chat-friend-status.online {
+    color: #35ff9a;
+}
+
+body.is-native .mobile-chat-friend-status.offline {
+    color: rgba(255, 255, 255, 0.44);
+}
+
+body.is-native .mobile-chat-friend-empty {
+    width: 100%;
+    padding: 12px 10px;
+    box-sizing: border-box;
+    color: rgba(235, 252, 255, 0.62);
+    font-family: "Courier New", Courier, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+body.is-native #chat-hub-panes {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    height: auto;
+    margin: 0;
+    border: 1px solid rgba(255, 232, 31, 0.2);
+    border-radius: 4px 4px 0 0;
+    background: rgba(0, 0, 0, 0.72);
+    box-sizing: border-box;
+}
+
+body.is-native #chat-hub .chat-pane {
+    height: 100%;
+    padding: 12px;
+    box-sizing: border-box;
+}
+
+body.is-native .chat-hub-form {
+    flex: 0 0 auto;
+    width: 100%;
+    margin: 8px 0 0;
+    padding: 8px;
+    gap: 8px;
+    box-sizing: border-box;
+    border: 1px solid rgba(255, 232, 31, 0.24);
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.82);
+}
+
+body.is-native #chat-hub-input {
+    min-width: 0;
+    min-height: 46px;
+    padding: 0 12px;
+    border-radius: 4px;
+    font-size: 16px !important;
+}
+
+body.is-native .chat-hub-send {
+    flex: 0 0 auto;
+    min-width: 74px;
+    min-height: 46px;
+    padding: 0 12px;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+/* Keyboard focus hardening: keep old panels from showing through the mobile chat. */
+body.is-native #chat-hub {
+    opacity: 1 !important;
+    isolation: isolate;
+    contain: layout paint;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+body.is-native #chat-hub::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: #00050a;
+    pointer-events: none;
+}
+
+body.is-native #chat-hub > * {
+    position: relative;
+    z-index: 1;
+}
+
+body.is-native.chat-keyboard-open #side-menu,
+body.is-native.chat-keyboard-open #friends-panel,
+body.is-native.chat-keyboard-open #statistics-panel,
+body.is-native.chat-keyboard-open #leaderboard-panel,
+body.is-native.chat-keyboard-open #achievements-panel {
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+body.is-native.chat-keyboard-open #chat-hub {
+    top: 0;
+    bottom: 0;
+    z-index: 7200;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: #00050a !important;
+    background-color: #00050a !important;
+}
+
+body.is-native.chat-keyboard-open #chat-hub-panes {
+    background: #02070d !important;
+}
+
+body.is-native.chat-keyboard-open .chat-hub-form {
+    background: #00050a !important;
+}
+
+/* Native chat polish: smoother sheet entrance, close control, and keyboard fit. */
+@keyframes starkethNativeChatIn {
+    from {
+        opacity: 0.92;
+        transform: translateY(100%);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+body.is-native #chat-hub.open {
+    animation: starkethNativeChatIn 0.3s ease-out both;
+}
+
+body.is-native #chat-hub .mobile-overlay-close {
+    display: inline-flex !important;
+    position: absolute;
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    right: calc(10px + env(safe-area-inset-right, 0px));
+    z-index: 7400;
+    width: 48px;
+    height: 48px;
+    margin: 0;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+body.is-native #mobile-chat-header {
+    padding-right: 56px;
+}
+
+body.is-native.chat-keyboard-open #chat-hub {
+    padding-bottom: 0 !important;
+    animation: none;
+    transform: translateY(3px);
+}
+
+body.is-native.chat-keyboard-open .chat-hub-form {
+    margin-bottom: -6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.is-native #chat-hub.open {
+        animation: none;
+    }
+}
+
+/* Native profile/rules refinements. */
+body.is-native #side-menu #btn-logout.drawer-logout-btn {
+    width: min(260px, calc(100vw - 96px));
+    min-height: 44px;
+    padding: 10px 16px;
+    font-size: 14px;
+    letter-spacing: 1.3px;
+}
+
+body.is-native.rules-open #mobile-bottom-nav {
+    display: none !important;
+    pointer-events: none;
+}
+
+body.is-native.rules-open #side-menu,
+body.is-native.rules-open #friends-panel,
+body.is-native.rules-open #statistics-panel,
+body.is-native.rules-open #leaderboard-panel,
+body.is-native.rules-open #achievements-panel,
+body.is-native.rules-open #chat-hub {
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+body.is-native.rules-open #settings-screen {
+    z-index: 7200;
+    opacity: 1 !important;
+    isolation: isolate;
+    contain: layout paint;
+    background: #00050a !important;
+    background-color: #00050a !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+body.is-native.rules-open #settings-screen::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: #00050a;
+    pointer-events: none;
+}
+
+body.is-native.rules-open #settings-screen > * {
+    position: relative;
+    z-index: 1;
+}
+
+body.is-native.rules-open #settings-screen > .mobile-overlay-close {
+    position: fixed !important;
+    top: calc(14px + env(safe-area-inset-top, 0px)) !important;
+    right: calc(10px + env(safe-area-inset-right, 0px)) !important;
+    z-index: 7300 !important;
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    min-height: 48px !important;
+    font-size: 32px !important;
+}
+
+body.is-native #settings-screen h1 {
+    font-family: "Impact", sans-serif;
+    font-size: 28px;
+    font-weight: normal;
+    letter-spacing: 2px;
+    line-height: 1;
+}
+
+body.is-native #auth-screen {
+    z-index: 7100;
+}
+
+body.is-native #auth-screen .auth-container .auth-close-btn {
+    position: fixed !important;
+    top: -6px !important;
+    right: -10px !important;
+    z-index: 7300 !important;
+    width: 56px !important;
+    height: 56px !important;
+    min-width: 56px !important;
+    min-height: 56px !important;
+    font-size: 40px !important;
 }
