@@ -14,6 +14,7 @@
 .auth-container {
     background: rgba(0, 0, 0, 0.8);
     padding: 50px 40px;
+    position: relative;
     border-radius: 10px;
     border: 1px solid rgba(255, 232, 31, 0.3);
     box-shadow: 0 0 30px rgba(0, 0, 0, 0.9), inset 0 0 15px rgba(255, 232, 31, 0.05);
@@ -318,6 +319,42 @@
     transform: translateY(0);
 }
 
+#auth-screen .auth-container .auth-close-btn {
+    position: absolute;
+    top: -18px;
+    right: -16px;
+    z-index: 3;
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+    min-height: 56px;
+    margin: 0;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFE81F;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    font-size: 40px;
+    font-weight: normal;
+    line-height: 1;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+#auth-screen .auth-container .auth-close-btn:hover,
+#auth-screen .auth-container .auth-close-btn:focus-visible {
+    color: #ffffff;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    text-shadow: 0 0 15px white;
+    transform: scale(1.08);
+}
+
 .auth-container p {
     margin-top: 20px;
     color: rgba(255, 255, 255, 0.7);
@@ -333,6 +370,12 @@
 
 .auth-container a:hover {
     text-decoration: underline;
+}
+
+.auth-register-prompt a {
+    display: block;
+    width: fit-content;
+    margin: 8px auto 0;
 }
 
 .error-msg {
