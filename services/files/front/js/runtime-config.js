@@ -1,5 +1,6 @@
 (function () {
     const ANDROID_LOCAL_BACKEND = 'http://10.0.2.2:80';
+    const IOS_LOCAL_BACKEND = 'http://[2a04:cec0:11b1:80df:1c56:e76d:de03:d65]:80';
 
     function getUserAgent() {
         return (window.navigator && window.navigator.userAgent) || '';
@@ -54,7 +55,17 @@
             return trimTrailingSlash(window.STARKETH_BACKEND_ORIGIN);
         }
 
-        return getCapacitorPlatform() === 'android' ? ANDROID_LOCAL_BACKEND : '';
+        const platform = getCapacitorPlatform();
+
+        if (platform === 'android') {
+            return ANDROID_LOCAL_BACKEND;
+        }
+
+        if (platform === 'ios') {
+            return IOS_LOCAL_BACKEND;
+        }
+
+        return '';
     }
 
     function withBackendOrigin(path) {
