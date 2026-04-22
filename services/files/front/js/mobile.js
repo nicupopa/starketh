@@ -33,8 +33,10 @@
         }
 
         if (nativePlatform) {
+            document.documentElement.classList.add('is-native');
             document.body.classList.add('is-native');
         } else {
+            document.documentElement.classList.remove('is-native');
             document.body.classList.remove('is-native');
         }
 
@@ -104,7 +106,8 @@
             'friends-panel',
             'statistics-panel',
             'leaderboard-panel',
-            'achievements-panel'
+            'achievements-panel',
+            'chat-hub'
         ];
     }
 
@@ -115,6 +118,10 @@
             if (panel) {
                 panel.classList.remove('open');
             }
+        }
+
+        if (window.ChatHub && typeof window.ChatHub.close === 'function') {
+            window.ChatHub.close();
         }
 
         closeAchievementsExtras();
@@ -198,8 +205,8 @@
     function syncBottomNavActive() {
         if (isPanelOpen('leaderboard-panel')) {
             setBottomNavActive('leaderboard');
-        } else if (isPanelOpen('achievements-panel')) {
-            setBottomNavActive('achievements');
+        } else if (isPanelOpen('chat-hub')) {
+            setBottomNavActive('chat');
         } else if (isPanelOpen('friends-panel')) {
             setBottomNavActive('friends');
         } else if (isPanelOpen('side-menu')) {
@@ -299,6 +306,28 @@
         }
     }
 
+    function openNativeChat() {
+        if (isPanelOpen('chat-hub')) {
+            if (window.ChatHub && typeof window.ChatHub.close === 'function') {
+                window.ChatHub.close();
+            }
+            clearBottomNavActive();
+            syncNativeMenuBackdropState();
+            return;
+        }
+
+        closeMobilePanels();
+        if (window.ChatHub && typeof window.ChatHub.open === 'function') {
+            window.ChatHub.open('global');
+            setBottomNavActive('chat');
+            return;
+        }
+
+        if (activateExistingControl('btn-chat')) {
+            setBottomNavActive('chat');
+        }
+    }
+
     function openNativeFriends() {
         if (isPanelOpen('friends-panel')) {
             closeMobilePanels();
@@ -345,8 +374,8 @@
 
         if (action === 'leaderboard') {
             openNativeLeaderboard();
-        } else if (action === 'achievements') {
-            openNativeAchievements();
+        } else if (action === 'chat') {
+            openNativeChat();
         } else if (action === 'friends') {
             openNativeFriends();
         } else if (action === 'profile') {
@@ -373,7 +402,7 @@
         nav.setAttribute('aria-label', 'STARKETH mobile navigation');
 
         nav.appendChild(createBottomNavButton('leaderboard', 'css-icon-leaderboard', 'Leaderboard'));
-        nav.appendChild(createBottomNavButton('achievements', 'css-icon-achievements', 'Achievements'));
+        nav.appendChild(createBottomNavButton('chat', 'css-icon-chat', 'Chat'));
         nav.appendChild(createBottomNavButton('friends', 'css-icon-friends', 'Friends'));
         nav.appendChild(createBottomNavButton('profile', 'css-icon-profile', 'Profile'));
 

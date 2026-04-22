@@ -1,28 +1,77 @@
 ﻿console.log("Social UI module loaded");
 
+function isNativeSocialLayout() {
+    return Boolean(document.body && document.body.classList.contains('is-native'));
+}
+
+function openAddFriendPanel() {
+    const friendsPanel = document.getElementById('friends-panel');
+    const searchContainer = document.getElementById('friend-search-container');
+    if (!searchContainer) return;
+
+    searchContainer.classList.remove('hidden');
+    searchContainer.setAttribute('aria-hidden', 'false');
+
+    if (friendsPanel && isNativeSocialLayout()) {
+        friendsPanel.classList.add('add-friend-open');
+        const input = document.getElementById('input-friend-search');
+        if (input) {
+            window.setTimeout(() => input.focus(), 50);
+        }
+    }
+}
+
+function closeAddFriendPanel() {
+    const friendsPanel = document.getElementById('friends-panel');
+    const searchContainer = document.getElementById('friend-search-container');
+
+    if (friendsPanel) {
+        friendsPanel.classList.remove('add-friend-open');
+    }
+
+    if (searchContainer) {
+        searchContainer.classList.add('hidden');
+        searchContainer.setAttribute('aria-hidden', 'true');
+    }
+}
+
 function bindSocialPanelControls() {
     addListener('btn-open-friends', function () {
         const achievementsPanel = document.getElementById('achievements-panel');
         if (achievementsPanel) achievementsPanel.classList.remove('open');
         if (typeof closeStatisticsPanel === 'function') closeStatisticsPanel();
         if (typeof closeLeaderboardPanel === 'function') closeLeaderboardPanel();
+        closeAddFriendPanel();
         document.getElementById('friends-panel').classList.add('open');
         document.getElementById('side-menu').classList.remove('open');
         if (window.currentAccessToken) loadSocialData();
     });
 
     addListener('btn-close-friends-panel', function () {
+        closeAddFriendPanel();
         document.getElementById('friends-panel').classList.remove('open');
     });
 
     addListener('btn-back-friends', function () {
+        closeAddFriendPanel();
         document.getElementById('friends-panel').classList.remove('open');
         document.getElementById('side-menu').classList.add('open');
     });
 
     addListener('btn-toggle-search', function () {
         const searchContainer = document.getElementById('friend-search-container');
+        if (!searchContainer) return;
+        if (isNativeSocialLayout()) {
+            openAddFriendPanel();
+            return;
+        }
+
         searchContainer.classList.toggle('hidden');
+        searchContainer.setAttribute('aria-hidden', searchContainer.classList.contains('hidden') ? 'true' : 'false');
+    });
+
+    addListener('btn-back-add-friend', function () {
+        closeAddFriendPanel();
     });
 
     addListener('btn-submit-search', async function () {
@@ -273,14 +322,19 @@ async function loadPendingRequests() {
     const container = document.getElementById('pending-requests-container');
     const section = document.getElementById('pending-requests-section');
 
-
     if (!container || !section) return;
     container.innerHTML = '';
+
+    if (!Array.isArray(requests) || requests.length === 0) {
+        section.classList.add('hidden');
+        return;
+    }
 
     section.classList.remove('hidden');
     requests.forEach(req => {
         const li = document.createElement('li');
-        li.innerHTML = `<span style="flex-grow: 1; font-weight: bold;">${req.fromUsername}</span> <button class="btn-blue-outline" onclick="SocialAPI.acceptFriendRequest(${req.fromPlayerId}).then(loadSocialData)">Accept</button> <button class="btn-red-outline" style="margin-left: 5px;" onclick="SocialAPI.declineFriendRequest(${req.fromPlayerId}).then(loadSocialData)">Reject</button>`;
+        li.className = 'pending-request-item';
+        li.innerHTML = `<span class="pending-request-user">${req.fromUsername}</span><span class="pending-request-actions"><button class="btn-blue-outline" onclick="SocialAPI.acceptFriendRequest(${req.fromPlayerId}).then(loadSocialData)">Accept</button><button class="btn-red-outline" onclick="SocialAPI.declineFriendRequest(${req.fromPlayerId}).then(loadSocialData)">Reject</button></span>`;
         container.appendChild(li);
     });
 }
@@ -296,7 +350,9 @@ window.SocialUI = {
     load: loadSocialData,
     loadFriends: loadFriends,
     loadPendingRequests: loadPendingRequests,
-    updateFriendStatus: updateFriendStatus
+    updateFriendStatus: updateFriendStatus,
+    openAddFriendPanel: openAddFriendPanel,
+    closeAddFriendPanel: closeAddFriendPanel
 };
 window.initSocialUI = initSocialUI;
 window.loadSocialData = loadSocialData;
@@ -304,4 +360,6 @@ window.loadFriends = loadFriends;
 window.loadPendingRequests = loadPendingRequests;
 window.updateFriendStatus = updateFriendStatus;
 window.removeFriendUI = removeFriendUI;
+window.openAddFriendPanel = openAddFriendPanel;
+window.closeAddFriendPanel = closeAddFriendPanel;
 bindSocialPanelControls();

@@ -5,7 +5,7 @@
 @import url("./04-main-menu.css");
 @import url("./05-icons-taskbar.css");
 @import url("./06-side-panels.css");
-@import url("./07-social-friends.css");
+@import url("./07-social-friends.css?v=2");
 @import url("./08-buttons.css");
 @import url("./09-rules-info.css");
 @import url("./10-modals.css");
@@ -22,4 +22,4 @@
 @import url("./34-game-board.css");
 @import url("./35-game-tooltips.css");
 @import url("./90-responsive-existing.css");
-@import url("./99-mobile-capacitor.css?v=23");
+@import url("./99-mobile-capacitor.css?v=27");

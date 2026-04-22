@@ -136,6 +136,10 @@
         }
 
         try {
+            if (window.StarkethRuntime && typeof window.StarkethRuntime.ready === 'function') {
+                await window.StarkethRuntime.ready(1200);
+            }
+
             const titleUrl = window.StarkethRuntime && typeof window.StarkethRuntime.apiUrl === 'function'
                 ? window.StarkethRuntime.apiUrl('/api/auth/equip-title')
                 : '/api/auth/equip-title';

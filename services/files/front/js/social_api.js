@@ -10,6 +10,10 @@ const SocialAPI = {
         const token = window.currentAccessToken;
         if (!token) return null;
 
+        if (window.StarkethRuntime && typeof window.StarkethRuntime.ready === 'function') {
+            await window.StarkethRuntime.ready(1200);
+        }
+
         const headers = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` };
         const options = { method, headers };
         if (body) options.body = JSON.stringify(body);

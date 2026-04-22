@@ -1532,3 +1532,458 @@ body.is-native.native-menu-open #main-menu .menu-content {
         letter-spacing: 2px;
     }
 }
+
+/* Native-only UX fixes for iOS/Android webviews. */
+html.is-native,
+html.is-native body {
+    width: 100%;
+    height: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background-color: #090a0f;
+    overscroll-behavior: none;
+    overscroll-behavior-y: none;
+}
+
+body.is-native {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+}
+
+body.is-native,
+body.is-native button,
+body.is-native [role="button"],
+body.is-native a,
+body.is-native input,
+body.is-native textarea,
+body.is-native select,
+body.is-native .mobile-bottom-nav-button,
+body.is-native .settings-icon,
+body.is-native #btn-chat {
+    touch-action: manipulation;
+}
+
+body.is-native input,
+body.is-native textarea,
+body.is-native select {
+    font-size: 16px !important;
+}
+
+.mobile-overlay-close {
+    display: none;
+}
+
+body.is-native #main-menu #btn-chat:not(.in-game-chat) {
+    display: none !important;
+}
+
+body.is-native #settings-screen,
+body.is-native #chat-hub {
+    position: fixed;
+    top: 0;
+    right: auto;
+    bottom: auto;
+    left: 0;
+    z-index: 5200;
+    width: 100vw;
+    height: 100vh;
+    min-width: 0;
+    min-height: 0;
+    max-width: 100vw;
+    max-height: 100vh;
+    margin: 0;
+    padding-top: calc(82px + env(safe-area-inset-top, 0px));
+    padding-right: calc(18px + env(safe-area-inset-right, 0px));
+    padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(18px + env(safe-area-inset-left, 0px));
+    border-radius: 0;
+    box-sizing: border-box;
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            rgba(255, 255, 255, 0.045) 0,
+            rgba(255, 255, 255, 0.045) 1px,
+            transparent 1px,
+            transparent 5px
+        ),
+        rgba(0, 5, 10, 0.98);
+    overflow: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+body.is-native #settings-screen {
+    display: flex;
+    border: 0;
+    color: rgba(225, 252, 255, 0.92);
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+body.is-native #chat-hub {
+    border: 0;
+    border-top: 1px solid rgba(255, 232, 31, 0.78);
+    border-bottom: 1px solid rgba(255, 232, 31, 0.35);
+    box-shadow: inset 0 0 18px rgba(255, 232, 31, 0.08);
+}
+
+body.is-native #settings-screen.hidden,
+body.is-native #chat-hub.hidden {
+    display: none !important;
+}
+
+body.is-native #settings-screen .mobile-overlay-close,
+body.is-native #chat-hub .mobile-overlay-close {
+    display: inline-flex;
+    position: fixed;
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    right: calc(10px + env(safe-area-inset-right, 0px));
+    z-index: 5300;
+    width: 48px;
+    height: 48px;
+    margin: 0;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+body.is-native #settings-screen h1 {
+    width: 100%;
+    margin: 0 64px 16px 0;
+    flex: 0 0 auto;
+    text-align: left;
+}
+
+body.is-native #chat-hub-tabs {
+    flex: 0 0 auto;
+    margin-right: 56px;
+}
+
+body.is-native #chat-hub-panes {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+body.is-native #chat-hub-input,
+body.is-native .chat-hub-send,
+body.is-native .chat-tab {
+    font-size: 16px;
+}
+
+body.is-native .chat-hub-form {
+    flex: 0 0 auto;
+    padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+}
+
+body.is-native #mobile-bottom-nav {
+    bottom: 0;
+    min-height: calc(82px + env(safe-area-inset-bottom, 0px));
+    height: auto;
+    padding-top: 8px;
+    padding-right: calc(8px + env(safe-area-inset-right, 0px));
+    padding-bottom: max(14px, env(safe-area-inset-bottom, 0px));
+    padding-left: calc(8px + env(safe-area-inset-left, 0px));
+    background: #00050a !important;
+}
+
+body.is-native .screen {
+    padding-bottom: calc(112px + max(14px, env(safe-area-inset-bottom, 0px)));
+}
+
+body.is-native .css-icon-chat::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 3px;
+    width: 22px;
+    height: 15px;
+    border: 2px solid currentColor;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+body.is-native .css-icon-chat::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    bottom: 4px;
+    width: 8px;
+    height: 8px;
+    border-left: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: skewX(-18deg) rotate(-45deg);
+    box-sizing: border-box;
+}
+
+/* Native regression fixes: keep the animated canvas visible and remove safe-area seams. */
+html.is-native,
+html.is-native body {
+    background-color: #090a0f;
+}
+
+body.is-native #space-bg {
+    z-index: 0;
+    background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+    pointer-events: none;
+}
+
+body.is-native #mobile-bottom-nav {
+    bottom: 0;
+    min-height: calc(88px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background:
+        linear-gradient(180deg, rgba(0, 14, 22, 0.9), rgba(0, 5, 10, 0.98)),
+        radial-gradient(ellipse at bottom, rgba(27, 39, 53, 0.98), rgba(9, 10, 15, 0.98)) !important;
+}
+
+body.is-native #mobile-bottom-nav::before {
+    background:
+        linear-gradient(180deg, rgba(0, 14, 22, 0.9), rgba(0, 5, 10, 0.98)),
+        radial-gradient(ellipse at bottom, rgba(27, 39, 53, 0.98), rgba(9, 10, 15, 0.98));
+}
+
+body.is-native #settings-screen {
+    padding-top: calc(14px + env(safe-area-inset-top, 0px));
+    padding-left: calc(20px + env(safe-area-inset-left, 0px));
+}
+
+body.is-native #settings-screen h1 {
+    width: auto;
+    max-width: calc(100% - 64px);
+    min-height: 48px;
+    margin: 0 64px 16px 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    align-self: stretch;
+    line-height: 1.08;
+    text-align: left;
+    white-space: normal;
+    overflow: visible;
+}
+
+/* Native chat, friends, and profile layout updates. */
+body.is-native #chat-hub {
+    top: 0;
+    right: auto;
+    bottom: auto;
+    left: 0;
+    z-index: 6200;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100vh;
+    min-height: 100dvh;
+    max-width: 100vw;
+    max-height: none;
+    border: 0;
+}
+
+body.is-native #chat-hub .mobile-overlay-close {
+    z-index: 6300;
+}
+
+body.is-native.chat-keyboard-open #mobile-bottom-nav {
+    display: none !important;
+    pointer-events: none;
+}
+
+body.is-native #friends-panel:not(.add-friend-open) > #friend-search-container {
+    display: none !important;
+}
+
+body.is-native #friends-panel > #btn-toggle-search {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    z-index: 3295;
+    width: min(340px, calc(100vw - 40px));
+    min-width: 0;
+    max-width: none;
+    min-height: 52px;
+    margin: 0;
+    padding: 0 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transform: translateX(-50%);
+    box-sizing: border-box;
+}
+
+body.is-native #friends-panel > #pending-requests-section {
+    position: absolute;
+    left: calc(20px + env(safe-area-inset-left, 0px));
+    right: calc(20px + env(safe-area-inset-right, 0px));
+    bottom: 64px;
+    z-index: 3294;
+    width: auto;
+    max-height: 132px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    box-sizing: border-box;
+}
+
+body.is-native #friends-panel > #pending-requests-section.hidden {
+    display: none !important;
+}
+
+body.is-native #friends-panel .pending-requests-title {
+    margin: 0 0 8px 0 !important;
+    color: rgba(235, 252, 255, 0.72);
+    font-size: 12px;
+    line-height: 1.2;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+}
+
+body.is-native #friends-panel > #friends-list-container {
+    width: calc(100% - 40px);
+    max-height: calc(100vh - 190px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    margin-left: 20px;
+    margin-right: 20px;
+    padding-bottom: 92px;
+    box-sizing: border-box;
+}
+
+body.is-native #friends-panel.add-friend-open > #friend-search-container {
+    position: fixed;
+    top: 0;
+    right: auto;
+    bottom: auto;
+    left: 0;
+    z-index: 6100;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100vh;
+    min-height: 100dvh;
+    max-width: 100vw;
+    max-height: none;
+    margin: 0;
+    padding-top: calc(82px + env(safe-area-inset-top, 0px));
+    padding-right: calc(20px + env(safe-area-inset-right, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(20px + env(safe-area-inset-left, 0px));
+    box-sizing: border-box;
+    display: flex !important;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 12px;
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            rgba(255, 255, 255, 0.045) 0,
+            rgba(255, 255, 255, 0.045) 1px,
+            transparent 1px,
+            transparent 5px
+        ),
+        rgba(0, 5, 10, 0.98);
+    border: 0;
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+
+body.is-native #friends-panel.add-friend-open > #friend-search-container.hidden {
+    display: none !important;
+}
+
+body.is-native #friends-panel.add-friend-open .add-friend-back-btn {
+    position: fixed;
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    left: calc(10px + env(safe-area-inset-left, 0px));
+    z-index: 6200;
+    width: 48px;
+    height: 48px;
+    margin: 0;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+body.is-native #friends-panel.add-friend-open .add-friend-title {
+    position: fixed;
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    left: calc(70px + env(safe-area-inset-left, 0px));
+    right: calc(20px + env(safe-area-inset-right, 0px));
+    z-index: 6190;
+    width: auto;
+    height: 48px;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    border-bottom: 0;
+    text-align: left;
+}
+
+body.is-native #friends-panel.add-friend-open #input-friend-search,
+body.is-native #friends-panel.add-friend-open #btn-submit-search {
+    flex: 0 0 auto;
+    width: 100% !important;
+    min-height: 52px;
+    margin: 0;
+    font-size: 16px;
+}
+
+body.is-native #friends-panel.add-friend-open #friend-search-results {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    margin: 4px 0 0;
+    padding: 0 0 calc(18px + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+body.is-native #side-menu {
+    padding-bottom: calc(124px + env(safe-area-inset-bottom, 0px));
+    overflow: hidden;
+}
+
+body.is-native #side-menu #btn-open-friends,
+body.is-native #side-menu #btn-leaderboard {
+    display: none !important;
+}
+
+body.is-native #side-menu #btn-statistics,
+body.is-native #side-menu #btn-open-achievements {
+    width: min(340px, calc(100vw - 40px));
+    min-height: 52px;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+body.is-native #side-menu #btn-logout.drawer-logout-btn {
+    position: absolute;
+    left: 50%;
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    z-index: 3295;
+    width: min(340px, calc(100vw - 40px));
+    min-height: 52px;
+    margin: 0;
+    padding: 14px 20px;
+    box-sizing: border-box;
+    color: #ff4757;
+    border: 2px solid #ff4757;
+    border-radius: 5px;
+    background:
+        linear-gradient(90deg, rgba(255, 71, 87, 0.12), rgba(255, 232, 31, 0.04)),
+        rgba(0, 5, 10, 0.72);
+    box-shadow: 0 0 14px rgba(255, 71, 87, 0.22), inset 0 0 12px rgba(255, 71, 87, 0.08);
+    text-align: center;
+    line-height: 1.2;
+    transform: translateX(-50%);
+}

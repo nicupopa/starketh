@@ -164,6 +164,8 @@ function bindNavigation() {
 
     addListener('btn-settings', toggleSettingsPanel);
 
+    addListener('btn-close-settings-panel', closeSettingsPanel);
+
     addListener('user-profile-pic', function () {
         if (window.ChatHub && typeof window.ChatHub.close === 'function') {
             window.ChatHub.close();

@@ -23,6 +23,7 @@ const ChatHub = {
         }
         this.isOpen = true;
         this.hub.classList.remove('hidden');
+        this.hub.classList.add('open');
         this.switchTab(tabName || this.activeTab);
         this.ensureSocketListeners();
         this.ensureScrollSupport();
@@ -31,7 +32,16 @@ const ChatHub = {
 
     close() {
         this.isOpen = false;
-        if (this.hub) this.hub.classList.add('hidden');
+        if (this.hub) {
+            this.hub.classList.add('hidden');
+            this.hub.classList.remove('open');
+        }
+        this.setKeyboardMode(false);
+    },
+
+    setKeyboardMode(active) {
+        if (!document.body) return;
+        document.body.classList.toggle('chat-keyboard-open', Boolean(active && this.isOpen));
     },
 
     // tab management
@@ -51,6 +61,19 @@ const ChatHub = {
         if (chatFab && chatFab.dataset.chatHubBound !== 'true') {
             chatFab.addEventListener('click', () => this.toggle());
             chatFab.dataset.chatHubBound = 'true';
+        }
+
+        const closeButton = document.getElementById('btn-close-chat-hub');
+        if (closeButton && closeButton.dataset.chatHubBound !== 'true') {
+            closeButton.addEventListener('click', () => this.close());
+            closeButton.dataset.chatHubBound = 'true';
+        }
+
+        const chatInput = document.getElementById('chat-hub-input');
+        if (chatInput && chatInput.dataset.chatKeyboardBound !== 'true') {
+            chatInput.addEventListener('focus', () => this.setKeyboardMode(true));
+            chatInput.addEventListener('blur', () => this.setKeyboardMode(false));
+            chatInput.dataset.chatKeyboardBound = 'true';
         }
 
         const globalTab = document.querySelector('.chat-tab[data-tab="global"]');

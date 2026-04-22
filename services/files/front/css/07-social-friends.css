@@ -9,6 +9,11 @@
     box-sizing: border-box;
 }
 
+.add-friend-back-btn,
+.add-friend-title {
+    display: none;
+}
+
 #input-friend-search {
     flex: 1 1 0;
     width: 100%;
@@ -214,7 +219,10 @@
     margin-bottom: 20px;
 }
 
+.pending-requests-title,
 #friends-panel > #pending-requests-section h3 {
+    font-size: 0.85em;
+    color: #888;
     margin: 0 0 8px 0 !important;
 }
 
