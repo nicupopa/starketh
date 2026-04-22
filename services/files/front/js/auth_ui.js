@@ -6,13 +6,19 @@ function resolveAuthApiUrl(path) {
         : path;
 }
 
+async function waitForAuthBackend(timeoutMs = 1200) {
+    if (window.StarkethRuntime && typeof window.StarkethRuntime.ready === 'function') {
+        await window.StarkethRuntime.ready(timeoutMs);
+    }
+}
+
 const Auth = {
-    loginUrl: resolveAuthApiUrl('/api/auth/login'),
-    registerUrl: resolveAuthApiUrl('/api/auth/register'),
-    renewUrl: resolveAuthApiUrl('/api/auth/renew'),
-    logoutUrl: resolveAuthApiUrl('/api/auth/logout'),
-    questionUrl: resolveAuthApiUrl('/api/auth/get-question'),
-    resetUrl: resolveAuthApiUrl('/api/auth/reset-password'),
+    get loginUrl() { return resolveAuthApiUrl('/api/auth/login'); },
+    get registerUrl() { return resolveAuthApiUrl('/api/auth/register'); },
+    get renewUrl() { return resolveAuthApiUrl('/api/auth/renew'); },
+    get logoutUrl() { return resolveAuthApiUrl('/api/auth/logout'); },
+    get questionUrl() { return resolveAuthApiUrl('/api/auth/get-question'); },
+    get resetUrl() { return resolveAuthApiUrl('/api/auth/reset-password'); },
     renewalTimer: null,
 
     init: async function() {
@@ -81,6 +87,7 @@ const Auth = {
         const errorMsg = document.getElementById('login-error');
 
         try {
+            await waitForAuthBackend();
             const response = await fetch(this.loginUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -130,6 +137,7 @@ const Auth = {
         }
 
         try {
+            await waitForAuthBackend();
             const response = await fetch(this.registerUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -156,6 +164,7 @@ const Auth = {
         if(!username) { errorMsg.innerText = "Enter username"; return; }
 
         try {
+            await waitForAuthBackend();
             const response = await fetch(this.questionUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -193,6 +202,7 @@ const Auth = {
         if(!answer || !newPassword) { errorMsg.innerText = "Fill all fields"; return; }
 
         try {
+            await waitForAuthBackend();
             const response = await fetch(this.resetUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -218,6 +228,8 @@ const Auth = {
         let timeoutId = null;
 
         try {
+            await waitForAuthBackend(timeoutMs ? Math.min(1200, timeoutMs) : 1200);
+
             if (controller) {
                 timeoutId = setTimeout(() => controller.abort(), timeoutMs);
             }
@@ -283,6 +295,7 @@ const Auth = {
         if (this.renewalTimer) clearInterval(this.renewalTimer);
 
         // call backend
+        await waitForAuthBackend();
         await fetch(this.logoutUrl, { method: 'POST', credentials: 'include' });
 
         window.currentAccessToken = null;

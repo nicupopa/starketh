@@ -33,6 +33,10 @@ const API = {
 
     sendTo: async function(service, action, params = {}) {
         try {
+            if (window.StarkethRuntime && typeof window.StarkethRuntime.ready === 'function') {
+                await window.StarkethRuntime.ready(1200);
+            }
+
             // GET TOKEN and id FROM MEMORY
             const token = window.currentAccessToken;
 

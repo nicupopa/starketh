@@ -3,10 +3,10 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="initial-scale=1, width=device-width, maximum-scale=1, user-scalable=no, viewport-fit=cover">
     <title>StarKeth</title>
 
-    <link rel="stylesheet" href="css/app.css?v=2">
+    <link rel="stylesheet" href="css/app.css?v=29">
 </head>
 
 <body>
@@ -115,6 +115,7 @@
 
         </div>
         <div id="settings-screen" class="hidden" aria-label="Tactical Protocols">
+                    <button id="btn-close-settings-panel" class="close-btn mobile-overlay-close" type="button" aria-label="Close tactical protocols">&times;</button>
                     <h1>StarKeth Rules</h1>
                     <p>StarKeth is a 1v1 laser strategy game played on a 10x10 board. Your goal is to destroy the enemy Pharaoh before your own is destroyed.</p>
 
@@ -307,6 +308,7 @@
         </div>
 
         <div id="chat-hub" class="chat-hub hidden" aria-live="polite" aria-label="Chat Hub">
+            <button id="btn-close-chat-hub" class="close-btn mobile-overlay-close" type="button" aria-label="Close chat">&times;</button>
             <div id="chat-hub-tabs" class="chat-hub-tabs">
                 <button class="chat-tab active" data-tab="global">Global</button>
             </div>
@@ -360,14 +362,16 @@
 
         <button id="btn-toggle-search" class="menu-btn ui-button friend-add-btn">Add Friend</button>
 
-        <div id="friend-search-container" class="hidden">
+        <div id="friend-search-container" class="hidden" aria-label="Add Friend" aria-hidden="true">
+            <button id="btn-back-add-friend" class="close-btn add-friend-back-btn" type="button" aria-label="Back to friends">&lt;</button>
+            <h2 class="panel-title add-friend-title">Add Friend</h2>
             <input type="text" id="input-friend-search" placeholder="Search by username..." />
             <button id="btn-submit-search" class="ui-button small-btn">Search</button>
             <div id="friend-search-results"></div>
         </div>
 
-        <div id="pending-requests-section">
-            <h3 style="font-size:0.85em; color:#888; margin: 10px 0 5px 0;">Pending Requests</h3>
+        <div id="pending-requests-section" class="hidden">
+            <h3 class="pending-requests-title">Pending Requests</h3>
             <ul id="pending-requests-container"></ul>
         </div>
 
@@ -425,29 +429,29 @@
     </div>
 
     <script src="js/capacitor.min.js"></script>
-    <script src="js/runtime-config.js"></script>
-    <script src="js/mobile.js"></script>
+    <script src="js/runtime-config.js?v=2"></script>
+    <script src="js/mobile.js?v=9"></script>
     <script src="js/state.js"></script>
     <script src="js/dom.js"></script>
-    <script src="js/api.js"></script>
-    <script src="js/social_api.js"></script>
+    <script src="js/api.js?v=2"></script>
+    <script src="js/social_api.js?v=2"></script>
     <script src="js/socket.io.js?v=3"></script>
     <script src="js/socket.js?v=5"></script>
     <script src="js/social.js"></script>
-    <script src="js/auth_ui.js"></script>
+    <script src="js/auth_ui.js?v=2"></script>
     <script src="js/titles.js"></script>
     <script src="js/game_mechanics.js"></script>
     <script src="js/game.js?v=10"></script>
     <script src="js/notification.js?v=4"></script>
-    <script src="js/ui.js?v=2"></script>
-    <script src="js/chat_hub.js"></script>
+    <script src="js/ui.js?v=3"></script>
+    <script src="js/chat_hub.js?v=3"></script>
     <script src="js/emotes.js"></script>
-    <script src="js/stats_leaderboard.js"></script>
+    <script src="js/stats_leaderboard.js?v=2"></script>
     <script src="js/game_socket_ui.js"></script>
-    <script src="js/social_ui.js"></script>
-    <script src="js/achievements.js"></script>
+    <script src="js/social_ui.js?v=2"></script>
+    <script src="js/achievements.js?v=5"></script>
     <script src="js/background.js"></script>
-    <script src="js/main.js?v=21"></script>
+    <script src="js/main.js?v=22"></script>
 
 </body>
 

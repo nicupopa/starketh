@@ -57,6 +57,10 @@ function backToProfileFromStatistics() {
 }
 
 async function fetchLeaderboard() {
+    if (window.StarkethRuntime && typeof window.StarkethRuntime.ready === 'function') {
+        await window.StarkethRuntime.ready(1200);
+    }
+
     const leaderboardUrl = window.StarkethRuntime && typeof window.StarkethRuntime.apiUrl === 'function'
         ? window.StarkethRuntime.apiUrl('/api/auth/leaderboard?limit=50')
         : '/api/auth/leaderboard?limit=50';
