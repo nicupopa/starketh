@@ -16,10 +16,10 @@
 @import url("./15-chat-hub.css?v=2");
 @import url("./16-achievements.css");
 @import url("./30-game-shell.css?v=2");
-@import url("./31-game-arena.css?v=3");
+@import url("./31-game-arena.css?v=2");
 @import url("./32-game-controls.css");
 @import url("./33-game-emotes.css");
 @import url("./34-game-board.css");
 @import url("./35-game-tooltips.css");
-@import url("./90-responsive-existing.css?v=8");
-@import url("./99-mobile-capacitor.css?v=57");
+@import url("./90-responsive-existing.css");
+@import url("./99-mobile-capacitor.css?v=59");
