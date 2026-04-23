@@ -1,5 +1,5 @@
 ﻿@import url("./00-tokens.css");
-@import url("./01-base.css");
+@import url("./01-base.css?v=2");
 @import url("./02-auth.css?v=7");
 @import url("./03-top-bar.css");
 @import url("./04-main-menu.css?v=5");
@@ -8,7 +8,7 @@
 @import url("./07-social-friends.css?v=2");
 @import url("./08-buttons.css");
 @import url("./09-rules-info.css");
-@import url("./10-modals.css");
+@import url("./10-modals.css?v=2");
 @import url("./11-matchmaking.css");
 @import url("./12-statistics.css");
 @import url("./13-leaderboard.css");

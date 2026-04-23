@@ -88,8 +88,16 @@ function disconnectSocialSocket() {
     }
 }
 
-// even bus for ui callback
+// event bus for ui callback
 const _listeners = {};
+const _pendingEvents = {};
+const QUEUED_EVENTS = new Set([
+    'incomingChallenge',
+    'challengeReady',
+    'challengeDeclined',
+    'challengeCancelled',
+    'challengeFailed'
+]);
 
 const SocialSocket = {
     connect: connectSocialSocket,
@@ -112,9 +120,21 @@ const SocialSocket = {
     on: function(event, cb) {
         if (!_listeners[event]) _listeners[event] = [];
         _listeners[event].push(cb);
+        if (_pendingEvents[event] && _pendingEvents[event].length > 0) {
+            const queuedEvents = _pendingEvents[event].splice(0);
+            queuedEvents.forEach(data => cb(data));
+        }
     },
     _trigger: function(event, data) {
-        if (_listeners[event]) _listeners[event].forEach(cb => cb(data));
+        if (_listeners[event] && _listeners[event].length > 0) {
+            _listeners[event].forEach(cb => cb(data));
+            return;
+        }
+
+        if (QUEUED_EVENTS.has(event)) {
+            if (!_pendingEvents[event]) _pendingEvents[event] = [];
+            _pendingEvents[event].push(data);
+        }
     }
 };
 

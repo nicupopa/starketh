@@ -50,8 +50,7 @@ body {
 }
 
 #game-app,
-#auth-screen,
-#modal-challenge {
+#auth-screen {
     position: relative;
     z-index: 1;
 }
