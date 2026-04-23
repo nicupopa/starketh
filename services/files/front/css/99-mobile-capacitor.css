@@ -2885,3 +2885,50 @@ body.is-native #auth-screen .auth-container .auth-close-btn {
 body.is-native #auth-screen .auth-back-link {
     display: none !important;
 }
+
+/* Native friends card fix: keep expanded interaction cards above the list edge/mask. */
+body.is-native #friends-panel > #friends-list-container {
+    padding-left: 4px;
+    padding-right: 4px;
+}
+
+body.is-native #friends-list-container li.friend-card.is-expanded {
+    position: relative;
+    z-index: 2;
+    transform: none;
+}
+
+/* Native seam fix: chat and leaderboard meet the lifted nav without a blurry overlay band. */
+body.is-native #leaderboard-panel {
+    height: calc(100vh - var(--starketh-bottom-nav-height));
+    height: calc(100dvh - var(--starketh-bottom-nav-height));
+    max-height: calc(100vh - var(--starketh-bottom-nav-height));
+    max-height: calc(100dvh - var(--starketh-bottom-nav-height));
+    padding-bottom: 0;
+}
+
+body.is-native #leaderboard-panel::after,
+body.is-native #chat-hub::after {
+    display: none !important;
+    content: none !important;
+}
+
+body.is-native #leaderboard-panel > * {
+    position: relative;
+    z-index: 1;
+}
+
+body.is-native #leaderboard-panel #leaderboard-list.leaderboard-list {
+    max-height: calc(100vh - 156px - var(--starketh-bottom-nav-height));
+    max-height: calc(100dvh - 156px - var(--starketh-bottom-nav-height));
+}
+
+body.is-native #chat-hub {
+    --starketh-mobile-nav-height: var(--starketh-bottom-nav-height);
+    height: calc(100vh - var(--starketh-bottom-nav-height));
+    height: calc(100dvh - var(--starketh-bottom-nav-height));
+    max-height: calc(100vh - var(--starketh-bottom-nav-height));
+    max-height: calc(100dvh - var(--starketh-bottom-nav-height));
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
