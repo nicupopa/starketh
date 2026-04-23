@@ -25,7 +25,8 @@
     }
 
     function applyNativeClass() {
-        var nativePlatform = isNative();
+        var platform = getPlatform();
+        var nativePlatform = platform !== 'web';
 
         if (!document.body) {
             onDomReady(applyNativeClass);
@@ -39,6 +40,11 @@
             document.documentElement.classList.remove('is-native');
             document.body.classList.remove('is-native');
         }
+
+        document.documentElement.classList.toggle('is-ios', platform === 'ios');
+        document.documentElement.classList.toggle('is-android', platform === 'android');
+        document.body.classList.toggle('is-ios', platform === 'ios');
+        document.body.classList.toggle('is-android', platform === 'android');
 
         return nativePlatform;
     }
@@ -439,10 +445,22 @@
         window.__starkethBottomNavObserverBound = true;
     }
 
+    function applyIosTextOverrides() {
+        if (getPlatform() !== 'ios') {
+            return;
+        }
+
+        var reserveButton = document.getElementById('btn-mobile-reserve');
+        if (reserveButton) {
+            reserveButton.textContent = 'PYRAMIDS';
+        }
+    }
+
     function init() {
         var nativePlatform = applyNativeClass();
 
         if (nativePlatform) {
+            applyIosTextOverrides();
             hideSystemNavigationBar();
             injectBottomNav();
         }
@@ -455,6 +473,7 @@
         getPlatform: getPlatform,
         isNative: isNative,
         applyNativeClass: applyNativeClass,
+        applyIosTextOverrides: applyIosTextOverrides,
         injectBottomNav: injectBottomNav,
         hideSystemNavigationBar: hideSystemNavigationBar,
         syncBottomNavActive: syncBottomNavActive

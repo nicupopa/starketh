@@ -1,5 +1,8 @@
 console.log("UI module loaded");
 
+const IOS_PANEL_TRANSITION_MS = 320;
+let iosSettingsCloseTimer = null;
+
 const screens = {
     menu: document.getElementById('main-menu'),
     localSelection: document.getElementById('local-play-selection'),
@@ -30,6 +33,119 @@ function syncLocalSelectionOpenState() {
     );
 }
 
+function isIosNativeEnvironment() {
+    return Boolean(
+        document.body &&
+        document.body.classList.contains('is-native') &&
+        document.body.classList.contains('is-ios')
+    );
+}
+
+function ensureIosMatchHudLayout() {
+    if (!isIosNativeEnvironment()) return;
+
+    const emoteTray = document.getElementById('emote-tray');
+    const emoteSlot = document.getElementById('ios-match-emote-slot');
+    if (emoteTray && emoteSlot && emoteTray.parentElement !== emoteSlot) {
+        emoteSlot.appendChild(emoteTray);
+    }
+}
+
+function closeIosMatchTimerDrawer() {
+    const timerShell = document.getElementById('ios-match-timer-shell');
+    const timerDrawer = document.getElementById('ios-match-timer-drawer');
+    const timerToggle = document.getElementById('btn-ios-match-timer-toggle');
+
+    if (timerShell) {
+        timerShell.classList.remove('is-open');
+    }
+
+    if (timerToggle) {
+        timerToggle.setAttribute('aria-expanded', 'false');
+    }
+
+    if (timerDrawer) {
+        timerDrawer.setAttribute('aria-hidden', 'true');
+    }
+}
+
+function syncIosMatchHudState() {
+    ensureIosMatchHudLayout();
+
+    const isIosMatchActive = Boolean(
+        isIosNativeEnvironment() &&
+        document.body &&
+        document.body.classList.contains('ios-match-active')
+    );
+
+    const commBar = document.getElementById('ios-match-comm-bar');
+    if (commBar) {
+        commBar.setAttribute('aria-hidden', isIosMatchActive ? 'false' : 'true');
+    }
+
+    if (!isIosMatchActive) {
+        closeIosMatchTimerDrawer();
+    }
+}
+
+function proxyIosMatchControl(targetId) {
+    closeIosMatchTimerDrawer();
+
+    const control = document.getElementById(targetId);
+    if (control && typeof control.click === 'function') {
+        control.click();
+    }
+}
+
+function bindIosMatchHud() {
+    ensureIosMatchHudLayout();
+
+    if (!isIosNativeEnvironment()) {
+        return;
+    }
+
+    const timerToggle = document.getElementById('btn-ios-match-timer-toggle');
+    const timerShell = document.getElementById('ios-match-timer-shell');
+    const timerDrawer = document.getElementById('ios-match-timer-drawer');
+
+    if (timerToggle && timerShell && timerDrawer && timerToggle.dataset.bound !== 'true') {
+        timerToggle.dataset.bound = 'true';
+        timerToggle.addEventListener('click', function () {
+            const nextOpenState = !timerShell.classList.contains('is-open');
+            timerShell.classList.toggle('is-open', nextOpenState);
+            timerToggle.setAttribute('aria-expanded', nextOpenState ? 'true' : 'false');
+            timerDrawer.setAttribute('aria-hidden', nextOpenState ? 'false' : 'true');
+        });
+    }
+
+    const inlineQuitButton = document.getElementById('btn-ios-inline-quit');
+    if (inlineQuitButton && inlineQuitButton.dataset.bound !== 'true') {
+        inlineQuitButton.dataset.bound = 'true';
+        inlineQuitButton.addEventListener('click', function () {
+            closeIosMatchTimerDrawer();
+            openQuitModal();
+        });
+    }
+
+    const chatButton = document.getElementById('btn-ios-match-chat');
+    if (chatButton && chatButton.dataset.bound !== 'true') {
+        chatButton.dataset.bound = 'true';
+        chatButton.addEventListener('click', function () {
+            proxyIosMatchControl('btn-chat');
+        });
+    }
+
+    const instructionsButton = document.getElementById('btn-ios-match-instructions');
+    if (instructionsButton && instructionsButton.dataset.bound !== 'true') {
+        instructionsButton.dataset.bound = 'true';
+        instructionsButton.addEventListener('click', function () {
+            proxyIosMatchControl('btn-settings');
+        });
+    }
+
+    syncIosMatchHudState();
+}
+
 function hideAuthOverlayForMenu() {
     if (window.Auth && typeof window.Auth.hideLogin === 'function') {
         window.Auth.hideLogin({ resetHistory: false });
@@ -44,9 +160,31 @@ function hideAuthOverlayForMenu() {
 
 function closeSettingsPanel() {
     const settingsScreen = document.getElementById('settings-screen');
-    if (settingsScreen) {
-        settingsScreen.classList.add('hidden');
+    const immediate = Boolean(arguments[0] && arguments[0].immediate === true);
+    if (!settingsScreen) {
+        syncSettingsOpenState();
+        return;
     }
+
+    if (iosSettingsCloseTimer) {
+        clearTimeout(iosSettingsCloseTimer);
+        iosSettingsCloseTimer = null;
+    }
+
+    if (isIosNativeEnvironment() && !settingsScreen.classList.contains('hidden') && !immediate) {
+        settingsScreen.classList.remove('open');
+        settingsScreen.classList.add('closing');
+        iosSettingsCloseTimer = window.setTimeout(function () {
+            settingsScreen.classList.add('hidden');
+            settingsScreen.classList.remove('closing');
+            syncSettingsOpenState();
+            iosSettingsCloseTimer = null;
+        }, IOS_PANEL_TRANSITION_MS);
+        return;
+    }
+
+    settingsScreen.classList.add('hidden');
+    settingsScreen.classList.remove('open', 'closing');
     syncSettingsOpenState();
 }
 
@@ -54,12 +192,26 @@ function toggleSettingsPanel() {
     const settingsScreen = document.getElementById('settings-screen');
     if (!settingsScreen) return;
 
-    if (settingsScreen.classList.contains('hidden')) {
+    if (settingsScreen.classList.contains('hidden') || settingsScreen.classList.contains('closing')) {
         hideAuthOverlayForMenu();
+        settingsScreen.classList.remove('hidden', 'closing');
+        if (iosSettingsCloseTimer) {
+            clearTimeout(iosSettingsCloseTimer);
+            iosSettingsCloseTimer = null;
+        }
+
+        if (isIosNativeEnvironment()) {
+            requestAnimationFrame(function () {
+                settingsScreen.classList.add('open');
+            });
+        } else {
+            settingsScreen.classList.add('open');
+        }
+        syncSettingsOpenState();
+        return;
     }
 
-    settingsScreen.classList.toggle('hidden');
-    syncSettingsOpenState();
+    closeSettingsPanel();
 }
 
 function showScreen(name) {
@@ -71,6 +223,12 @@ function showScreen(name) {
     if (name !== 'game' && typeof GameRenderer !== 'undefined') {
         if (typeof GameRenderer.stopLocalTimer === 'function') {
             GameRenderer.stopLocalTimer();
+        }
+        if (typeof GameRenderer.resetDynamicIslandTimerBaselines === 'function') {
+            GameRenderer.resetDynamicIslandTimerBaselines();
+        }
+        if (typeof GameRenderer.resetDynamicIslandRing === 'function') {
+            GameRenderer.resetDynamicIslandRing();
         }
         if (typeof GameRenderer.resetInfoIconPlacement === 'function') {
             GameRenderer.resetInfoIconPlacement();
@@ -84,6 +242,25 @@ function showScreen(name) {
     syncLocalSelectionOpenState();
 
     document.body.classList.toggle('is-game-screen', name === 'game');
+    document.body.classList.toggle(
+        'ios-match-active',
+        name === 'game' &&
+        document.body.classList.contains('is-ios') &&
+        document.body.classList.contains('is-native')
+    );
+
+    if (
+        name === 'game' &&
+        typeof GameRenderer !== 'undefined' &&
+        typeof GameRenderer.syncDynamicIslandRing === 'function' &&
+        GameRenderer.latestLocalGameState &&
+        GameRenderer.latestLocalGameState.currentPlayer
+    ) {
+        GameRenderer.syncDynamicIslandRing(
+            GameRenderer.latestLocalGameState.currentPlayer,
+            GameRenderer.latestLocalGameState.playerTimers
+        );
+    }
 
     const quitButton = document.getElementById('btn-quit');
     if (quitButton) {
@@ -106,6 +283,8 @@ function showScreen(name) {
     if (typeof syncEmoteTrayState === 'function') {
         syncEmoteTrayState();
     }
+
+    syncIosMatchHudState();
 }
 
 function openQuitModal() {
@@ -173,7 +352,7 @@ async function startLocalAiGame() {
 
 function openLocalPlaySelection() {
     hideAuthOverlayForMenu();
-    closeSettingsPanel();
+    closeSettingsPanel({ immediate: true });
     const sideMenu = document.getElementById('side-menu');
     if (sideMenu) sideMenu.classList.remove('open');
     const friendsPanel = document.getElementById('friends-panel');
@@ -196,6 +375,7 @@ function closeLocalPlaySelection() {
 }
 
 function bindNavigation() {
+    bindIosMatchHud();
     addListener('btn-local', openLocalPlaySelection);
     addListener('btn-local-classic', startLocalGame);
     addListener('btn-local-ai-selection', startLocalAiGame);
