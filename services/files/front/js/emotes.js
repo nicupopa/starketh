@@ -8,6 +8,10 @@ const EMOTE_CONFIG = {
     mind_trick: { label: 'Mind Trick', codePoint: 0x1F300 }
 };
 let emoteCooldownTimer = null;
+let lastLocalQuickEmote = {
+    emoteId: null,
+    timestamp: 0
+};
 
 window.addEventListener("roomIdChanged", (e) => {
     console.log("recu un nouveau rid", e.detail.rId);
@@ -27,9 +31,85 @@ function getEmoteTray() {
     return document.getElementById('emote-tray');
 }
 
+function getQuickChatFloatingHost() {
+    if (isIosNativePlatform()) {
+        const overlayHost = document.getElementById('ios-match-emote-overlay');
+        if (overlayHost) {
+            return overlayHost;
+        }
+    }
+
+    return getEmoteTray();
+}
+
 function getEmoteButtons() {
     const tray = getEmoteTray();
     return tray ? Array.from(tray.querySelectorAll('.emote-button')) : [];
+}
+
+function isIosNativePlatform() {
+    if (window.StarkethRuntime && typeof window.StarkethRuntime.getPlatform === 'function') {
+        return window.StarkethRuntime.getPlatform() === 'ios';
+    }
+
+    return Boolean(document.body && document.body.classList.contains('is-ios'));
+}
+
+function getLocalPlayerId() {
+    if (typeof GameRenderer === 'undefined') return null;
+
+    const playerId = Number(GameRenderer.playerOnlineId);
+    return Number.isFinite(playerId) ? playerId : null;
+}
+
+function getQuickEmoteTone(senderPlayerId, explicitTone) {
+    if (explicitTone) return explicitTone;
+
+    const localPlayerId = getLocalPlayerId();
+    const senderId = Number(senderPlayerId);
+
+    if (Number.isFinite(senderId) && Number.isFinite(localPlayerId) && senderId === localPlayerId) {
+        return 'local';
+    }
+
+    return 'remote';
+}
+
+function shouldSkipLocalEcho(payload) {
+    if (!payload || !payload.emoteId) return false;
+
+    const senderId = Number(payload.senderPlayerId);
+    const localPlayerId = getLocalPlayerId();
+    if (!Number.isFinite(senderId) || !Number.isFinite(localPlayerId) || senderId !== localPlayerId) {
+        return false;
+    }
+
+    return lastLocalQuickEmote.emoteId === payload.emoteId &&
+        Date.now() - lastLocalQuickEmote.timestamp < 1200;
+}
+
+function renderQuickChatFloatingEmote(payload, explicitTone) {
+    if (!isIosNativePlatform() || !payload || !payload.emoteId) return;
+
+    const tray = getEmoteTray();
+    const floatingHost = getQuickChatFloatingHost();
+    const config = EMOTE_CONFIG[payload.emoteId];
+    if (!tray || !floatingHost || !config) return;
+
+    floatingHost.querySelectorAll('.quick-chat-floating-emote').forEach((existingEmote) => existingEmote.remove());
+
+    const tone = getQuickEmoteTone(payload.senderPlayerId, explicitTone);
+    const emote = document.createElement('span');
+    emote.className = `quick-chat-floating-emote quick-chat-floating-emote--${tone}`;
+    emote.textContent = String.fromCodePoint(config.codePoint);
+    emote.setAttribute('aria-label', `${config.label} quick chat emote`);
+    emote.setAttribute('role', 'img');
+
+    floatingHost.appendChild(emote);
+
+    const removeEmote = () => emote.remove();
+    emote.addEventListener('animationend', removeEmote, { once: true });
+    setTimeout(removeEmote, 1700);
 }
 
 function resetEmoteCooldown() {
@@ -111,6 +191,15 @@ function sendEmote(emoteId) {
 
     try {
         SocketClient.emitEmote(currentRoomId, emoteId);
+        lastLocalQuickEmote = {
+            emoteId,
+            timestamp: Date.now()
+        };
+        renderQuickChatFloatingEmote({
+            roomId: currentRoomId,
+            emoteId,
+            senderPlayerId: getLocalPlayerId()
+        }, 'local');
         startEmoteCooldown();
     } catch (err) {
         console.warn('[EMOTE] Unable to send emote:', err.message);
@@ -126,8 +215,14 @@ function renderHologramEmote(payload) {
     if (!payload || payload.roomId !== currentRoomId || !isOnlineMatchActive()) return;
 
     const config = EMOTE_CONFIG[payload.emoteId];
+    if (!config) return;
+
+    if (!shouldSkipLocalEcho(payload)) {
+        renderQuickChatFloatingEmote(payload);
+    }
+
     const anchor = getEmoteAnchor(payload.senderPlayerId);
-    if (!config || !anchor) return;
+    if (!anchor) return;
 
     const emote = document.createElement('span');
     emote.className = `hologram-emote hologram-emote--player-${payload.senderPlayerId}`;
@@ -184,6 +279,7 @@ window.EmoteUI = {
     clearOnlineMatchContext: clearOnlineMatchContext,
     bind: bindEmoteTray,
     renderHologram: renderHologramEmote,
+    renderQuickChatFloating: renderQuickChatFloatingEmote,
     showAbandonmentPrompt: showAbandonmentPrompt
 };
 window.isOnlineMatchActive = isOnlineMatchActive;
@@ -191,5 +287,6 @@ window.syncEmoteTrayState = syncEmoteTrayState;
 window.clearOnlineMatchContext = clearOnlineMatchContext;
 window.bindEmoteTray = bindEmoteTray;
 window.renderHologramEmote = renderHologramEmote;
+window.renderQuickChatFloatingEmote = renderQuickChatFloatingEmote;
 window.showAbandonmentPrompt = showAbandonmentPrompt;
 bindEmoteTray();

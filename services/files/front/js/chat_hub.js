@@ -5,6 +5,7 @@ const ChatHub = {
     activeTab: 'global',
     friendTabs: [],
     MAX_FRIEND_TABS: 3,
+    closeTransitionTimer: null,
     scrollSupportReady: false,
     mobileFriendCache: [],
     mobileFriendsLoading: false,
@@ -31,9 +32,21 @@ const ChatHub = {
             return;
         }
         this.closeNativePanelsBehindChat();
+        if (this.closeTransitionTimer) {
+            window.clearTimeout(this.closeTransitionTimer);
+            this.closeTransitionTimer = null;
+        }
         this.isOpen = true;
         this.hub.classList.remove('hidden');
-        this.hub.classList.add('open');
+        this.hub.classList.remove('closing');
+        if (this.isIosNativeLayout()) {
+            requestAnimationFrame(() => {
+                if (!this.hub) return;
+                this.hub.classList.add('open');
+            });
+        } else {
+            this.hub.classList.add('open');
+        }
         this.switchTab(tabName || this.activeTab);
         this.ensureSocketListeners();
         this.ensureScrollSupport();
@@ -44,8 +57,24 @@ const ChatHub = {
     close() {
         this.isOpen = false;
         if (this.hub) {
-            this.hub.classList.add('hidden');
-            this.hub.classList.remove('open');
+            if (this.closeTransitionTimer) {
+                window.clearTimeout(this.closeTransitionTimer);
+                this.closeTransitionTimer = null;
+            }
+
+            if (this.isIosNativeLayout()) {
+                this.hub.classList.remove('open');
+                this.hub.classList.add('closing');
+                this.closeTransitionTimer = window.setTimeout(() => {
+                    if (!this.hub) return;
+                    this.hub.classList.add('hidden');
+                    this.hub.classList.remove('closing');
+                    this.closeTransitionTimer = null;
+                }, 320);
+            } else {
+                this.hub.classList.add('hidden');
+                this.hub.classList.remove('open');
+            }
         }
         this.clearMobileTabRemovalState();
         this.closeMobileFriendPopup();
@@ -59,6 +88,14 @@ const ChatHub = {
 
     isNativeLayout() {
         return Boolean(document.body && document.body.classList.contains('is-native'));
+    },
+
+    isIosNativeLayout() {
+        return Boolean(
+            document.body &&
+            document.body.classList.contains('is-native') &&
+            document.body.classList.contains('is-ios')
+        );
     },
 
     closeNativePanelsBehindChat() {
