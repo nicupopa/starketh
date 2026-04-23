@@ -102,6 +102,11 @@ const GameRenderer = {
     latestLocalGameState: null,
     mobileReserveOutsideListenerBound: false,
     mobileLayoutResizeListenerBound: false,
+    dynamicIslandStrokeLength: null,
+    dynamicIslandTimerBaselines: {
+        1: null,
+        2: null,
+    },
 
     getMobileViewportWidth: function() {
         const widths = [
@@ -141,6 +146,116 @@ const GameRenderer = {
         return `${minutes}:${remainingSeconds}`;
     },
 
+    isIosDynamicIslandEnabled: function() {
+        return Boolean(
+            document.body &&
+            document.body.classList.contains('is-native') &&
+            document.body.classList.contains('is-ios') &&
+            document.body.classList.contains('ios-match-active')
+        );
+    },
+
+    resetDynamicIslandTimerBaselines: function() {
+        this.dynamicIslandTimerBaselines = {
+            1: null,
+            2: null,
+        };
+    },
+
+    getDynamicIslandStrokeLength: function() {
+        if (Number.isFinite(this.dynamicIslandStrokeLength) && this.dynamicIslandStrokeLength > 0) {
+            return this.dynamicIslandStrokeLength;
+        }
+
+        const progressRing = document.getElementById('dynamic-island-ring-progress');
+        if (progressRing && typeof progressRing.getTotalLength === 'function') {
+            try {
+                const totalLength = progressRing.getTotalLength();
+                if (Number.isFinite(totalLength) && totalLength > 0) {
+                    this.dynamicIslandStrokeLength = totalLength;
+                    return totalLength;
+                }
+            } catch (error) {
+                console.warn('[HUD] Unable to measure Dynamic Island ring length:', error);
+            }
+        }
+
+        const width = 122;
+        const height = 34;
+        const radius = 17;
+        this.dynamicIslandStrokeLength = (2 * (width + height - (4 * radius))) + (2 * Math.PI * radius);
+        return this.dynamicIslandStrokeLength;
+    },
+
+    getActivePlayerHudColor: function(activePlayerId) {
+        const playerId = Number(activePlayerId);
+        if (playerId === 1) return '#FF4D4D';
+        if (playerId === 2) return '#00AEEF';
+        return '#FFE81F';
+    },
+
+    resetDynamicIslandRing: function() {
+        const ring = document.getElementById('dynamic-island-ring');
+        const progressRing = document.getElementById('dynamic-island-ring-progress');
+
+        if (ring) {
+            ring.setAttribute('aria-hidden', 'true');
+            ring.style.setProperty('--dynamic-island-ring-color', '#ffe81f');
+        }
+
+        if (progressRing) {
+            progressRing.style.stroke = '#FFE81F';
+            progressRing.style.strokeDasharray = '0';
+            progressRing.style.strokeDashoffset = '0';
+        }
+    },
+
+    syncDynamicIslandTimerBaselines: function(playerTimers) {
+        if (!playerTimers) return;
+
+        [1, 2].forEach((playerId) => {
+            const remainingSeconds = Number(playerTimers[playerId]);
+            if (!Number.isFinite(remainingSeconds)) return;
+
+            const knownBaseline = Number(this.dynamicIslandTimerBaselines[playerId]);
+            if (!Number.isFinite(knownBaseline) || remainingSeconds > knownBaseline) {
+                this.dynamicIslandTimerBaselines[playerId] = remainingSeconds;
+            }
+        });
+    },
+
+    syncDynamicIslandRing: function(currentPlayer, playerTimers) {
+        const ring = document.getElementById('dynamic-island-ring');
+        const progressRing = document.getElementById('dynamic-island-ring-progress');
+        if (!ring || !progressRing) return;
+
+        if (!this.isIosDynamicIslandEnabled()) {
+            this.resetDynamicIslandRing();
+            return;
+        }
+
+        const activePlayerId = Number(currentPlayer && currentPlayer.id);
+        const remainingSeconds = Number(playerTimers && playerTimers[activePlayerId]);
+        if (!Number.isFinite(activePlayerId) || !Number.isFinite(remainingSeconds)) {
+            this.resetDynamicIslandRing();
+            return;
+        }
+
+        this.syncDynamicIslandTimerBaselines(playerTimers);
+
+        const knownBaseline = Number(this.dynamicIslandTimerBaselines[activePlayerId]);
+        const baselineSeconds = Number.isFinite(knownBaseline) && knownBaseline > 0 ? knownBaseline : Math.max(1, remainingSeconds);
+        const strokeLength = this.getDynamicIslandStrokeLength();
+        const completionRatio = Math.min(1, Math.max(0, remainingSeconds / baselineSeconds));
+        const strokeColor = this.getActivePlayerHudColor(activePlayerId);
+
+        ring.setAttribute('aria-hidden', 'false');
+        ring.style.setProperty('--dynamic-island-ring-color', strokeColor);
+        progressRing.style.stroke = strokeColor;
+        progressRing.style.strokeDasharray = `${strokeLength}`;
+        progressRing.style.strokeDashoffset = `${strokeLength * (1 - completionRatio)}`;
+    },
+
     updateTurnDisplay: function(data) {
         const turnText = document.getElementById('player-turn');
         const playerOneTimer = document.getElementById('player-one-timer');
@@ -159,6 +274,7 @@ const GameRenderer = {
             turnText.innerText = 'Please wait...';
             turnText.removeAttribute('data-active-time');
             this.syncTurnHudState(null);
+            this.resetDynamicIslandRing();
             return;
         }
 
@@ -170,6 +286,7 @@ const GameRenderer = {
             turnText.removeAttribute('data-active-time');
         }
         this.syncTurnHudState(currentPlayer.id);
+        this.syncDynamicIslandRing(currentPlayer, playerTimers);
 
         if (playerOneName) {
             playerOneName.innerText = player1 && player1.name ? player1.name : 'Player 1';
@@ -192,6 +309,10 @@ const GameRenderer = {
         if (this.localTimerIntervalId) {
             clearInterval(this.localTimerIntervalId);
             this.localTimerIntervalId = null;
+        }
+
+        if (!this.roomId) {
+            this.localTimerGameId = null;
         }
     },
 
@@ -783,6 +904,11 @@ const GameRenderer = {
         if (!(end && winner)) {
             window.lastMatchResult = null;
         }
+        if (String(this.idOfMyGame) !== String(gameState.game.id)) {
+            this.resetDynamicIslandTimerBaselines();
+            this.resetDynamicIslandRing();
+        }
+
         this.idOfMyGame = gameState.game.id;
         console.log("id",this.idOfMyGame);
         // debug
