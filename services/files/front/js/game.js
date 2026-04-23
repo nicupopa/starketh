@@ -100,6 +100,39 @@ const GameRenderer = {
     localTimerIntervalId: null,
     localTimerGameId: null,
     latestLocalGameState: null,
+    mobileReserveOutsideListenerBound: false,
+    mobileLayoutResizeListenerBound: false,
+
+    getMobileViewportWidth: function() {
+        const widths = [
+            window.visualViewport && window.visualViewport.width,
+            window.innerWidth,
+            document.documentElement && document.documentElement.clientWidth,
+            window.screen && window.screen.width
+        ].map(Number).filter((width) => Number.isFinite(width) && width > 0);
+
+        return widths.length ? Math.min(...widths) : 0;
+    },
+
+    syncMobileGameLayout: function() {
+        const viewportWidth = this.getMobileViewportWidth();
+        const isNativeMobile = !!(window.MobileBridge && typeof window.MobileBridge.isNative === 'function' && window.MobileBridge.isNative());
+        const shouldUseMobileLayout = isNativeMobile || viewportWidth <= 900;
+        const layoutWidth = viewportWidth > 0 ? Math.min(viewportWidth, 900) : 390;
+
+        document.body.classList.toggle('mobile-game-layout', shouldUseMobileLayout);
+        document.documentElement.style.setProperty('--mobile-viewport-width', `${layoutWidth}px`);
+
+        if (!this.mobileLayoutResizeListenerBound) {
+            const syncLayout = () => this.syncMobileGameLayout();
+            window.addEventListener('resize', syncLayout);
+            window.addEventListener('orientationchange', syncLayout);
+            if (window.visualViewport) {
+                window.visualViewport.addEventListener('resize', syncLayout);
+            }
+            this.mobileLayoutResizeListenerBound = true;
+        }
+    },
 
     formatTimer: function(seconds) {
         const safeSeconds = Math.max(0, Number(seconds) || 0);
@@ -124,11 +157,18 @@ const GameRenderer = {
         const player2 = data && data.player2 ? data.player2 : null;
         if (!currentPlayer) {
             turnText.innerText = 'Please wait...';
+            turnText.removeAttribute('data-active-time');
             this.syncTurnHudState(null);
             return;
         }
 
         turnText.innerText = `Turn: ${currentPlayer.name}`;
+        const activePlayerId = Number(currentPlayer.id);
+        if (playerTimers && Number.isFinite(activePlayerId) && playerTimers[activePlayerId] !== undefined) {
+            turnText.setAttribute('data-active-time', this.formatTimer(playerTimers[activePlayerId]));
+        } else {
+            turnText.removeAttribute('data-active-time');
+        }
         this.syncTurnHudState(currentPlayer.id);
 
         if (playerOneName) {
@@ -166,6 +206,134 @@ const GameRenderer = {
         this.selectedReservePieceRepresentation = null;
         document.querySelectorAll('.case.selected').forEach((cell) => cell.classList.remove('selected'));
         document.querySelectorAll('.selected-piece').forEach((piece) => piece.classList.remove('selected-piece'));
+    },
+
+    toggleMobileReserveMenu: function() {
+        const controls = document.getElementById('mobile-reserve-controls');
+        const toggleButton = document.getElementById('btn-mobile-reserve');
+        const menu = document.getElementById('mobile-reserve-menu');
+        if (!controls || !toggleButton || !menu) return;
+
+        const isOpen = controls.classList.toggle('is-open');
+        toggleButton.setAttribute('aria-expanded', String(isOpen));
+        menu.setAttribute('aria-hidden', String(!isOpen));
+    },
+
+    closeMobileReserveMenu: function() {
+        const controls = document.getElementById('mobile-reserve-controls');
+        const toggleButton = document.getElementById('btn-mobile-reserve');
+        const menu = document.getElementById('mobile-reserve-menu');
+        if (!controls || !toggleButton || !menu) return;
+
+        controls.classList.remove('is-open');
+        toggleButton.setAttribute('aria-expanded', 'false');
+        menu.setAttribute('aria-hidden', 'true');
+    },
+
+    setupMobileReserveOutsideClose: function() {
+        if (this.mobileReserveOutsideListenerBound) return;
+
+        document.addEventListener('pointerdown', (event) => {
+            const controls = document.getElementById('mobile-reserve-controls');
+            if (!controls || !controls.classList.contains('is-open')) return;
+            if (controls.contains(event.target)) return;
+
+            this.closeMobileReserveMenu();
+            event.preventDefault();
+            event.stopPropagation();
+        }, true);
+
+        this.mobileReserveOutsideListenerBound = true;
+    },
+
+    getPieceRotation: function(piece) {
+        const orientation = piece && piece.orientation ? piece.orientation : 'N';
+        let rotation = 0;
+        if (orientation === 'E') rotation = 90;
+        else if (orientation === 'S') rotation = 180;
+        else if (orientation === 'W') rotation = 270;
+
+        const boardContainer = document.getElementById('board-container');
+        const isPlayerOneView = boardContainer && boardContainer.classList.contains('player-one');
+        if (Number(piece && piece.ownerId) === 1 && isPlayerOneView) {
+            rotation += 180;
+        }
+
+        return rotation % 360;
+    },
+
+    syncMobileReserveTilePreview: function(tileElement, reservePiece) {
+        if (!tileElement) return;
+
+        const image = tileElement.querySelector('.mobile-reserve-piece');
+        if (!image) return;
+
+        image.style.transform = reservePiece ? `rotate(${this.getPieceRotation(reservePiece)}deg)` : '';
+    },
+
+    selectMobileReservePiece: function(reservePieces, ownerId, tileElement) {
+        if (!Array.isArray(reservePieces) || reservePieces.length === 0 || !tileElement) return;
+        if (!this.canSelectPiece(ownerId)) return;
+
+        const reservePiece = reservePieces[0];
+        if (this.selectedReservePiece && this.selectedReservePiece.id == reservePiece.id) {
+            this.clearSelectionState();
+            return;
+        }
+
+        if (this.selectedReservePieceRepresentation) {
+            this.selectedReservePieceRepresentation.classList.remove('selected-piece');
+        }
+
+        document.querySelectorAll('.case.selected').forEach((cell) => cell.classList.remove('selected'));
+        document.querySelectorAll('.selected-piece').forEach((piece) => piece.classList.remove('selected-piece'));
+
+        this.selected = null;
+        this.selectedReservePiece = reservePiece;
+        this.selectedReservePieceRepresentation = tileElement;
+        tileElement.classList.add('selected-piece');
+        this.syncMobileReserveTilePreview(tileElement, reservePiece);
+    },
+
+    updateMobileReserveMenu: function(pieceOnReservePlayer1, pieceOnReservePlayer2) {
+        const controls = document.getElementById('mobile-reserve-controls');
+        const toggleButton = document.getElementById('btn-mobile-reserve');
+        const redTile = document.getElementById('mobile-reserve-red');
+        const blueTile = document.getElementById('mobile-reserve-blue');
+        const redCount = document.getElementById('mobile-reserve-red-count');
+        const blueCount = document.getElementById('mobile-reserve-blue-count');
+        if (!controls || !toggleButton || !redTile || !blueTile || !redCount || !blueCount) return;
+
+        const redReserve = Array.isArray(pieceOnReservePlayer1) ? pieceOnReservePlayer1.filter((piece) => piece.type === 'Pyramid') : [];
+        const blueReserve = Array.isArray(pieceOnReservePlayer2) ? pieceOnReservePlayer2.filter((piece) => piece.type === 'Pyramid') : [];
+
+        redCount.innerText = String(redReserve.length);
+        blueCount.innerText = String(blueReserve.length);
+
+        redTile.disabled = redReserve.length === 0 || !this.canSelectPiece(1);
+        blueTile.disabled = blueReserve.length === 0 || !this.canSelectPiece(2);
+
+        const selectedRedPiece = this.selectedReservePiece ? redReserve.find((piece) => piece.id == this.selectedReservePiece.id) : null;
+        const selectedBluePiece = this.selectedReservePiece ? blueReserve.find((piece) => piece.id == this.selectedReservePiece.id) : null;
+
+        redTile.classList.toggle('selected-piece', !!selectedRedPiece);
+        blueTile.classList.toggle('selected-piece', !!selectedBluePiece);
+
+        if (selectedRedPiece) {
+            this.selectedReservePiece = selectedRedPiece;
+            this.selectedReservePieceRepresentation = redTile;
+        } else if (selectedBluePiece) {
+            this.selectedReservePiece = selectedBluePiece;
+            this.selectedReservePieceRepresentation = blueTile;
+        }
+
+        this.syncMobileReserveTilePreview(redTile, selectedRedPiece || redReserve[0]);
+        this.syncMobileReserveTilePreview(blueTile, selectedBluePiece || blueReserve[0]);
+
+        this.setupMobileReserveOutsideClose();
+        toggleButton.onclick = () => this.toggleMobileReserveMenu();
+        redTile.onclick = () => this.selectMobileReservePiece(redReserve, 1, redTile);
+        blueTile.onclick = () => this.selectMobileReservePiece(blueReserve, 2, blueTile);
     },
 
     canSelectPiece: function(pieceOwner) {
@@ -590,6 +758,8 @@ const GameRenderer = {
     },
 
     render: function(data,rId=null) {
+        this.syncMobileGameLayout();
+
         let gameState = data.gameState ? data.gameState : data;
         this.latestLocalGameState = cloneStateSnapshot(gameState);
         if(rId){this.roomId= rId 
@@ -908,6 +1078,8 @@ const GameRenderer = {
             }
 
         }
+
+        this.updateMobileReserveMenu(pieceOnReservePlayer1, pieceOnReservePlayer2);
 
         //this.selectedReservePiece = null;
         this.selected = null;

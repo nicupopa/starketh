@@ -59,6 +59,8 @@ services:
   files:
     build: ./services/files
     container_name: file_server
+    volumes:
+      - ./services/files/front:/app/front
     expose:
       - "8001" # only accessible inside network
     environment:
