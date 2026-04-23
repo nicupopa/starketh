@@ -1,1 +1,2095 @@
-﻿/* Capacitor/mobile-only overrides belong here after desktop parity is confirmed. */
+﻿/* Capacitor/native-only overrides. These rules stay inert on desktop/web because
+   mobile.js only adds .is-native when StarkethRuntime reports a native platform. */
+
+body.is-native {
+    width: 100vw;
+    min-height: 100vh;
+    overflow: hidden;
+    touch-action: manipulation;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body.is-native .screen {
+    min-height: 100vh;
+    height: 100vh;
+    padding-top: calc(76px + env(safe-area-inset-top, 0px));
+    padding-right: calc(18px + env(safe-area-inset-right, 0px));
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(18px + env(safe-area-inset-left, 0px));
+}
+
+body.is-native #top-bar {
+    height: calc(62px + env(safe-area-inset-top, 0px));
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-right: calc(8px + env(safe-area-inset-right, 0px));
+    padding-left: calc(8px + env(safe-area-inset-left, 0px));
+    border-bottom-width: 1px;
+    justify-content: space-between;
+}
+
+body.is-native #top-logo {
+    display: none;
+}
+
+body.is-native #top-bar .top-bar-right {
+    width: 100%;
+    max-width: none;
+    margin-right: 0;
+    margin-left: 0;
+    padding: 0;
+    gap: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    clip-path: none;
+}
+
+body.is-native .nav-text {
+    order: 2;
+    max-width: 38vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    letter-spacing: 0.8px;
+}
+
+body.is-native #btn-top-login {
+    order: 4;
+    margin-left: auto;
+    margin-right: 0;
+}
+
+body.is-native #btn-top-login,
+body.is-native #btn-quit {
+    min-height: 48px;
+    min-width: 48px;
+    padding: 0 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+body.is-native #btn-quit {
+    order: 5;
+    margin-left: 0;
+}
+
+body.is-native .profile-circle {
+    order: 1;
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    margin-left: 0;
+    margin-right: 4px;
+    flex: 0 0 auto;
+    box-shadow: none;
+}
+
+body.is-native #main-menu {
+    justify-content: center;
+    overflow-x: hidden;
+}
+
+body.is-native #main-menu .menu-content {
+    width: 92vw;
+    max-width: 420px;
+    min-height: auto;
+    margin: auto;
+    padding: 0;
+    overflow: visible;
+    align-items: center;
+}
+
+body.is-native #main-menu .game-title {
+    max-width: 100%;
+    margin: 0 0 34px;
+    font-size: 64px;
+    line-height: 0.95;
+    letter-spacing: 3px;
+    text-align: center;
+    transform: perspective(260px) rotateX(18deg);
+}
+
+body.is-native #main-menu .button-group {
+    width: 100%;
+    gap: 14px;
+    align-items: center;
+}
+
+body.is-native #main-menu .menu-btn {
+    width: 100%;
+    max-width: 340px;
+    min-height: 54px;
+    padding: 14px 18px;
+    font-size: 16px;
+    line-height: 1.1;
+    letter-spacing: 1.8px;
+}
+
+body.is-native .settings-icon,
+body.is-native #btn-chat {
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    width: 54px;
+    height: 54px;
+    min-width: 54px;
+    min-height: 54px;
+}
+
+body.is-native .settings-icon {
+    left: calc(18px + env(safe-area-inset-left, 0px));
+}
+
+body.is-native #btn-chat {
+    right: calc(18px + env(safe-area-inset-right, 0px));
+}
+
+body.is-native #auth-screen {
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-right: calc(18px + env(safe-area-inset-right, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(18px + env(safe-area-inset-left, 0px));
+}
+
+body.is-native #auth-screen .auth-container {
+    width: 92vw;
+    max-width: 420px;
+    max-height: calc(100vh - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    padding: 30px 22px;
+    overflow-y: auto;
+}
+
+body.is-native #auth-screen .auth-container h1 {
+    font-size: 42px;
+}
+
+body.is-native #auth-screen .auth-container h2 {
+    font-size: 22px;
+    letter-spacing: 3px;
+}
+
+body.is-native #auth-screen .auth-container input,
+body.is-native #auth-screen .auth-container select.auth-select,
+body.is-native #auth-screen .auth-container button {
+    min-height: 48px;
+    font-size: 16px;
+}
+
+body.is-native #side-menu {
+    top: 0;
+    left: 0;
+    right: auto;
+    width: 100vw;
+    max-width: 100vw;
+    height: 100vh;
+    padding-top: calc(16px + env(safe-area-inset-top, 0px));
+    padding-right: calc(16px + env(safe-area-inset-right, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(16px + env(safe-area-inset-left, 0px));
+    border-left: 0;
+    box-sizing: border-box;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    z-index: 3200;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    transform: translateX(100%);
+    transition: transform 0.3s ease-in-out;
+}
+
+body.is-native #side-menu.open {
+    right: auto;
+    transform: translateX(0);
+}
+
+body.is-native #side-menu .close-btn {
+    order: 2;
+    position: absolute;
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    right: calc(10px + env(safe-area-inset-right, 0px));
+    margin: 0;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+body.is-native #side-menu .panel-title {
+    order: 1;
+    width: 100%;
+    margin: 0;
+    padding-bottom: 0;
+    border-bottom: 0;
+    text-align: left;
+}
+
+body.is-native #side-menu .drawer-profile-header {
+    order: 3;
+    width: 100%;
+    margin-top: 20px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0;
+}
+
+body.is-native #side-menu .drawer-profile-pic {
+    order: 0;
+    width: 75px;
+    height: 75px;
+    font-size: 32px;
+    margin-right: 15px;
+    box-shadow: 0 0 18px rgba(255, 232, 31, 0.76), inset 0 0 10px rgba(255, 232, 31, 0.24);
+}
+
+body.is-native #side-menu .drawer-profile-copy {
+    order: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    min-width: 0;
+}
+
+body.is-native #side-menu .drawer-username {
+    display: block;
+    margin: 0;
+    font-size: 28px;
+    line-height: 1;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    font-family: var(--font-title, "Impact", sans-serif);
+    text-shadow: 0 0 10px rgba(255, 232, 31, 0.42);
+}
+
+body.is-native #side-menu .drawer-rank {
+    margin-top: 6px;
+    font-size: 14px;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: #c78c3a;
+    text-shadow: 0 0 6px rgba(199, 140, 58, 0.35);
+    text-align: left;
+}
+
+body.is-native #side-menu .drawer-divider {
+    order: 4;
+    width: 100%;
+    margin: 0 0 14px;
+}
+
+body.is-native #side-menu .menu-btn,
+body.is-native #side-menu .drawer-logout-btn {
+    order: 5;
+    width: min(340px, 86vw);
+    margin-left: auto;
+    margin-right: auto;
+    align-self: center;
+}
+
+body.is-native #friends-panel,
+body.is-native #statistics-panel,
+body.is-native #leaderboard-panel,
+body.is-native #achievements-panel {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: auto;
+    width: 100vw;
+    max-width: 100vw;
+    height: 100vh;
+    padding-top: 0;
+    padding-right: 0;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    padding-left: 0;
+    border-left: 0;
+    box-sizing: border-box;
+    background-color: rgba(0, 0, 0, 0.88);
+    z-index: 3250;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: flex-start;
+    align-content: flex-start;
+    gap: 0;
+    overflow: hidden;
+    overscroll-behavior: contain;
+    transform: translateX(100%);
+    transition: transform 0.3s ease-in-out;
+}
+
+body.is-native #friends-panel.open,
+body.is-native #statistics-panel.open,
+body.is-native #leaderboard-panel.open,
+body.is-native #achievements-panel.open {
+    right: auto;
+    transform: translateX(0);
+}
+
+body.is-native #friends-panel .close-btn,
+body.is-native #statistics-panel .close-btn,
+body.is-native #leaderboard-panel .close-btn,
+body.is-native #achievements-panel .close-btn {
+    position: absolute;
+    top: calc(26px + env(safe-area-inset-top, 0px));
+    right: calc(20px + env(safe-area-inset-right, 0px));
+    width: 48px;
+    height: 48px;
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 3300;
+}
+
+body.is-native #friends-panel .panel-title,
+body.is-native #statistics-panel .panel-title,
+body.is-native #leaderboard-panel .panel-title,
+body.is-native #achievements-panel .panel-title {
+    width: 100%;
+    height: calc(74px + env(safe-area-inset-top, 0px));
+    padding: calc(26px + env(safe-area-inset-top, 0px)) 84px 0 20px;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0;
+    text-align: left;
+}
+
+body.is-native #friends-panel > #btn-back-friends,
+body.is-native #friends-panel > #btn-toggle-search,
+body.is-native #statistics-panel > #btn-back-statistics,
+body.is-native #leaderboard-panel > #btn-back-leaderboard,
+body.is-native #achievements-panel > #btn-back-achievements {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 10px;
+    width: 100%;
+    padding: 0 20px;
+    box-sizing: border-box;
+    justify-content: flex-start;
+    margin: 0 0 25px;
+}
+
+body.is-native #friends-panel > #friend-search-container,
+body.is-native #statistics-panel > #btn-back-statistics,
+body.is-native #leaderboard-panel > #btn-back-leaderboard,
+body.is-native #achievements-panel > #btn-back-achievements,
+body.is-native #friends-panel > #btn-back-friends,
+body.is-native #friends-panel > #btn-toggle-search {
+    margin-bottom: 25px;
+}
+
+body.is-native #friends-panel > #btn-back-friends,
+body.is-native #friends-panel > #btn-toggle-search {
+    width: auto;
+    min-width: 132px;
+    padding: 0 14px;
+}
+
+body.is-native #friends-panel > #btn-back-friends {
+    margin-left: 20px;
+}
+
+body.is-native #friends-panel > #friend-search-container {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 10px;
+    width: 100%;
+    padding: 0 20px;
+    box-sizing: border-box;
+    justify-content: flex-start;
+    margin: 0 0 25px;
+}
+
+body.is-native #friends-panel > #pending-requests-section,
+body.is-native #friends-panel > #friends-list-container,
+body.is-native #statistics-panel .statistics-grid,
+body.is-native #leaderboard-panel #leaderboard-list,
+body.is-native #achievements-panel .achievements-panel-body,
+body.is-native #achievements-panel #achievements-list {
+    width: calc(100% - 40px);
+    margin-left: 20px;
+    margin-right: 20px;
+    max-height: 80vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+body.is-native #friends-panel #pending-requests-container,
+body.is-native #friends-panel #friend-search-results,
+body.is-native #friends-panel #friends-list-container,
+body.is-native #statistics-panel .statistics-grid,
+body.is-native #leaderboard-panel .leaderboard-list,
+body.is-native #achievements-panel .achievements-list {
+    width: 100%;
+    max-height: 80vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+body.is-native #achievements-panel .achievements-progress {
+    width: calc(100% - 40px);
+    margin: 0 20px;
+    text-align: left;
+}
+
+/* Native full-screen submenu refinements: header alignment and bottom actions. */
+body.is-native #friends-panel,
+body.is-native #statistics-panel,
+body.is-native #leaderboard-panel,
+body.is-native #achievements-panel {
+    padding-top: calc(84px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+}
+
+body.is-native #friends-panel .panel-title,
+body.is-native #statistics-panel .panel-title,
+body.is-native #leaderboard-panel .panel-title,
+body.is-native #achievements-panel .panel-title {
+    position: absolute;
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    left: calc(20px + env(safe-area-inset-left, 0px));
+    right: calc(84px + env(safe-area-inset-right, 0px));
+    width: auto;
+    height: 48px;
+    margin: 0;
+    padding: 0;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    box-sizing: border-box;
+    text-align: left;
+    border-bottom: 0;
+}
+
+body.is-native #friends-panel .close-btn,
+body.is-native #statistics-panel .close-btn,
+body.is-native #leaderboard-panel .close-btn,
+body.is-native #achievements-panel .close-btn {
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    right: calc(10px + env(safe-area-inset-right, 0px));
+    margin: 0;
+    padding: 0;
+    line-height: 1;
+    align-items: center;
+    justify-content: center;
+}
+
+body.is-native #friends-panel > #btn-back-friends,
+body.is-native #statistics-panel > #btn-back-statistics,
+body.is-native #leaderboard-panel > #btn-back-leaderboard,
+body.is-native #achievements-panel > #btn-back-achievements {
+    position: absolute;
+    left: 50%;
+    bottom: calc(30px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    z-index: 3295;
+    width: 86vw;
+    min-width: 0;
+    max-width: 340px;
+    max-width: none;
+    min-height: 48px;
+    margin: 0;
+    padding: 0 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    background-color: transparent;
+    color: #FFE81F;
+    border: 2px solid #FFE81F;
+    border-radius: 5px;
+    box-shadow: 0 0 10px rgba(255, 232, 31, 0.2), inset 0 0 10px rgba(255, 232, 31, 0.1);
+}
+
+body.is-native #friends-panel > #btn-toggle-search {
+    position: absolute;
+    left: 50%;
+    bottom: calc(30px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(8px);
+    z-index: 3295;
+    width: calc(43vw - 8px);
+    min-width: 0;
+    max-width: 162px;
+    min-height: 48px;
+    margin: 0;
+    padding: 0 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+}
+
+body.is-native #friends-panel > #btn-back-friends {
+    width: calc(43vw - 8px);
+    max-width: 162px;
+    transform: translateX(calc(-100% - 8px));
+}
+
+body.is-native #friends-panel > #friend-search-container {
+    margin-bottom: 12px;
+}
+
+body.is-native #friends-panel > #pending-requests-section,
+body.is-native #friends-panel > #friends-list-container,
+body.is-native #statistics-panel .statistics-grid,
+body.is-native #leaderboard-panel #leaderboard-list,
+body.is-native #achievements-panel .achievements-panel-body,
+body.is-native #achievements-panel #achievements-list {
+    max-height: calc(100vh - 190px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(118px + env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
+}
+
+body.is-native #friends-panel #pending-requests-container,
+body.is-native #friends-panel #friend-search-results,
+body.is-native #friends-panel #friends-list-container,
+body.is-native #statistics-panel .statistics-grid,
+body.is-native #leaderboard-panel .leaderboard-list,
+body.is-native #achievements-panel .achievements-list {
+    padding-bottom: calc(118px + env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
+}
+
+/* Native immersive shell: hide the web header and replace it with bottom navigation. */
+body.is-native #top-bar {
+    display: none !important;
+}
+
+body.is-native .screen {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: calc(106px + env(safe-area-inset-bottom, 0px));
+}
+
+body.is-native #mobile-bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    z-index: 3600;
+    width: 100vw;
+    height: calc(80px + env(safe-area-inset-bottom, 0px));
+    padding: 6px calc(8px + env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) calc(8px + env(safe-area-inset-left, 0px));
+    box-sizing: border-box;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    gap: 4px;
+    background: rgba(0, 0, 0, 0.95);
+    border-top: 1px solid rgba(255, 232, 31, 0.78);
+    box-shadow: 0 -2px 10px rgba(255, 215, 0, 0.5), inset 0 1px 12px rgba(255, 232, 31, 0.08);
+}
+
+body.is-native .mobile-bottom-nav-button {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 64px;
+    max-width: none;
+    min-height: 64px;
+    margin: 0;
+    padding: 6px 4px;
+    box-sizing: border-box;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    color: #FFE81F;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    text-align: center;
+    background: transparent;
+    border: 0;
+    border-right: 1px solid rgba(255, 215, 0, 0.3);
+    border-radius: 10px;
+    text-shadow: 0 0 8px rgba(255, 232, 31, 0.55);
+    -webkit-tap-highlight-color: transparent;
+    transform: translateY(-4px);
+}
+
+body.is-native .mobile-bottom-nav-button:last-child {
+    border-right: none;
+}
+
+body.is-native #mobile-bottom-nav .mobile-bottom-nav-button.active {
+    color: #fff6a8;
+    background-color: rgba(255, 215, 0, 0.15);
+    box-shadow: inset 0 0 16px rgba(255, 215, 0, 0.18), 0 0 12px rgba(255, 232, 31, 0.12);
+    text-shadow: 0 0 10px rgba(255, 232, 31, 0.85);
+}
+
+body.is-native #mobile-bottom-nav .mobile-bottom-nav-button.active .mobile-bottom-nav-icon {
+    color: #fff6a8;
+    filter: drop-shadow(0 0 8px rgba(255, 232, 31, 0.95));
+}
+
+body.is-native .mobile-bottom-nav-button:active {
+    background: rgba(255, 232, 31, 0.08);
+    box-shadow: inset 0 0 14px rgba(255, 232, 31, 0.18);
+    transform: translateY(-2px);
+}
+
+body.is-native .mobile-bottom-nav-icon {
+    position: relative;
+    width: 30px;
+    height: 28px;
+    flex: 0 0 auto;
+    color: #FFE81F;
+    filter: drop-shadow(0 0 5px rgba(255, 232, 31, 0.65));
+}
+
+body.is-native .css-icon-leaderboard {
+    border-bottom: 2px solid currentColor;
+}
+
+body.is-native .css-icon-leaderboard::before {
+    content: "";
+    position: absolute;
+    bottom: 4px;
+    left: 4px;
+    width: 5px;
+    height: 10px;
+    background: currentColor;
+    box-shadow: 9px -7px 0 currentColor, 18px -3px 0 currentColor;
+}
+
+body.is-native .css-icon-leaderboard::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 13px;
+    width: 4px;
+    height: 4px;
+    border: 1px solid currentColor;
+    transform: rotate(45deg);
+    box-shadow: 0 0 8px rgba(255, 232, 31, 0.8);
+}
+
+body.is-native .css-icon-achievements::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 6px;
+    width: 18px;
+    height: 14px;
+    border: 2px solid currentColor;
+    border-top-width: 3px;
+    border-radius: 3px 3px 9px 9px;
+    box-sizing: border-box;
+}
+
+body.is-native .css-icon-achievements::after {
+    content: "";
+    position: absolute;
+    top: 7px;
+    left: 2px;
+    width: 24px;
+    height: 16px;
+    border-left: 2px solid currentColor;
+    border-right: 2px solid currentColor;
+    border-bottom: 0;
+    border-radius: 8px;
+    box-shadow: inset 0 -8px 0 -6px currentColor, 0 9px 0 -7px currentColor, 0 13px 0 -7px currentColor;
+}
+
+body.is-native .css-icon-friends::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 3px;
+    width: 10px;
+    height: 10px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    box-shadow: 14px 0 0 -2px rgba(0, 0, 0, 0.95), 14px 0 0 0 currentColor;
+}
+
+body.is-native .css-icon-friends::after {
+    content: "";
+    position: absolute;
+    bottom: 3px;
+    left: 0;
+    width: 14px;
+    height: 9px;
+    border: 2px solid currentColor;
+    border-bottom: 0;
+    border-radius: 10px 10px 0 0;
+    box-shadow: 14px 0 0 -2px rgba(0, 0, 0, 0.95), 14px 0 0 0 currentColor;
+}
+
+body.is-native .css-icon-profile::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 9px;
+    width: 12px;
+    height: 12px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    box-sizing: border-box;
+}
+
+body.is-native .css-icon-profile::after {
+    content: "";
+    position: absolute;
+    bottom: 2px;
+    left: 5px;
+    width: 20px;
+    height: 12px;
+    border: 2px solid currentColor;
+    border-bottom: 0;
+    border-radius: 13px 13px 0 0;
+    box-sizing: border-box;
+}
+
+body.is-native .mobile-bottom-nav-label {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.is-native .settings-icon,
+body.is-native #btn-chat,
+body.is-native #game-window .settings-icon.in-game-info,
+body.is-native #game-window #btn-chat.in-game-chat {
+    bottom: calc(100px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* Native leaderboard list readability pass. */
+body.is-native #leaderboard-panel #leaderboard-list.leaderboard-list {
+    width: calc(100% - 32px);
+    margin-left: 16px;
+    margin-right: 16px;
+    padding-right: 10px;
+    padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
+    gap: 15px;
+    max-height: calc(100vh - 210px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-gutter: stable;
+}
+
+body.is-native #leaderboard-panel .leaderboard-row {
+    width: 100%;
+    min-height: 80px;
+    height: auto;
+    margin: 0 0 15px;
+    padding: 15px 20px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 15px;
+    overflow: visible;
+}
+
+body.is-native #leaderboard-panel .leaderboard-rank {
+    flex: 0 0 48px;
+    width: 48px;
+    min-width: 48px;
+    font-size: 28px;
+    line-height: 1;
+    text-align: left;
+}
+
+body.is-native #leaderboard-panel .leaderboard-identity {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 0;
+    overflow: hidden;
+}
+
+body.is-native #leaderboard-panel .leaderboard-username {
+    width: 100%;
+    min-width: 0;
+    margin: 0 0 5px;
+    line-height: 1.2;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+body.is-native #leaderboard-panel .leaderboard-name-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.is-native #leaderboard-panel .leaderboard-tier,
+body.is-native #leaderboard-panel .leaderboard-elo {
+    margin: 0;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+body.is-native #leaderboard-panel .leaderboard-tier {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body.is-native #leaderboard-panel .leaderboard-elo {
+    flex: 0 0 auto;
+    align-self: center;
+    justify-self: auto;
+    font-size: 12px;
+    text-align: right;
+}
+
+/* Native panels stop at the custom bottom navigation instead of underneath it. */
+body.is-native #friends-panel,
+body.is-native #statistics-panel,
+body.is-native #leaderboard-panel,
+body.is-native #achievements-panel {
+    height: calc(100vh - 80px - env(safe-area-inset-bottom, 0px));
+    max-height: calc(100vh - 80px - env(safe-area-inset-bottom, 0px));
+    padding-bottom: 12px;
+}
+
+body.is-native #friends-panel > #pending-requests-section,
+body.is-native #friends-panel > #friends-list-container,
+body.is-native #statistics-panel .statistics-grid,
+body.is-native #leaderboard-panel #leaderboard-list,
+body.is-native #achievements-panel .achievements-panel-body,
+body.is-native #achievements-panel #achievements-list {
+    max-height: calc(100vh - 176px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    padding-bottom: 18px;
+    box-sizing: border-box;
+}
+
+body.is-native #friends-panel #pending-requests-container,
+body.is-native #friends-panel #friend-search-results,
+body.is-native #friends-panel #friends-list-container,
+body.is-native #statistics-panel .statistics-grid,
+body.is-native #leaderboard-panel .leaderboard-list,
+body.is-native #achievements-panel .achievements-list {
+    padding-bottom: 18px;
+    box-sizing: border-box;
+}
+
+body.is-native #leaderboard-panel #leaderboard-list.leaderboard-list {
+    max-height: calc(100vh - 176px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    padding-bottom: 18px;
+}
+
+/* Native submenu cleanup: remove redundant BACK buttons where bottom nav already handles return. */
+body.is-native #friends-panel > #btn-back-friends,
+body.is-native #leaderboard-panel > #btn-back-leaderboard,
+body.is-native #achievements-panel > #btn-back-achievements {
+    display: none !important;
+}
+
+body.is-native #friends-panel > #btn-toggle-search {
+    left: 50%;
+    width: 86vw;
+    max-width: 340px;
+    transform: translateX(-50%);
+}
+
+/* Native achievements list readability pass. */
+body.is-native #achievements-panel .achievements-panel-body {
+    width: calc(100% - 32px);
+    margin-left: 16px;
+    margin-right: 16px;
+    max-height: calc(100vh - 176px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    padding-bottom: 18px;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+body.is-native #achievements-panel #achievements-list.achievements-list {
+    width: 100%;
+    height: auto;
+    max-height: 100%;
+    padding-right: 10px;
+    padding-bottom: 120px;
+    box-sizing: border-box;
+    gap: 15px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-gutter: stable;
+}
+
+body.is-native #achievements-panel .achievement-card {
+    width: 100%;
+    min-height: 100px;
+    height: auto;
+    margin: 0 0 15px;
+    padding: 15px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 15px;
+    overflow: visible;
+}
+
+body.is-native #achievements-panel .achievement-icon-slot {
+    flex: 0 0 60px;
+    width: 60px;
+    min-width: 60px;
+    height: 60px;
+    min-height: 60px;
+}
+
+body.is-native #achievements-panel .achievement-copy {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 5px;
+    overflow: hidden;
+}
+
+body.is-native #achievements-panel .achievement-title,
+body.is-native #achievements-panel .achievement-status {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+body.is-native #achievements-panel .achievement-title {
+    font-size: 18px;
+}
+
+body.is-native #achievements-panel .achievement-status {
+    font-size: 11px;
+}
+
+body.is-native #achievements-panel .achievement-title-reward {
+    width: 100%;
+    margin-top: 5px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+body.is-native #achievements-panel .title-badge--achievement {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+}
+
+body.is-native #achievements-panel .achievement-equip-btn {
+    flex: 0 0 auto;
+    min-height: 36px;
+    min-width: 86px;
+    margin: 0;
+    padding: 0 14px;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+/* Native achievements final alignment: scrollable, left-shifted, and far-right equip state. */
+body.is-native #achievements-panel {
+    z-index: 3250;
+    overflow: hidden;
+}
+
+body.is-native #achievements-panel .achievements-progress {
+    flex: 0 0 auto;
+    width: calc(100% - 20px);
+    margin: 0 10px 10px;
+    line-height: 1.2;
+}
+
+body.is-native #achievements-panel .achievements-panel-body {
+    flex: 1 1 auto;
+    width: calc(100% - 16px);
+    height: calc(100vh - 190px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    max-height: calc(100vh - 190px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    margin-left: 6px;
+    margin-right: 10px;
+    padding: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+body.is-native #achievements-panel #achievements-list.achievements-list {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    margin: 0;
+    padding: 0 10px calc(120px + env(safe-area-inset-bottom, 0px)) 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-gutter: stable;
+}
+
+body.is-native #achievements-panel .achievement-card {
+    position: relative;
+    width: 100%;
+    min-height: 108px;
+    height: auto;
+    margin: 0 0 15px;
+    padding: 15px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 28px;
+    overflow: visible;
+}
+
+body.is-native #achievements-panel .achievement-icon-slot {
+    flex: 0 0 60px;
+    flex-shrink: 0;
+    width: 60px;
+    min-width: 60px;
+    height: 60px;
+    min-height: 60px;
+    margin-right: 0;
+}
+
+body.is-native #achievements-panel .achievement-copy {
+    flex: 1 1 auto;
+    flex-grow: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 5px;
+    overflow: visible;
+}
+
+body.is-native #achievements-panel .achievement-title,
+body.is-native #achievements-panel .achievement-status {
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+body.is-native #achievements-panel .achievement-title-reward {
+    align-self: flex-end;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin-top: -2px;
+    margin-left: auto;
+    width: auto;
+    max-width: 100%;
+}
+
+body.is-native #achievements-panel .achievement-equip-btn {
+    min-width: 76px;
+    min-height: 38px;
+    margin: 0;
+    padding: 0 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.2;
+}
+
+body.is-native #achievements-panel .title-badge--achievement {
+    margin: 0;
+}
+
+body.is-native #achievements-panel .achievement-equip-btn.is-equipped {
+    min-width: 44px;
+    width: 44px;
+    padding: 0;
+}
+
+body.is-native #achievements-panel .achievement-equipped-checkmark {
+    position: relative;
+    display: block;
+    width: 18px;
+    height: 18px;
+    color: #00e5ff;
+    filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.85));
+}
+
+body.is-native #achievements-panel .achievement-equipped-checkmark::before {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 1px;
+    width: 6px;
+    height: 12px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+/* Native achievements overhaul: perk icon left, centered copy, squircle action. */
+body.is-native #achievements-panel .achievement-card {
+    align-items: center;
+    gap: 18px;
+}
+
+body.is-native #achievements-panel .achievement-icon-slot {
+    flex: 0 0 65px;
+    width: 65px;
+    min-width: 65px;
+    height: 65px;
+    min-height: 65px;
+    border-radius: 18px;
+}
+
+body.is-native #achievements-panel .achievement-icon-slot .title-badge--achievement-icon {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    margin: 0;
+    border-radius: 14px;
+    border-width: 1px;
+    background:
+        radial-gradient(circle at 35% 25%, rgba(255, 232, 31, 0.18), transparent 62%),
+        rgba(0, 0, 0, 0.68);
+}
+
+body.is-native #achievements-panel .achievement-icon-slot .title-badge--achievement-icon .title-badge-icon {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+}
+
+body.is-native #achievements-panel .achievement-generic-icon {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    color: #FFE81F;
+    border: 2px solid currentColor;
+    border-radius: 12px;
+    box-shadow: 0 0 12px rgba(255, 232, 31, 0.35);
+}
+
+body.is-native #achievements-panel .achievement-generic-icon::before,
+body.is-native #achievements-panel .achievement-generic-icon::after {
+    content: "";
+    position: absolute;
+    background: currentColor;
+    box-shadow: 0 0 8px rgba(255, 232, 31, 0.45);
+}
+
+body.is-native #achievements-panel .achievement-generic-icon::before {
+    left: 8px;
+    top: 14px;
+    width: 12px;
+    height: 2px;
+}
+
+body.is-native #achievements-panel .achievement-generic-icon::after {
+    left: 13px;
+    top: 9px;
+    width: 2px;
+    height: 12px;
+}
+
+body.is-native #achievements-panel .achievement-copy {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 5px;
+}
+
+body.is-native #achievements-panel .achievement-title,
+body.is-native #achievements-panel .achievement-status {
+    width: 100%;
+    text-align: center;
+}
+
+body.is-native #achievements-panel .achievement-title-reward {
+    align-self: stretch;
+    width: 65px;
+    flex: 0 0 65px;
+    margin: 0;
+    margin-left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+body.is-native #achievements-panel .achievement-equip-btn {
+    width: 65px;
+    min-width: 65px;
+    max-width: 65px;
+    height: 65px;
+    min-height: 65px;
+    padding: 0;
+    border-radius: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 10px;
+    line-height: 1.05;
+    letter-spacing: 0.7px;
+    white-space: normal;
+    word-break: break-word;
+}
+
+body.is-native #achievements-panel .achievement-equip-btn.is-equipped {
+    width: 65px;
+    min-width: 65px;
+    max-width: 65px;
+    height: 65px;
+    min-height: 65px;
+    padding: 0;
+}
+
+body.is-native #achievements-panel .achievement-equipped-checkmark {
+    width: 24px;
+    height: 24px;
+}
+
+body.is-native #achievements-panel .achievement-equipped-checkmark::before {
+    left: 7px;
+    top: 1px;
+    width: 8px;
+    height: 16px;
+    border-width: 0 3px 3px 0;
+}
+
+/* Native achievements strict 3-column repair. */
+body.is-native #achievements-panel .achievement-card {
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+body.is-native #achievements-panel .achievement-icon-slot {
+    flex: 0 0 60px;
+    width: 60px;
+    min-width: 60px;
+    height: 65px;
+    min-height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    filter: none !important;
+}
+
+body.is-native #achievements-panel .achievement-icon-slot .title-badge--achievement-icon {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    margin: 0;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+body.is-native #achievements-panel .achievement-icon-slot .title-badge--achievement-icon .title-badge-icon {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+}
+
+body.is-native #achievements-panel .achievement-copy {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 10px;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 65px;
+    grid-template-rows: auto auto;
+    grid-template-areas:
+        "title action"
+        "status action";
+    column-gap: 10px;
+    row-gap: 4px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+body.is-native #achievements-panel .achievement-title {
+    grid-area: title;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
+    word-wrap: break-word;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+body.is-native #achievements-panel .achievement-status {
+    grid-area: status;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+    word-wrap: break-word;
+    word-break: break-word;
+}
+
+body.is-native #achievements-panel .achievement-title-reward {
+    grid-area: action;
+    flex: 0 0 65px;
+    width: 65px;
+    height: 65px;
+    min-width: 65px;
+    min-height: 65px;
+    margin: 0;
+    margin-left: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+body.is-native #achievements-panel .achievement-equip-btn,
+body.is-native #achievements-panel .achievement-equip-btn.is-equipped {
+    flex: 0 0 65px;
+    width: 65px;
+    min-width: 65px;
+    max-width: 65px;
+    height: 65px;
+    min-height: 65px;
+    max-height: 65px;
+    margin: 0;
+    padding: 0;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 10px;
+    line-height: 1.05;
+    white-space: normal;
+    word-break: break-word;
+}
+
+/* Native achievement badge outline: only the real perk icon gets the colored ring. */
+body.is-native #achievements-panel .achievement-icon-slot .title-badge--achievement-icon {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    border-radius: 50%;
+    border: 2px solid currentColor !important;
+    background: transparent !important;
+    box-shadow: 0 0 12px currentColor, inset 0 0 10px rgba(255, 255, 255, 0.08) !important;
+}
+
+body.is-native #achievements-panel .achievement-icon-slot .title-badge--achievement-icon.title-initiate {
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.72), inset 0 0 10px rgba(0, 229, 255, 0.12) !important;
+}
+
+body.is-native #achievements-panel .achievement-icon-slot .title-badge--achievement-icon.title-veteran {
+    box-shadow: 0 0 12px rgba(216, 222, 233, 0.7), inset 0 0 10px rgba(216, 222, 233, 0.12) !important;
+}
+
+body.is-native #achievements-panel .achievement-icon-slot .title-badge--achievement-icon.title-master {
+    box-shadow: 0 0 12px rgba(255, 232, 31, 0.78), inset 0 0 10px rgba(255, 232, 31, 0.14) !important;
+}
+
+body.is-native #achievements-panel .achievement-icon-slot .title-badge--achievement-icon .title-badge-icon {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+}
+
+/* Native bottom navigation and full-screen panel motion polish. */
+body.is-native #mobile-bottom-nav .mobile-bottom-nav-button {
+    border: none;
+    border-right: 1px solid rgba(255, 215, 0, 0.3);
+    border-radius: 0 !important;
+}
+
+body.is-native #mobile-bottom-nav .mobile-bottom-nav-button:last-child {
+    border-right: none;
+}
+
+body.is-native #mobile-bottom-nav .mobile-bottom-nav-button.active {
+    border-radius: 0 !important;
+}
+
+body.is-native #side-menu,
+body.is-native #friends-panel,
+body.is-native #statistics-panel,
+body.is-native #leaderboard-panel,
+body.is-native #achievements-panel {
+    left: 0;
+    right: auto;
+    transform: translateY(100%);
+    transition: transform 0.3s ease-out;
+}
+
+body.is-native #side-menu.open,
+body.is-native #friends-panel.open,
+body.is-native #statistics-panel.open,
+body.is-native #leaderboard-panel.open,
+body.is-native #achievements-panel.open {
+    right: auto;
+    transform: translateY(0);
+}
+
+/* Native nav mask: prevent scrolling panel text from showing through the dock. */
+body.is-native #mobile-bottom-nav {
+    z-index: 5000;
+    overflow: hidden;
+    background: #000 !important;
+}
+
+body.is-native #mobile-bottom-nav::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 0;
+    background: #000;
+    pointer-events: none;
+}
+
+body.is-native #mobile-bottom-nav .mobile-bottom-nav-button {
+    position: relative;
+    z-index: 1;
+}
+
+body.is-native #achievements-panel #achievements-list.achievements-list {
+    padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Native transparent menus: show the starfield, not the inactive main controls. */
+body.is-native #side-menu,
+body.is-native #friends-panel,
+body.is-native #statistics-panel,
+body.is-native #leaderboard-panel,
+body.is-native #achievements-panel {
+    background: transparent !important;
+    background-color: transparent !important;
+}
+
+body.is-native.native-menu-open #main-menu .menu-content {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.12s ease-out;
+}
+
+@media (max-width: 380px) {
+    body.is-native #main-menu .game-title {
+        font-size: 56px;
+        letter-spacing: 2px;
+    }
+}
+
+/* Native-only UX fixes for iOS/Android webviews. */
+html.is-native,
+html.is-native body {
+    width: 100%;
+    height: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background-color: #090a0f;
+    overscroll-behavior: none;
+    overscroll-behavior-y: none;
+}
+
+body.is-native {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+}
+
+body.is-native,
+body.is-native button,
+body.is-native [role="button"],
+body.is-native a,
+body.is-native input,
+body.is-native textarea,
+body.is-native select,
+body.is-native .mobile-bottom-nav-button,
+body.is-native .settings-icon,
+body.is-native #btn-chat {
+    touch-action: manipulation;
+}
+
+body.is-native input,
+body.is-native textarea,
+body.is-native select {
+    font-size: 16px !important;
+}
+
+.mobile-overlay-close {
+    display: none;
+}
+
+body.is-native #main-menu #btn-chat:not(.in-game-chat) {
+    display: none !important;
+}
+
+body.is-native #settings-screen,
+body.is-native #chat-hub {
+    position: fixed;
+    top: 0;
+    right: auto;
+    bottom: auto;
+    left: 0;
+    z-index: 5200;
+    width: 100vw;
+    height: 100vh;
+    min-width: 0;
+    min-height: 0;
+    max-width: 100vw;
+    max-height: 100vh;
+    margin: 0;
+    padding-top: calc(82px + env(safe-area-inset-top, 0px));
+    padding-right: calc(18px + env(safe-area-inset-right, 0px));
+    padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(18px + env(safe-area-inset-left, 0px));
+    border-radius: 0;
+    box-sizing: border-box;
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            rgba(255, 255, 255, 0.045) 0,
+            rgba(255, 255, 255, 0.045) 1px,
+            transparent 1px,
+            transparent 5px
+        ),
+        rgba(0, 5, 10, 0.98);
+    overflow: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+body.is-native #settings-screen {
+    display: flex;
+    border: 0;
+    color: rgba(225, 252, 255, 0.92);
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+body.is-native #chat-hub {
+    border: 0;
+    border-top: 1px solid rgba(255, 232, 31, 0.78);
+    border-bottom: 1px solid rgba(255, 232, 31, 0.35);
+    box-shadow: inset 0 0 18px rgba(255, 232, 31, 0.08);
+}
+
+body.is-native #settings-screen.hidden,
+body.is-native #chat-hub.hidden {
+    display: none !important;
+}
+
+body.is-native #settings-screen .mobile-overlay-close,
+body.is-native #chat-hub .mobile-overlay-close {
+    display: inline-flex;
+    position: fixed;
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    right: calc(10px + env(safe-area-inset-right, 0px));
+    z-index: 5300;
+    width: 48px;
+    height: 48px;
+    margin: 0;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+body.is-native #settings-screen h1 {
+    width: 100%;
+    margin: 0 64px 16px 0;
+    flex: 0 0 auto;
+    text-align: left;
+}
+
+body.is-native #chat-hub-tabs {
+    flex: 0 0 auto;
+    margin-right: 56px;
+}
+
+body.is-native #chat-hub-panes {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+body.is-native #chat-hub-input,
+body.is-native .chat-hub-send,
+body.is-native .chat-tab {
+    font-size: 16px;
+}
+
+body.is-native .chat-hub-form {
+    flex: 0 0 auto;
+    padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+}
+
+body.is-native #mobile-bottom-nav {
+    bottom: 0;
+    min-height: calc(82px + env(safe-area-inset-bottom, 0px));
+    height: auto;
+    padding-top: 8px;
+    padding-right: calc(8px + env(safe-area-inset-right, 0px));
+    padding-bottom: max(14px, env(safe-area-inset-bottom, 0px));
+    padding-left: calc(8px + env(safe-area-inset-left, 0px));
+    background: #00050a !important;
+}
+
+body.is-native .screen {
+    padding-bottom: calc(112px + max(14px, env(safe-area-inset-bottom, 0px)));
+}
+
+body.is-native .css-icon-chat::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 3px;
+    width: 22px;
+    height: 15px;
+    border: 2px solid currentColor;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+body.is-native .css-icon-chat::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    bottom: 4px;
+    width: 8px;
+    height: 8px;
+    border-left: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: skewX(-18deg) rotate(-45deg);
+    box-sizing: border-box;
+}
+
+/* Native regression fixes: keep the animated canvas visible and remove safe-area seams. */
+html.is-native,
+html.is-native body {
+    background-color: #090a0f;
+}
+
+body.is-native #space-bg {
+    z-index: 0;
+    background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+    pointer-events: none;
+}
+
+body.is-native #mobile-bottom-nav {
+    bottom: 0;
+    min-height: calc(88px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background:
+        linear-gradient(180deg, rgba(0, 14, 22, 0.9), rgba(0, 5, 10, 0.98)),
+        radial-gradient(ellipse at bottom, rgba(27, 39, 53, 0.98), rgba(9, 10, 15, 0.98)) !important;
+}
+
+body.is-native #mobile-bottom-nav::before {
+    background:
+        linear-gradient(180deg, rgba(0, 14, 22, 0.9), rgba(0, 5, 10, 0.98)),
+        radial-gradient(ellipse at bottom, rgba(27, 39, 53, 0.98), rgba(9, 10, 15, 0.98));
+}
+
+body.is-native #settings-screen {
+    padding-top: calc(14px + env(safe-area-inset-top, 0px));
+    padding-left: calc(20px + env(safe-area-inset-left, 0px));
+}
+
+body.is-native #settings-screen h1 {
+    width: auto;
+    max-width: calc(100% - 64px);
+    min-height: 48px;
+    margin: 0 64px 16px 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    align-self: stretch;
+    line-height: 1.08;
+    text-align: left;
+    white-space: normal;
+    overflow: visible;
+}
+
+/* Native chat, friends, and profile layout updates. */
+body.is-native #chat-hub {
+    top: 0;
+    right: auto;
+    bottom: auto;
+    left: 0;
+    z-index: 6200;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100vh;
+    min-height: 100dvh;
+    max-width: 100vw;
+    max-height: none;
+    border: 0;
+}
+
+body.is-native #chat-hub .mobile-overlay-close {
+    z-index: 6300;
+}
+
+body.is-native.chat-keyboard-open #mobile-bottom-nav {
+    display: none !important;
+    pointer-events: none;
+}
+
+body.is-native #friends-panel:not(.add-friend-open) > #friend-search-container {
+    display: none !important;
+}
+
+body.is-native #friends-panel > #btn-toggle-search {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    z-index: 3295;
+    width: min(340px, calc(100vw - 40px));
+    min-width: 0;
+    max-width: none;
+    min-height: 52px;
+    margin: 0;
+    padding: 0 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transform: translateX(-50%);
+    box-sizing: border-box;
+}
+
+body.is-native #friends-panel > #pending-requests-section {
+    position: absolute;
+    left: calc(20px + env(safe-area-inset-left, 0px));
+    right: calc(20px + env(safe-area-inset-right, 0px));
+    bottom: 64px;
+    z-index: 3294;
+    width: auto;
+    max-height: 132px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    box-sizing: border-box;
+}
+
+body.is-native #friends-panel > #pending-requests-section.hidden {
+    display: none !important;
+}
+
+body.is-native #friends-panel .pending-requests-title {
+    margin: 0 0 8px 0 !important;
+    color: rgba(235, 252, 255, 0.72);
+    font-size: 12px;
+    line-height: 1.2;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+}
+
+body.is-native #friends-panel > #friends-list-container {
+    width: calc(100% - 40px);
+    max-height: calc(100vh - 190px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    margin-left: 20px;
+    margin-right: 20px;
+    padding-bottom: 92px;
+    box-sizing: border-box;
+}
+
+body.is-native #friends-panel.add-friend-open > #friend-search-container {
+    position: fixed;
+    top: 0;
+    right: auto;
+    bottom: auto;
+    left: 0;
+    z-index: 6100;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100vh;
+    min-height: 100dvh;
+    max-width: 100vw;
+    max-height: none;
+    margin: 0;
+    padding-top: calc(82px + env(safe-area-inset-top, 0px));
+    padding-right: calc(20px + env(safe-area-inset-right, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(20px + env(safe-area-inset-left, 0px));
+    box-sizing: border-box;
+    display: flex !important;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 12px;
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            rgba(255, 255, 255, 0.045) 0,
+            rgba(255, 255, 255, 0.045) 1px,
+            transparent 1px,
+            transparent 5px
+        ),
+        rgba(0, 5, 10, 0.98);
+    border: 0;
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+
+body.is-native #friends-panel.add-friend-open > #friend-search-container.hidden {
+    display: none !important;
+}
+
+body.is-native #friends-panel.add-friend-open .add-friend-back-btn {
+    position: fixed;
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    left: calc(10px + env(safe-area-inset-left, 0px));
+    z-index: 6200;
+    width: 48px;
+    height: 48px;
+    margin: 0;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+body.is-native #friends-panel.add-friend-open .add-friend-title {
+    position: fixed;
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    left: calc(70px + env(safe-area-inset-left, 0px));
+    right: calc(20px + env(safe-area-inset-right, 0px));
+    z-index: 6190;
+    width: auto;
+    height: 48px;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    border-bottom: 0;
+    text-align: left;
+}
+
+body.is-native #friends-panel.add-friend-open #input-friend-search,
+body.is-native #friends-panel.add-friend-open #btn-submit-search {
+    flex: 0 0 auto;
+    width: 100% !important;
+    min-height: 52px;
+    margin: 0;
+    font-size: 16px;
+}
+
+body.is-native #friends-panel.add-friend-open #friend-search-results {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    margin: 4px 0 0;
+    padding: 0 0 calc(18px + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+body.is-native #side-menu {
+    padding-bottom: calc(124px + env(safe-area-inset-bottom, 0px));
+    overflow: hidden;
+}
+
+body.is-native #side-menu #btn-open-friends,
+body.is-native #side-menu #btn-leaderboard {
+    display: none !important;
+}
+
+body.is-native #side-menu #btn-statistics,
+body.is-native #side-menu #btn-open-achievements {
+    width: min(340px, calc(100vw - 40px));
+    min-height: 52px;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+body.is-native #side-menu #btn-logout.drawer-logout-btn {
+    position: absolute;
+    left: 50%;
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    z-index: 3295;
+    width: min(340px, calc(100vw - 40px));
+    min-height: 52px;
+    margin: 0;
+    padding: 14px 20px;
+    box-sizing: border-box;
+    color: #ff4757;
+    border: 2px solid #ff4757;
+    border-radius: 5px;
+    background:
+        linear-gradient(90deg, rgba(255, 71, 87, 0.12), rgba(255, 232, 31, 0.04)),
+        rgba(0, 5, 10, 0.72);
+    box-shadow: 0 0 14px rgba(255, 71, 87, 0.22), inset 0 0 12px rgba(255, 71, 87, 0.08);
+    text-align: center;
+    line-height: 1.2;
+    transform: translateX(-50%);
+}
+
+/* Native game screen: keep only the game controls visible, plus a floating quit action. */
+body.is-native.is-game-screen #mobile-bottom-nav,
+body.is-native.is-game-screen #achievements-panel,
+body.is-native.is-game-screen #leaderboard-panel,
+body.is-native.is-game-screen #friends-panel,
+body.is-native.is-game-screen #statistics-panel,
+body.is-native.is-game-screen #side-menu {
+    display: none !important;
+}
+
+body.is-native.is-game-screen #top-bar {
+    width: 0;
+    height: 0;
+    min-height: 0;
+    padding: 0;
+    display: block !important;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    pointer-events: none;
+}
+
+body.is-native.is-game-screen #top-logo {
+    display: none !important;
+}
+
+body.is-native.is-game-screen #top-bar .top-bar-right {
+    width: 0;
+    height: 0;
+    margin: 0;
+    padding: 0;
+    display: block;
+    overflow: visible;
+    pointer-events: none;
+}
+
+body.is-native.is-game-screen #top-bar #user-pseudo,
+body.is-native.is-game-screen #top-bar #user-profile-pic,
+body.is-native.is-game-screen #top-bar #btn-top-login {
+    display: none !important;
+}
+
+body.is-native.is-game-screen #top-bar #btn-quit {
+    position: fixed;
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    right: calc(10px + env(safe-area-inset-right, 0px));
+    z-index: 3900;
+    min-width: 82px !important;
+    max-width: 96px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 5px 8px !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    font-size: 8.5px !important;
+    line-height: 1 !important;
+    pointer-events: auto;
+}
+
+body.is-native.is-game-screen #game-window {
+    width: 100vw;
+    height: 100vh;
+    margin-top: 0;
+    padding-top: calc(12px + env(safe-area-inset-top, 0px));
+    padding-right: 0;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    padding-left: 0;
+    overflow-x: hidden;
+}
+
+body.is-native.is-game-screen .game-header {
+    width: 100%;
+    max-width: calc(100vw - 24px);
+    margin-top: 56px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: center;
+}
+
+body.is-native.is-game-screen #player-turn {
+    max-width: calc(100vw - 24px);
+}
+
+body.is-native.is-game-screen #game-arena-wrapper {
+    width: 100vw;
+    max-width: 100vw;
+    margin-right: auto;
+    margin-left: auto;
+    padding-right: 0;
+    padding-left: 0;
+}
+
+body.is-native.is-game-screen .arena-center {
+    width: 100vw;
+    max-width: 100vw;
+}
+
+body.is-native.is-game-screen #board-container {
+    margin-right: auto !important;
+    margin-left: auto !important;
+}
