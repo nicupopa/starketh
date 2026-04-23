@@ -31,6 +31,7 @@ function renderStatisticsPanel() {
 }
 
 function openStatisticsPanel() {
+    if (typeof hideAuthOverlayForMenu === 'function') hideAuthOverlayForMenu();
     renderStatisticsPanel();
     const panel = document.getElementById('statistics-panel');
     const sideMenu = document.getElementById('side-menu');
@@ -137,6 +138,7 @@ function renderLeaderboard(players) {
 }
 
 async function openLeaderboardPanel() {
+    if (typeof hideAuthOverlayForMenu === 'function') hideAuthOverlayForMenu();
     const panel = document.getElementById('leaderboard-panel');
     const sideMenu = document.getElementById('side-menu');
     const friendsPanel = document.getElementById('friends-panel');

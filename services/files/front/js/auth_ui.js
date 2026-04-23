@@ -344,6 +344,18 @@ const Auth = {
         }
     },
 
+    hideLogin: function(options = {}) {
+        const authScreen = document.getElementById('auth-screen');
+        const gameApp = document.getElementById('game-app');
+
+        if (authScreen) authScreen.style.display = 'none';
+        if (gameApp) gameApp.style.display = 'block';
+
+        if (options.resetHistory !== false) {
+            history.replaceState({ page: 'menu' }, '', window.location.href);
+        }
+    },
+
     showLogin: function(screen = 'login', event) {
         if (event) event.preventDefault();
         this.toggle(screen);
@@ -357,7 +369,7 @@ const Auth = {
 
     cancelLogin: function(event) {
         if (event) event.preventDefault();
-        this.showGame();
+        this.hideLogin();
         if (typeof showScreen === 'function') {
             showScreen('menu');
         }

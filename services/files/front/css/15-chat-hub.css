@@ -157,6 +157,12 @@
 }
 
 
+.mobile-chat-header,
+.mobile-chat-friend-popup {
+    display: none;
+}
+
+
 /* Source: style.css lines 2765-2988 */
 .chat-hub {
     position: fixed;

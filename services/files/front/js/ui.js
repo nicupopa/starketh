@@ -2,6 +2,7 @@ console.log("UI module loaded");
 
 const screens = {
     menu: document.getElementById('main-menu'),
+    localSelection: document.getElementById('local-play-selection'),
     game: document.getElementById('game-window'),
     friends: document.getElementById('friend-window'),
     waiting: document.getElementById('waiting-screen'),
@@ -9,18 +10,56 @@ const screens = {
     settings: document.getElementById('settings-screen')
 };
 
+function syncSettingsOpenState() {
+    const settingsScreen = document.getElementById('settings-screen');
+    if (!document.body) return;
+
+    document.body.classList.toggle(
+        'rules-open',
+        Boolean(settingsScreen && !settingsScreen.classList.contains('hidden'))
+    );
+}
+
+function syncLocalSelectionOpenState() {
+    const localPlaySelection = document.getElementById('local-play-selection');
+    if (!document.body) return;
+
+    document.body.classList.toggle(
+        'local-selection-open',
+        Boolean(localPlaySelection && !localPlaySelection.classList.contains('hidden'))
+    );
+}
+
+function hideAuthOverlayForMenu() {
+    if (window.Auth && typeof window.Auth.hideLogin === 'function') {
+        window.Auth.hideLogin({ resetHistory: false });
+        return;
+    }
+
+    const authScreen = document.getElementById('auth-screen');
+    const gameApp = document.getElementById('game-app');
+    if (authScreen) authScreen.style.display = 'none';
+    if (gameApp) gameApp.style.display = 'block';
+}
+
 function closeSettingsPanel() {
     const settingsScreen = document.getElementById('settings-screen');
     if (settingsScreen) {
         settingsScreen.classList.add('hidden');
     }
+    syncSettingsOpenState();
 }
 
 function toggleSettingsPanel() {
     const settingsScreen = document.getElementById('settings-screen');
     if (!settingsScreen) return;
 
+    if (settingsScreen.classList.contains('hidden')) {
+        hideAuthOverlayForMenu();
+    }
+
     settingsScreen.classList.toggle('hidden');
+    syncSettingsOpenState();
 }
 
 function showScreen(name) {
@@ -41,6 +80,8 @@ function showScreen(name) {
     if (screens[name]) {
         screens[name].classList.remove('hidden');
     }
+    syncSettingsOpenState();
+    syncLocalSelectionOpenState();
 
     document.body.classList.toggle('is-game-screen', name === 'game');
 
@@ -130,9 +171,35 @@ async function startLocalAiGame() {
     await window.startLocalAiMatch();
 }
 
+function openLocalPlaySelection() {
+    hideAuthOverlayForMenu();
+    closeSettingsPanel();
+    const sideMenu = document.getElementById('side-menu');
+    if (sideMenu) sideMenu.classList.remove('open');
+    const friendsPanel = document.getElementById('friends-panel');
+    if (friendsPanel) friendsPanel.classList.remove('open');
+    const achievementsPanel = document.getElementById('achievements-panel');
+    if (achievementsPanel) achievementsPanel.classList.remove('open');
+    if (typeof closeStatisticsPanel === 'function') closeStatisticsPanel();
+    if (typeof closeLeaderboardPanel === 'function') closeLeaderboardPanel();
+    if (window.ChatHub && typeof window.ChatHub.close === 'function') {
+        window.ChatHub.close();
+    }
+    if (window.AchievementsUI && typeof window.AchievementsUI.hideTooltip === 'function') {
+        window.AchievementsUI.hideTooltip();
+    }
+    showScreen('localSelection');
+}
+
+function closeLocalPlaySelection() {
+    showScreen('menu');
+}
+
 function bindNavigation() {
-    addListener('btn-local', startLocalGame);
-    addListener('btn-local-ai', startLocalAiGame);
+    addListener('btn-local', openLocalPlaySelection);
+    addListener('btn-local-classic', startLocalGame);
+    addListener('btn-local-ai-selection', startLocalAiGame);
+    addListener('btn-local-selection-back', closeLocalPlaySelection);
 
     addListener('btn-cancel-queue', function () {
         SocketClient.cancelMatch();
@@ -167,6 +234,7 @@ function bindNavigation() {
     addListener('btn-close-settings-panel', closeSettingsPanel);
 
     addListener('user-profile-pic', function () {
+        hideAuthOverlayForMenu();
         if (window.ChatHub && typeof window.ChatHub.close === 'function') {
             window.ChatHub.close();
         }
@@ -182,6 +250,7 @@ function bindNavigation() {
     });
 
     addListener('btn-statistics', function () {
+        hideAuthOverlayForMenu();
         if (typeof openStatisticsPanel === 'function') openStatisticsPanel();
     });
 
@@ -194,6 +263,7 @@ function bindNavigation() {
     });
 
     addListener('btn-leaderboard', function () {
+        hideAuthOverlayForMenu();
         if (typeof openLeaderboardPanel === 'function') openLeaderboardPanel();
     });
 
@@ -206,6 +276,7 @@ function bindNavigation() {
     });
 
     addListener('btn-open-achievements', function () {
+        hideAuthOverlayForMenu();
         if (typeof closeStatisticsPanel === 'function') closeStatisticsPanel();
         if (typeof closeLeaderboardPanel === 'function') closeLeaderboardPanel();
         document.getElementById('achievements-panel').classList.add('open');
@@ -260,7 +331,15 @@ window.addEventListener('popstate', function (event) {
 });
 
 document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape') closeSettingsPanel();
+    if (event.key !== 'Escape') return;
+
+    const localPlaySelection = document.getElementById('local-play-selection');
+    if (localPlaySelection && !localPlaySelection.classList.contains('hidden')) {
+        closeLocalPlaySelection();
+        return;
+    }
+
+    closeSettingsPanel();
 });
 
 window.AppUI = {
@@ -269,6 +348,9 @@ window.AppUI = {
     showScreen: showScreen,
     closeSettingsPanel: closeSettingsPanel,
     toggleSettingsPanel: toggleSettingsPanel,
+    hideAuthOverlayForMenu: hideAuthOverlayForMenu,
+    openLocalPlaySelection: openLocalPlaySelection,
+    closeLocalPlaySelection: closeLocalPlaySelection,
     startLocalGame: startLocalGame,
     startLocalAiGame: startLocalAiGame
 };
@@ -276,5 +358,6 @@ window.AppUI = {
 window.showScreen = showScreen;
 window.closeSettingsPanel = closeSettingsPanel;
 window.toggleSettingsPanel = toggleSettingsPanel;
+window.hideAuthOverlayForMenu = hideAuthOverlayForMenu;
 
 bindNavigation();

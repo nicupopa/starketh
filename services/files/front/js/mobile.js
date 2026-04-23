@@ -112,6 +112,15 @@
     }
 
     function closeMobilePanels() {
+        if (window.Auth && typeof window.Auth.hideLogin === 'function') {
+            window.Auth.hideLogin({ resetHistory: false });
+        } else {
+            var authScreen = document.getElementById('auth-screen');
+            var gameApp = document.getElementById('game-app');
+            if (authScreen) authScreen.style.display = 'none';
+            if (gameApp) gameApp.style.display = 'block';
+        }
+
         var ids = getNativePanelIds();
         for (var i = 0; i < ids.length; i++) {
             var panel = document.getElementById(ids[i]);

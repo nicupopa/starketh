@@ -1,5 +1,6 @@
 (function () {
     const ANDROID_LOCAL_BACKEND = 'http://10.0.2.2:80';
+    const IOS_WIFI_BACKEND = 'http://10.192.88.109:80';
     const IOS_LAN_BACKEND = 'http://10.212.104.68:80';
     const IOS_HOTSPOT_BACKEND = 'http://[2a04:cec0:11b1:80df:1c56:e76d:de03:d65]:80';
     const IOS_SIMULATOR_BACKEND = 'http://localhost:80';
@@ -88,6 +89,7 @@
         return uniqueOrigins([
             window.STARKETH_IOS_BACKEND_ORIGIN,
             ...getExtraIosOrigins(),
+            IOS_WIFI_BACKEND,
             IOS_LAN_BACKEND,
             IOS_HOTSPOT_BACKEND,
             IOS_SIMULATOR_BACKEND

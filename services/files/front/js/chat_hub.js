@@ -6,12 +6,20 @@ const ChatHub = {
     friendTabs: [],
     MAX_FRIEND_TABS: 3,
     scrollSupportReady: false,
+    mobileFriendCache: [],
+    mobileFriendsLoading: false,
+    mobileOutsideClickBound: false,
 
     // helpers
     get hub() { return document.getElementById('chat-hub'); },
     get tabBar() { return document.getElementById('chat-hub-tabs'); },
     get panes() { return document.getElementById('chat-hub-panes'); },
     get input() { return document.getElementById('chat-hub-input'); },
+    get mobileGlobalTab() { return document.getElementById('mobile-chat-global-tab'); },
+    get mobileAddFriendButton() { return document.getElementById('mobile-chat-add-friend'); },
+    get mobileFriendTabs() { return document.getElementById('mobile-chat-friend-tabs'); },
+    get mobileFriendPopup() { return document.getElementById('mobile-chat-friend-popup'); },
+    get mobileFriendList() { return document.getElementById('mobile-chat-friend-list'); },
 
     // open / close
     toggle() { this.isOpen ? this.close() : this.open(); },
@@ -21,13 +29,15 @@ const ChatHub = {
             console.error('CHAT ERROR: Chat Hub DOM is missing.');
             return;
         }
+        this.closeNativePanelsBehindChat();
         this.isOpen = true;
         this.hub.classList.remove('hidden');
         this.hub.classList.add('open');
         this.switchTab(tabName || this.activeTab);
         this.ensureSocketListeners();
         this.ensureScrollSupport();
-        if (this.input) this.input.focus();
+        this.closeMobileFriendPopup();
+        if (this.input && !this.isNativeLayout()) this.input.focus();
     },
 
     close() {
@@ -36,12 +46,34 @@ const ChatHub = {
             this.hub.classList.add('hidden');
             this.hub.classList.remove('open');
         }
+        this.closeMobileFriendPopup();
         this.setKeyboardMode(false);
     },
 
     setKeyboardMode(active) {
         if (!document.body) return;
         document.body.classList.toggle('chat-keyboard-open', Boolean(active && this.isOpen));
+    },
+
+    isNativeLayout() {
+        return Boolean(document.body && document.body.classList.contains('is-native'));
+    },
+
+    closeNativePanelsBehindChat() {
+        if (!this.isNativeLayout()) return;
+
+        [
+            'side-menu',
+            'friends-panel',
+            'statistics-panel',
+            'leaderboard-panel',
+            'achievements-panel'
+        ].forEach(panelId => {
+            const panel = document.getElementById(panelId);
+            if (!panel) return;
+            panel.classList.remove('open');
+            panel.classList.remove('add-friend-open');
+        });
     },
 
     // tab management
@@ -54,6 +86,7 @@ const ChatHub = {
         this.panes.querySelectorAll('.chat-pane').forEach(pane => {
             pane.classList.toggle('active', pane.dataset.pane === name);
         });
+        this.syncMobileHeader();
     },
 
     bindControls() {
@@ -87,6 +120,189 @@ const ChatHub = {
             chatForm.addEventListener('submit', (e) => this.handleSubmit(e));
             chatForm.dataset.chatHubBound = 'true';
         }
+
+        this.bindMobileControls();
+    },
+
+    bindMobileControls() {
+        const mobileGlobalTab = this.mobileGlobalTab;
+        if (mobileGlobalTab && mobileGlobalTab.dataset.chatHubBound !== 'true') {
+            mobileGlobalTab.addEventListener('click', () => {
+                this.switchTab('global');
+                this.closeMobileFriendPopup();
+            });
+            mobileGlobalTab.dataset.chatHubBound = 'true';
+        }
+
+        const mobileAddFriendButton = this.mobileAddFriendButton;
+        if (mobileAddFriendButton && mobileAddFriendButton.dataset.chatHubBound !== 'true') {
+            mobileAddFriendButton.addEventListener('click', (event) => {
+                event.stopPropagation();
+                this.toggleMobileFriendPopup();
+            });
+            mobileAddFriendButton.dataset.chatHubBound = 'true';
+        }
+
+        if (!this.mobileOutsideClickBound) {
+            document.addEventListener('click', (event) => {
+                if (!this.isOpen || !this.isNativeLayout()) return;
+                const popup = this.mobileFriendPopup;
+                if (!popup || popup.classList.contains('hidden')) return;
+                if (event.target.closest('#mobile-chat-friend-popup')) return;
+                if (event.target.closest('#mobile-chat-add-friend')) return;
+                this.closeMobileFriendPopup();
+            });
+            this.mobileOutsideClickBound = true;
+        }
+    },
+
+    syncMobileHeader() {
+        if (!this.isNativeLayout()) return;
+
+        const globalTab = this.mobileGlobalTab;
+        if (globalTab) {
+            globalTab.classList.toggle('active', this.activeTab === 'global');
+            globalTab.setAttribute('aria-pressed', this.activeTab === 'global' ? 'true' : 'false');
+        }
+
+        const mobileTabs = this.mobileFriendTabs;
+        if (!mobileTabs) return;
+
+        mobileTabs.innerHTML = '';
+        this.friendTabs.forEach(username => {
+            const tab = document.createElement('button');
+            tab.type = 'button';
+            tab.className = 'mobile-chat-friend-tab';
+            tab.dataset.tab = username;
+            tab.textContent = username;
+            tab.classList.toggle('active', this.activeTab === username);
+            tab.setAttribute('aria-pressed', this.activeTab === username ? 'true' : 'false');
+            tab.addEventListener('click', () => {
+                this.switchTab(username);
+                this.closeMobileFriendPopup();
+            });
+            mobileTabs.appendChild(tab);
+        });
+    },
+
+    toggleMobileFriendPopup() {
+        if (!this.isNativeLayout()) return;
+
+        const popup = this.mobileFriendPopup;
+        if (!popup) return;
+
+        if (popup.classList.contains('hidden')) {
+            this.openMobileFriendPopup();
+        } else {
+            this.closeMobileFriendPopup();
+        }
+    },
+
+    async openMobileFriendPopup() {
+        if (!this.isNativeLayout()) return;
+
+        const popup = this.mobileFriendPopup;
+        if (!popup) return;
+
+        popup.classList.remove('hidden');
+        popup.setAttribute('aria-hidden', 'false');
+        await this.loadMobileFriends();
+    },
+
+    closeMobileFriendPopup() {
+        const popup = this.mobileFriendPopup;
+        if (!popup) return;
+
+        popup.classList.add('hidden');
+        popup.setAttribute('aria-hidden', 'true');
+    },
+
+    async loadMobileFriends() {
+        const list = this.mobileFriendList;
+        if (!list) return [];
+
+        if (!window.currentAccessToken) {
+            this.mobileFriendCache = [];
+            this.renderMobileFriendList([], 'Log in to chat with friends.');
+            return [];
+        }
+
+        if (typeof SocialAPI === 'undefined' || typeof SocialAPI.getFriends !== 'function') {
+            this.mobileFriendCache = [];
+            this.renderMobileFriendList([], 'Friends are unavailable.');
+            return [];
+        }
+
+        if (this.mobileFriendsLoading) {
+            return this.mobileFriendCache;
+        }
+
+        this.mobileFriendsLoading = true;
+        this.renderMobileFriendList([], 'Loading friends...');
+
+        try {
+            const friends = await SocialAPI.getFriends();
+            this.mobileFriendCache = Array.isArray(friends) ? friends : [];
+            this.renderMobileFriendList(this.mobileFriendCache);
+            return this.mobileFriendCache;
+        } catch (error) {
+            console.error('CHAT ERROR: Could not load friends for mobile chat.', error);
+            this.mobileFriendCache = [];
+            this.renderMobileFriendList([], 'Could not load friends.');
+            return [];
+        } finally {
+            this.mobileFriendsLoading = false;
+        }
+    },
+
+    renderMobileFriendList(friends, message) {
+        const list = this.mobileFriendList;
+        if (!list) return;
+
+        list.innerHTML = '';
+
+        if (message) {
+            const empty = document.createElement('div');
+            empty.className = 'mobile-chat-friend-empty';
+            empty.textContent = message;
+            list.appendChild(empty);
+            return;
+        }
+
+        const friendList = Array.isArray(friends) ? friends : this.mobileFriendCache;
+        if (!friendList.length) {
+            const empty = document.createElement('div');
+            empty.className = 'mobile-chat-friend-empty';
+            empty.textContent = 'No friends yet';
+            list.appendChild(empty);
+            return;
+        }
+
+        friendList.forEach(friend => {
+            if (!friend || !friend.username) return;
+
+            const option = document.createElement('button');
+            option.type = 'button';
+            option.className = 'mobile-chat-friend-option';
+            option.dataset.username = friend.username;
+
+            const name = document.createElement('span');
+            name.className = 'mobile-chat-friend-name';
+            name.textContent = friend.username;
+
+            const status = document.createElement('span');
+            status.className = `mobile-chat-friend-status ${friend.online ? 'online' : 'offline'}`;
+            status.textContent = friend.online ? 'Online' : 'Offline';
+
+            option.appendChild(name);
+            option.appendChild(status);
+            option.addEventListener('click', () => {
+                this.openFriendTab(friend.username, friend.playerId);
+                this.closeMobileFriendPopup();
+            });
+
+            list.appendChild(option);
+        });
     },
 
     openFriendTab(username, playerId) {
@@ -128,6 +344,7 @@ const ChatHub = {
         if (pane) pane.remove();
         this.friendTabs = this.friendTabs.filter(u => u !== username);
         if (this.activeTab === username) this.switchTab('global');
+        this.syncMobileHeader();
     },
 
     _createTabDOM(username) {
