@@ -6,7 +6,7 @@
     <meta name="viewport" content="initial-scale=1, width=device-width, maximum-scale=1, user-scalable=no, viewport-fit=cover">
     <title>StarKeth</title>
 
-    <link rel="stylesheet" href="css/app.css?v=61">
+    <link rel="stylesheet" href="css/app.css?v=64">
 </head>
 
 <body>
@@ -22,8 +22,9 @@
                 <input type="password" id="login-password" placeholder="Password" />
                 <button onclick="Auth.login()">ENTER</button>
                 <p class="auth-register-prompt">New here? <a href="#" onclick="return Auth.toggle('register', event)">Create an account</a></p>
-                <p><a href="#" onclick="return Auth.toggle('recovery', event)" style="font-size: 0.8em; color: #ffeb3b;">Forgot
+                <p class="auth-forgot-prompt"><a href="#" onclick="return Auth.toggle('recovery', event)" style="font-size: 0.8em; color: #ffeb3b;">Forgot
                         Password?</a></p>
+                <a href="#" class="auth-back-link" onclick="return Auth.cancelLogin(event)">Back to Main Menu</a>
                 <p id="login-error" class="error-msg"></p>
             </div>
 
@@ -339,8 +340,8 @@
             <button id="btn-close-chat-hub" class="close-btn mobile-overlay-close" type="button" aria-label="Close chat">&times;</button>
             <div id="mobile-chat-header" class="mobile-chat-header" aria-label="Chat channels">
                 <button id="mobile-chat-global-tab" class="mobile-chat-global-tab active" type="button">global</button>
-                <button id="mobile-chat-add-friend" class="mobile-chat-add-friend" type="button" aria-label="Add private chat">+</button>
                 <div id="mobile-chat-friend-tabs" class="mobile-chat-friend-tabs" aria-label="Private chats"></div>
+                <button id="mobile-chat-add-friend" class="mobile-chat-add-friend" type="button" aria-label="Add private chat">+</button>
             </div>
             <div id="mobile-chat-friend-popup" class="mobile-chat-friend-popup hidden" aria-hidden="true">
                 <div id="mobile-chat-friend-list" class="mobile-chat-friend-list"></div>
@@ -480,7 +481,7 @@
     <script src="js/game.js?v=16"></script>
     <script src="js/notification.js?v=4"></script>
     <script src="js/ui.js?v=8"></script>
-    <script src="js/chat_hub.js?v=5"></script>
+    <script src="js/chat_hub.js?v=6"></script>
     <script src="js/emotes.js"></script>
     <script src="js/stats_leaderboard.js?v=3"></script>
     <script src="js/game_socket_ui.js"></script>

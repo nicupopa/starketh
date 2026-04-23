@@ -1,6 +1,6 @@
 ﻿@import url("./00-tokens.css");
 @import url("./01-base.css");
-@import url("./02-auth.css?v=5");
+@import url("./02-auth.css?v=7");
 @import url("./03-top-bar.css");
 @import url("./04-main-menu.css?v=5");
 @import url("./05-icons-taskbar.css");
@@ -22,4 +22,4 @@
 @import url("./34-game-board.css");
 @import url("./35-game-tooltips.css");
 @import url("./90-responsive-existing.css?v=8");
-@import url("./99-mobile-capacitor.css?v=55");
+@import url("./99-mobile-capacitor.css?v=57");

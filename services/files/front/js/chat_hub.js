@@ -9,6 +9,7 @@ const ChatHub = {
     mobileFriendCache: [],
     mobileFriendsLoading: false,
     mobileOutsideClickBound: false,
+    mobileTabPendingRemoval: null,
 
     // helpers
     get hub() { return document.getElementById('chat-hub'); },
@@ -46,6 +47,7 @@ const ChatHub = {
             this.hub.classList.add('hidden');
             this.hub.classList.remove('open');
         }
+        this.clearMobileTabRemovalState();
         this.closeMobileFriendPopup();
         this.setKeyboardMode(false);
     },
@@ -79,6 +81,9 @@ const ChatHub = {
     // tab management
     switchTab(name) {
         if (!this.tabBar || !this.panes) return;
+        if (this.mobileTabPendingRemoval && this.mobileTabPendingRemoval !== name) {
+            this.clearMobileTabRemovalState();
+        }
         this.activeTab = name;
         this.tabBar.querySelectorAll('.chat-tab').forEach(btn => {
             btn.classList.toggle('active', btn.dataset.tab === name);
@@ -128,6 +133,7 @@ const ChatHub = {
         const mobileGlobalTab = this.mobileGlobalTab;
         if (mobileGlobalTab && mobileGlobalTab.dataset.chatHubBound !== 'true') {
             mobileGlobalTab.addEventListener('click', () => {
+                this.clearMobileTabRemovalState();
                 this.switchTab('global');
                 this.closeMobileFriendPopup();
             });
@@ -174,15 +180,51 @@ const ChatHub = {
             tab.type = 'button';
             tab.className = 'mobile-chat-friend-tab';
             tab.dataset.tab = username;
-            tab.textContent = username;
+            tab.classList.toggle('pending-removal', this.mobileTabPendingRemoval === username);
             tab.classList.toggle('active', this.activeTab === username);
             tab.setAttribute('aria-pressed', this.activeTab === username ? 'true' : 'false');
+            tab.setAttribute('aria-label', this.mobileTabPendingRemoval === username ? `Remove chat with ${username}` : `Open chat with ${username}`);
+
+            const label = document.createElement('span');
+            label.className = 'mobile-chat-friend-tab-label';
+            label.textContent = username;
+
+            const removeBadge = document.createElement('span');
+            removeBadge.className = 'mobile-chat-friend-tab-remove';
+            removeBadge.textContent = 'X';
+            removeBadge.setAttribute('aria-hidden', 'true');
+
+            tab.appendChild(label);
+            tab.appendChild(removeBadge);
             tab.addEventListener('click', () => {
+                if (this.mobileTabPendingRemoval === username) {
+                    this.destroyTab(username);
+                    return;
+                }
+
+                if (this.activeTab === username) {
+                    this.armMobileTabRemoval(username);
+                    return;
+                }
+
+                this.clearMobileTabRemovalState();
                 this.switchTab(username);
                 this.closeMobileFriendPopup();
             });
             mobileTabs.appendChild(tab);
         });
+    },
+
+    armMobileTabRemoval(username) {
+        if (!this.isNativeLayout()) return;
+        this.mobileTabPendingRemoval = username;
+        this.syncMobileHeader();
+    },
+
+    clearMobileTabRemovalState() {
+        if (!this.mobileTabPendingRemoval) return;
+        this.mobileTabPendingRemoval = null;
+        if (this.isNativeLayout()) this.syncMobileHeader();
     },
 
     toggleMobileFriendPopup() {
@@ -306,6 +348,7 @@ const ChatHub = {
     },
 
     openFriendTab(username, playerId) {
+        this.clearMobileTabRemovalState();
         if (this.friendTabs.includes(username)) {
             this.open(username);
             return;
@@ -343,6 +386,9 @@ const ChatHub = {
         if (btn) btn.remove();
         if (pane) pane.remove();
         this.friendTabs = this.friendTabs.filter(u => u !== username);
+        if (this.mobileTabPendingRemoval === username) {
+            this.mobileTabPendingRemoval = null;
+        }
         if (this.activeTab === username) this.switchTab('global');
         this.syncMobileHeader();
     },

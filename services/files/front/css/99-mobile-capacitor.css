@@ -1738,11 +1738,13 @@ body.is-native #space-bg {
 }
 
 body.is-native #mobile-bottom-nav {
+    position: fixed;
     bottom: var(--starketh-bottom-nav-lift);
     height: var(--starketh-bottom-nav-height);
     min-height: var(--starketh-bottom-nav-height);
     padding: 8px calc(16px + env(safe-area-inset-right, 0px)) 0 calc(16px + env(safe-area-inset-left, 0px));
     overflow: visible;
+    background-color: #00050a !important;
     background:
         linear-gradient(180deg, rgba(0, 14, 22, 0.9), rgba(0, 5, 10, 0.98)),
         radial-gradient(ellipse at bottom, rgba(27, 39, 53, 0.98), rgba(9, 10, 15, 0.98)) !important;
@@ -1757,11 +1759,12 @@ body.is-native #mobile-bottom-nav::before {
 body.is-native #mobile-bottom-nav::after {
     content: "";
     position: absolute;
-    bottom: calc(0px - var(--starketh-bottom-nav-lift) - env(safe-area-inset-bottom, 0px));
+    bottom: calc(-1 * env(safe-area-inset-bottom, 0px) - var(--starketh-bottom-nav-lift));
     left: 0;
     z-index: 0;
     width: 100%;
-    height: calc(var(--starketh-bottom-nav-lift) + env(safe-area-inset-bottom, 0px));
+    height: calc(env(safe-area-inset-bottom, 0px) + var(--starketh-bottom-nav-lift));
+    background-color: #00050a;
     background:
         linear-gradient(180deg, rgba(0, 14, 22, 0.9), rgba(0, 5, 10, 0.98)),
         radial-gradient(ellipse at bottom, rgba(27, 39, 53, 0.98), rgba(9, 10, 15, 0.98));
@@ -2461,7 +2464,7 @@ body.is-native #mobile-chat-add-friend:focus-visible {
 }
 
 body.is-native #mobile-chat-friend-tabs {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     min-width: 0;
     min-height: 48px;
     display: flex;
@@ -2504,12 +2507,42 @@ body.is-native .mobile-chat-friend-tab {
     text-overflow: ellipsis;
     text-transform: uppercase;
     white-space: nowrap;
+    gap: 6px;
 }
 
 body.is-native .mobile-chat-friend-tab.active {
     color: #FFE81F;
     border-color: #FFE81F;
     box-shadow: 0 0 12px rgba(255, 232, 31, 0.22), inset 0 0 10px rgba(255, 232, 31, 0.08);
+}
+
+body.is-native .mobile-chat-friend-tab-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.is-native .mobile-chat-friend-tab-remove {
+    display: none;
+    flex: 0 0 auto;
+    font-family: "Impact", sans-serif;
+    font-size: 16px;
+    font-weight: normal;
+    line-height: 1;
+}
+
+body.is-native .mobile-chat-friend-tab.pending-removal {
+    color: #ffffff;
+    background: rgba(255, 71, 87, 0.92);
+    border-color: #ff4757;
+    box-shadow: 0 0 14px rgba(255, 71, 87, 0.5), inset 0 0 12px rgba(255, 255, 255, 0.16);
+}
+
+body.is-native .mobile-chat-friend-tab.pending-removal .mobile-chat-friend-tab-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
 body.is-native #mobile-chat-friend-popup {
@@ -2670,6 +2703,16 @@ body.is-native #chat-hub::before {
 body.is-native #chat-hub > * {
     position: relative;
     z-index: 1;
+}
+
+body.is-native #chat-hub #mobile-chat-friend-popup {
+    position: absolute;
+    top: calc(72px + env(safe-area-inset-top, 0px));
+    right: calc(12px + env(safe-area-inset-right, 0px));
+    left: calc(12px + env(safe-area-inset-left, 0px));
+    z-index: 7600;
+    flex: none;
+    pointer-events: auto;
 }
 
 body.is-native.chat-keyboard-open #side-menu,
@@ -2835,7 +2878,12 @@ body.is-native #auth-screen .auth-container .auth-close-btn {
     height: 56px !important;
     min-width: 56px !important;
     min-height: 56px !important;
+    display: inline-flex !important;
     font-size: 40px !important;
+}
+
+body.is-native #auth-screen .auth-back-link {
+    display: none !important;
 }
 
 /* Native game screen: keep only the game controls visible, plus a floating quit action. */

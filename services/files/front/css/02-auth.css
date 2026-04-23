@@ -330,7 +330,7 @@
     min-height: 56px;
     margin: 0;
     padding: 0;
-    display: inline-flex;
+    display: none;
     align-items: center;
     justify-content: center;
     color: #FFE81F;
@@ -376,6 +376,10 @@
     display: block;
     width: fit-content;
     margin: 8px auto 0;
+}
+
+.auth-container .auth-forgot-prompt {
+    margin-top: 8px;
 }
 
 .error-msg {
