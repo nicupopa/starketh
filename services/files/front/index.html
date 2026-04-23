@@ -6,7 +6,7 @@
     <meta name="viewport" content="initial-scale=1, width=device-width, maximum-scale=1, user-scalable=no, viewport-fit=cover">
     <title>StarKeth</title>
 
-    <link rel="stylesheet" href="css/app.css?v=63">
+    <link rel="stylesheet" href="css/app.css?v=64">
 </head>
 
 <body>
@@ -101,8 +101,6 @@
                         <path d="M9 18h4" />
                     </svg>
                 </div>
-
-                
 
                 <button id="btn-chat" class="chat-icone">
                     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
@@ -264,6 +262,21 @@
                         <button type="button" class="emote-button" data-emote-id="mind_trick" title="Mind Trick" aria-label="Send Mind Trick emote">&#127744;</button>
                     </div>
                     <div id="board-container"></div>
+                    <div id="mobile-reserve-controls" class="mobile-reserve-controls" aria-label="Pyramid reserves">
+                        <button id="btn-mobile-reserve" class="starketh-btn btn-mobile-reserve" type="button" aria-expanded="false" aria-controls="mobile-reserve-menu">Pyramides</button>
+                        <div id="mobile-reserve-menu" class="mobile-reserve-menu" aria-hidden="true">
+                            <button id="mobile-reserve-red" class="mobile-reserve-tile mobile-reserve-tile-red" type="button" data-owner-id="1" aria-label="Red pyramid reserve">
+                                <img src="assets/pyramideRouge.png" alt="" class="mobile-reserve-piece">
+                                <span class="mobile-reserve-label">Rouge</span>
+                                <span id="mobile-reserve-red-count" class="mobile-reserve-count">0</span>
+                            </button>
+                            <button id="mobile-reserve-blue" class="mobile-reserve-tile mobile-reserve-tile-blue" type="button" data-owner-id="2" aria-label="Blue pyramid reserve">
+                                <img src="assets/pyramideBleu.png" alt="" class="mobile-reserve-piece">
+                                <span class="mobile-reserve-label">Bleu</span>
+                                <span id="mobile-reserve-blue-count" class="mobile-reserve-count">0</span>
+                            </button>
+                        </div>
+                    </div>
                     <div id="command-deck">
                         <button id="btn-rotate-left" class="starketh-btn btn-rotate">Rotate Left</button>
                         <button id="btn-rotate-right" class="starketh-btn btn-rotate">Rotate Right</button>
@@ -465,7 +478,7 @@
     <script src="js/auth_ui.js?v=3"></script>
     <script src="js/titles.js"></script>
     <script src="js/game_mechanics.js"></script>
-    <script src="js/game.js?v=10"></script>
+    <script src="js/game.js?v=16"></script>
     <script src="js/notification.js?v=4"></script>
     <script src="js/ui.js?v=8"></script>
     <script src="js/chat_hub.js?v=6"></script>
