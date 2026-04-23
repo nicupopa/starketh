@@ -1,4 +1,4 @@
-const PIECE_TOOLTIP_LABELS = {
+﻿const PIECE_TOOLTIP_LABELS = {
     Pharaoh: 'Pharaoh',
     Anubis: 'Anubis',
     Sphinx: 'Sphinx',
@@ -89,253 +89,6 @@ function hidePieceTooltip() {
         console.error("Tooltip Error:", e);
     }
 }
-
-function unwrapGameState(data) {
-    return data?.gameState ? data.gameState : data;
-}
-
-function cloneStateSnapshot(data) {
-    return data ? JSON.parse(JSON.stringify(data)) : null;
-}
-
-function engineToSpecCell(x, y) {
-    return ((9 - Number(y)) * 10) + Number(x);
-}
-
-function specToEngineCell(cell) {
-    const numericCell = Number(cell);
-    return {
-        x: numericCell % 10,
-        y: 9 - Math.floor(numericCell / 10),
-    };
-}
-
-function rotateClockwise(orientation) {
-    const orientations = ['N', 'E', 'S', 'W'];
-    const index = orientations.indexOf(orientation);
-    return orientations[(index + 1) % orientations.length];
-}
-
-function rotateAnticlockwise(orientation) {
-    const orientations = ['N', 'E', 'S', 'W'];
-    const index = orientations.indexOf(orientation);
-    return orientations[(index - 1 + orientations.length) % orientations.length];
-}
-
-function encodeSpecOrientation(orientation) {
-    switch (orientation) {
-        case 'E': return 0;
-        case 'S': return 9;
-        case 'N': return 90;
-        case 'W':
-        default:
-            return 99;
-    }
-}
-
-function decodeSpecOrientation(value) {
-    switch (Number(value)) {
-        case 0: return 'E';
-        case 9: return 'S';
-        case 90: return 'N';
-        case 99:
-        default:
-            return 'W';
-    }
-}
-
-function inferRotationDirection(beforeOrientation, afterOrientation) {
-    if (rotateClockwise(beforeOrientation) === afterOrientation) {
-        return 'CLOCKWISE';
-    }
-    return 'ANTICLOCKWISE';
-}
-
-function getPieceById(gameState, pieceId) {
-    const pieces = gameState?.game?.pieces || [];
-    return pieces.find((piece) => String(piece.id) === String(pieceId)) || null;
-}
-
-function getBoardPositionMap(gameState) {
-    const map = new Map();
-    const board = gameState?.game?.board?.board || [];
-    for (let y = 0; y < board.length; y += 1) {
-        for (let x = 0; x < (board[y] || []).length; x += 1) {
-            const piece = board[y]?.[x]?.piece || null;
-            if (piece) {
-                map.set(String(piece.id), { x, y, piece });
-            }
-        }
-    }
-    return map;
-}
-
-function getBoardPieceAtSpecCell(gameState, specCell) {
-    const position = specToEngineCell(specCell);
-    const board = gameState?.game?.board?.board || [];
-    const cell = board?.[position.y]?.[position.x];
-    return cell?.piece || null;
-}
-
-function inferOpponentAction(beforeState, afterState, ownerId) {
-    if (!beforeState || !afterState) return null;
-
-    const beforePieces = (beforeState.game?.pieces || []).filter((piece) => piece.ownerId === ownerId);
-    const afterPieces = (afterState.game?.pieces || []).filter((piece) => piece.ownerId === ownerId);
-    const afterMap = new Map(afterPieces.map((piece) => [String(piece.id), piece]));
-    const beforeBoardMap = getBoardPositionMap(beforeState);
-    const afterBoardMap = getBoardPositionMap(afterState);
-
-    const placedPiece = beforePieces.find((piece) => {
-        const afterPiece = afterMap.get(String(piece.id));
-        return afterPiece && !piece.onBoard && afterPiece.onBoard;
-    });
-    if (placedPiece) {
-        const afterPiece = afterMap.get(String(placedPiece.id));
-        const placedPosition = afterBoardMap.get(String(placedPiece.id));
-        if (!placedPosition) return null;
-        return {
-            action: 'PLACE',
-            cell: ownerId === 1 ? -1 : -2,
-            result: {
-                destination: engineToSpecCell(placedPosition.x, placedPosition.y),
-                orientation: encodeSpecOrientation(afterPiece.orientation),
-            },
-        };
-    }
-
-    const movedPieces = beforePieces.filter((piece) => {
-        const beforePosition = beforeBoardMap.get(String(piece.id));
-        const afterPosition = afterBoardMap.get(String(piece.id));
-        return beforePosition &&
-            afterPosition &&
-            (beforePosition.x !== afterPosition.x || beforePosition.y !== afterPosition.y);
-    });
-
-    if (movedPieces.length === 2) {
-        const scarabPiece = movedPieces.find((piece) => piece.type === 'Scarab');
-        const targetPiece = movedPieces.find((piece) => piece.type !== 'Scarab');
-        const scarabPosition = scarabPiece ? beforeBoardMap.get(String(scarabPiece.id)) : null;
-        const targetPosition = targetPiece ? beforeBoardMap.get(String(targetPiece.id)) : null;
-        if (scarabPiece && targetPiece && scarabPosition && targetPosition) {
-            return {
-                action: 'EXCHANGE',
-                cell: engineToSpecCell(scarabPosition.x, scarabPosition.y),
-                result: engineToSpecCell(targetPosition.x, targetPosition.y),
-            };
-        }
-    }
-
-    if (movedPieces.length === 1) {
-        const movedPiece = movedPieces[0];
-        const beforePosition = beforeBoardMap.get(String(movedPiece.id));
-        const afterPosition = afterBoardMap.get(String(movedPiece.id));
-        if (!beforePosition || !afterPosition) return null;
-        return {
-            action: 'MOVE',
-            cell: engineToSpecCell(beforePosition.x, beforePosition.y),
-            result: engineToSpecCell(afterPosition.x, afterPosition.y),
-        };
-    }
-
-    const rotatedPiece = beforePieces.find((piece) => {
-        const afterPiece = afterMap.get(String(piece.id));
-        if (!afterPiece || piece.orientation === afterPiece.orientation) {
-            return false;
-        }
-        if (piece.onBoard !== afterPiece.onBoard) {
-            return false;
-        }
-        if (piece.onBoard) {
-            const beforePosition = beforeBoardMap.get(String(piece.id));
-            const afterPosition = afterBoardMap.get(String(piece.id));
-            return beforePosition &&
-                afterPosition &&
-                beforePosition.x === afterPosition.x &&
-                beforePosition.y === afterPosition.y;
-        }
-        return true;
-    });
-
-    if (rotatedPiece) {
-        const afterPiece = afterMap.get(String(rotatedPiece.id));
-        return {
-            action: 'ROTATE',
-            cell: rotatedPiece.onBoard ? engineToSpecCell(rotatedPiece.x, rotatedPiece.y) : (ownerId === 1 ? -1 : -2),
-            result: inferRotationDirection(rotatedPiece.orientation, afterPiece.orientation),
-        };
-    }
-
-    return null;
-}
-
-function buildActionFromLastMove(gameState, ownerId) {
-    const history = gameState?.history || [];
-    const lastEntry = history.length ? history[history.length - 1] : null;
-    const move = lastEntry?.move || null;
-    if (!move || Number(move.player?.id || lastEntry?.player?.id) !== Number(ownerId)) {
-        return null;
-    }
-
-    if (move.move === 'ROTATE_RIGHT') {
-        const piece = getPieceById(gameState, move.pieceId);
-        const position = getBoardPositionMap(gameState).get(String(move.pieceId));
-        return {
-            action: 'ROTATE',
-            cell: position ? engineToSpecCell(position.x, position.y) : (ownerId === 1 ? -1 : -2),
-            result: 'CLOCKWISE',
-        };
-    }
-
-    if (move.move === 'ROTATE_LEFT') {
-        const piece = getPieceById(gameState, move.pieceId);
-        const position = getBoardPositionMap(gameState).get(String(move.pieceId));
-        return {
-            action: 'ROTATE',
-            cell: position ? engineToSpecCell(position.x, position.y) : (ownerId === 1 ? -1 : -2),
-            result: 'ANTICLOCKWISE',
-        };
-    }
-
-    if (move.move === 'PUT') {
-        const piece = getPieceById(gameState, move.pieceId);
-        const position = getBoardPositionMap(gameState).get(String(move.pieceId));
-        if (!piece || !position) return null;
-        return {
-            action: 'PLACE',
-            cell: ownerId === 1 ? -1 : -2,
-            result: {
-                destination: engineToSpecCell(position.x, position.y),
-                orientation: encodeSpecOrientation(piece.orientation),
-            },
-        };
-    }
-
-    if (['UP', 'DOWN', 'LEFT', 'RIGHT'].includes(move.move)) {
-        const position = getBoardPositionMap(gameState).get(String(move.pieceId));
-        if (!position) return null;
-
-        let fromX = position.x;
-        let fromY = position.y;
-        if (move.move === 'UP') fromY += 1;
-        if (move.move === 'DOWN') fromY -= 1;
-        if (move.move === 'LEFT') fromX += 1;
-        if (move.move === 'RIGHT') fromX -= 1;
-
-        return {
-            action: 'MOVE',
-            cell: engineToSpecCell(fromX, fromY),
-            result: engineToSpecCell(position.x, position.y),
-        };
-    }
-
-    return null;
-}
-
-function delay(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 const GameRenderer = {
     selected: null,
     currentPlayerId: null,
@@ -347,6 +100,39 @@ const GameRenderer = {
     localTimerIntervalId: null,
     localTimerGameId: null,
     latestLocalGameState: null,
+    mobileReserveOutsideListenerBound: false,
+    mobileLayoutResizeListenerBound: false,
+
+    getMobileViewportWidth: function() {
+        const widths = [
+            window.visualViewport && window.visualViewport.width,
+            window.innerWidth,
+            document.documentElement && document.documentElement.clientWidth,
+            window.screen && window.screen.width
+        ].map(Number).filter((width) => Number.isFinite(width) && width > 0);
+
+        return widths.length ? Math.min(...widths) : 0;
+    },
+
+    syncMobileGameLayout: function() {
+        const viewportWidth = this.getMobileViewportWidth();
+        const isNativeMobile = !!(window.MobileBridge && typeof window.MobileBridge.isNative === 'function' && window.MobileBridge.isNative());
+        const shouldUseMobileLayout = isNativeMobile || viewportWidth <= 900;
+        const layoutWidth = viewportWidth > 0 ? Math.min(viewportWidth, 900) : 390;
+
+        document.body.classList.toggle('mobile-game-layout', shouldUseMobileLayout);
+        document.documentElement.style.setProperty('--mobile-viewport-width', `${layoutWidth}px`);
+
+        if (!this.mobileLayoutResizeListenerBound) {
+            const syncLayout = () => this.syncMobileGameLayout();
+            window.addEventListener('resize', syncLayout);
+            window.addEventListener('orientationchange', syncLayout);
+            if (window.visualViewport) {
+                window.visualViewport.addEventListener('resize', syncLayout);
+            }
+            this.mobileLayoutResizeListenerBound = true;
+        }
+    },
 
     formatTimer: function(seconds) {
         const safeSeconds = Math.max(0, Number(seconds) || 0);
@@ -365,24 +151,31 @@ const GameRenderer = {
             return;
         }
 
-        const currentPlayer = data?.currentPlayer || null;
-        const playerTimers = data?.playerTimers || null;
-        const player1 = data?.player1 || null;
-        const player2 = data?.player2 || null;
+        const currentPlayer = data && data.currentPlayer ? data.currentPlayer : null;
+        const playerTimers = data && data.playerTimers ? data.playerTimers : null;
+        const player1 = data && data.player1 ? data.player1 : null;
+        const player2 = data && data.player2 ? data.player2 : null;
         if (!currentPlayer) {
             turnText.innerText = 'Please wait...';
+            turnText.removeAttribute('data-active-time');
             this.syncTurnHudState(null);
             return;
         }
 
         turnText.innerText = `Turn: ${currentPlayer.name}`;
+        const activePlayerId = Number(currentPlayer.id);
+        if (playerTimers && Number.isFinite(activePlayerId) && playerTimers[activePlayerId] !== undefined) {
+            turnText.setAttribute('data-active-time', this.formatTimer(playerTimers[activePlayerId]));
+        } else {
+            turnText.removeAttribute('data-active-time');
+        }
         this.syncTurnHudState(currentPlayer.id);
 
         if (playerOneName) {
-            playerOneName.innerText = player1?.name || 'Player 1';
+            playerOneName.innerText = player1 && player1.name ? player1.name : 'Player 1';
         }
         if (playerTwoName) {
-            playerTwoName.innerText = player2?.name || 'Player 2';
+            playerTwoName.innerText = player2 && player2.name ? player2.name : 'Player 2';
         }
 
         if (playerTimers) {
@@ -415,6 +208,134 @@ const GameRenderer = {
         document.querySelectorAll('.selected-piece').forEach((piece) => piece.classList.remove('selected-piece'));
     },
 
+    toggleMobileReserveMenu: function() {
+        const controls = document.getElementById('mobile-reserve-controls');
+        const toggleButton = document.getElementById('btn-mobile-reserve');
+        const menu = document.getElementById('mobile-reserve-menu');
+        if (!controls || !toggleButton || !menu) return;
+
+        const isOpen = controls.classList.toggle('is-open');
+        toggleButton.setAttribute('aria-expanded', String(isOpen));
+        menu.setAttribute('aria-hidden', String(!isOpen));
+    },
+
+    closeMobileReserveMenu: function() {
+        const controls = document.getElementById('mobile-reserve-controls');
+        const toggleButton = document.getElementById('btn-mobile-reserve');
+        const menu = document.getElementById('mobile-reserve-menu');
+        if (!controls || !toggleButton || !menu) return;
+
+        controls.classList.remove('is-open');
+        toggleButton.setAttribute('aria-expanded', 'false');
+        menu.setAttribute('aria-hidden', 'true');
+    },
+
+    setupMobileReserveOutsideClose: function() {
+        if (this.mobileReserveOutsideListenerBound) return;
+
+        document.addEventListener('pointerdown', (event) => {
+            const controls = document.getElementById('mobile-reserve-controls');
+            if (!controls || !controls.classList.contains('is-open')) return;
+            if (controls.contains(event.target)) return;
+
+            this.closeMobileReserveMenu();
+            event.preventDefault();
+            event.stopPropagation();
+        }, true);
+
+        this.mobileReserveOutsideListenerBound = true;
+    },
+
+    getPieceRotation: function(piece) {
+        const orientation = piece && piece.orientation ? piece.orientation : 'N';
+        let rotation = 0;
+        if (orientation === 'E') rotation = 90;
+        else if (orientation === 'S') rotation = 180;
+        else if (orientation === 'W') rotation = 270;
+
+        const boardContainer = document.getElementById('board-container');
+        const isPlayerOneView = boardContainer && boardContainer.classList.contains('player-one');
+        if (Number(piece && piece.ownerId) === 1 && isPlayerOneView) {
+            rotation += 180;
+        }
+
+        return rotation % 360;
+    },
+
+    syncMobileReserveTilePreview: function(tileElement, reservePiece) {
+        if (!tileElement) return;
+
+        const image = tileElement.querySelector('.mobile-reserve-piece');
+        if (!image) return;
+
+        image.style.transform = reservePiece ? `rotate(${this.getPieceRotation(reservePiece)}deg)` : '';
+    },
+
+    selectMobileReservePiece: function(reservePieces, ownerId, tileElement) {
+        if (!Array.isArray(reservePieces) || reservePieces.length === 0 || !tileElement) return;
+        if (!this.canSelectPiece(ownerId)) return;
+
+        const reservePiece = reservePieces[0];
+        if (this.selectedReservePiece && this.selectedReservePiece.id == reservePiece.id) {
+            this.clearSelectionState();
+            return;
+        }
+
+        if (this.selectedReservePieceRepresentation) {
+            this.selectedReservePieceRepresentation.classList.remove('selected-piece');
+        }
+
+        document.querySelectorAll('.case.selected').forEach((cell) => cell.classList.remove('selected'));
+        document.querySelectorAll('.selected-piece').forEach((piece) => piece.classList.remove('selected-piece'));
+
+        this.selected = null;
+        this.selectedReservePiece = reservePiece;
+        this.selectedReservePieceRepresentation = tileElement;
+        tileElement.classList.add('selected-piece');
+        this.syncMobileReserveTilePreview(tileElement, reservePiece);
+    },
+
+    updateMobileReserveMenu: function(pieceOnReservePlayer1, pieceOnReservePlayer2) {
+        const controls = document.getElementById('mobile-reserve-controls');
+        const toggleButton = document.getElementById('btn-mobile-reserve');
+        const redTile = document.getElementById('mobile-reserve-red');
+        const blueTile = document.getElementById('mobile-reserve-blue');
+        const redCount = document.getElementById('mobile-reserve-red-count');
+        const blueCount = document.getElementById('mobile-reserve-blue-count');
+        if (!controls || !toggleButton || !redTile || !blueTile || !redCount || !blueCount) return;
+
+        const redReserve = Array.isArray(pieceOnReservePlayer1) ? pieceOnReservePlayer1.filter((piece) => piece.type === 'Pyramid') : [];
+        const blueReserve = Array.isArray(pieceOnReservePlayer2) ? pieceOnReservePlayer2.filter((piece) => piece.type === 'Pyramid') : [];
+
+        redCount.innerText = String(redReserve.length);
+        blueCount.innerText = String(blueReserve.length);
+
+        redTile.disabled = redReserve.length === 0 || !this.canSelectPiece(1);
+        blueTile.disabled = blueReserve.length === 0 || !this.canSelectPiece(2);
+
+        const selectedRedPiece = this.selectedReservePiece ? redReserve.find((piece) => piece.id == this.selectedReservePiece.id) : null;
+        const selectedBluePiece = this.selectedReservePiece ? blueReserve.find((piece) => piece.id == this.selectedReservePiece.id) : null;
+
+        redTile.classList.toggle('selected-piece', !!selectedRedPiece);
+        blueTile.classList.toggle('selected-piece', !!selectedBluePiece);
+
+        if (selectedRedPiece) {
+            this.selectedReservePiece = selectedRedPiece;
+            this.selectedReservePieceRepresentation = redTile;
+        } else if (selectedBluePiece) {
+            this.selectedReservePiece = selectedBluePiece;
+            this.selectedReservePieceRepresentation = blueTile;
+        }
+
+        this.syncMobileReserveTilePreview(redTile, selectedRedPiece || redReserve[0]);
+        this.syncMobileReserveTilePreview(blueTile, selectedBluePiece || blueReserve[0]);
+
+        this.setupMobileReserveOutsideClose();
+        toggleButton.onclick = () => this.toggleMobileReserveMenu();
+        redTile.onclick = () => this.selectMobileReservePiece(redReserve, 1, redTile);
+        blueTile.onclick = () => this.selectMobileReservePiece(blueReserve, 2, blueTile);
+    },
+
     canSelectPiece: function(pieceOwner) {
         const ownerId = Number(pieceOwner);
         if (!Number.isFinite(ownerId)) return false;
@@ -429,7 +350,7 @@ const GameRenderer = {
                 currentTurnPlayerId === localOnlinePlayerId;
         }
 
-        if (window.LocalAiContext?.enabled) {
+        if (window.LocalAiContext && window.LocalAiContext.enabled) {
             const humanPlayerId = Number(window.LocalAiContext.humanPlayerId);
             return !window.LocalAiContext.aiBusy &&
                 ownerId === humanPlayerId &&
@@ -484,36 +405,38 @@ const GameRenderer = {
             const gameWindow = document.getElementById('game-window');
             if (!infoIcon || !chatIcon || !gameWindow || !this.roomId) return;
 
-            if (infoIcon.parentElement !== gameWindow) {
-                gameWindow.appendChild(infoIcon);
-            }
-            if (chatIcon.parentElement !== gameWindow) {
-                gameWindow.appendChild(chatIcon);
-            }
+            if (infoIcon.parentElement !== gameWindow) gameWindow.appendChild(infoIcon);
+            if (chatIcon.parentElement !== gameWindow) gameWindow.appendChild(chatIcon);
 
             const localPlayerId = Number(this.playerOnlineId);
-            const infoSideClass = localPlayerId === 1 ? 'opponent-right' : 'opponent-left';
-            const chatSideClass = localPlayerId === 1 ? 'opponent-left' : 'opponent-right';
-            const settingsPanel = document.getElementById('settings-screen');
-            const chatPanel = document.getElementById('chat-hub');
+            const isPlayerOne = localPlayerId === 1;
 
-            infoIcon.classList.remove('hidden', 'opponent-left', 'opponent-right');
-            infoIcon.classList.add('in-game-info', infoSideClass);
+            const infoSideClass = isPlayerOne ? 'opponent-right' : 'opponent-left';
+            const chatSideClass = isPlayerOne ? 'opponent-left' : 'opponent-right';
+
+            infoIcon.classList.remove('hidden', 'opponent-left', 'opponent-right', 'in-game-info');
+            infoIcon.classList.add('settings-icon', 'in-game-info', infoSideClass);
             infoIcon.setAttribute('aria-label', 'Toggle tactical protocols');
             infoIcon.setAttribute('title', 'Tactical Protocols');
 
-            chatIcon.classList.remove('hidden', 'opponent-left', 'opponent-right');
-            chatIcon.classList.add('in-game-chat', chatSideClass);
+            chatIcon.classList.remove('hidden', 'opponent-left', 'opponent-right', 'in-game-chat');
+            chatIcon.classList.add('chat-icone', 'in-game-chat', chatSideClass);
             chatIcon.setAttribute('aria-label', 'Toggle tactical comms');
             chatIcon.setAttribute('title', 'Tactical Comms');
 
+            const settingsPanel = document.getElementById('settings-screen');
             if (settingsPanel) {
                 settingsPanel.classList.remove('info-panel-opponent-left', 'info-panel-opponent-right');
                 settingsPanel.classList.add(`info-panel-${infoSideClass}`);
             }
+
+            const chatPanel = document.getElementById('chat-hub');
             if (chatPanel) {
                 chatPanel.classList.remove('chat-panel-opponent-left', 'chat-panel-opponent-right');
                 chatPanel.classList.add(`chat-panel-${chatSideClass}`);
+            }
+            if (window.ChatHub && typeof window.ChatHub.bindControls === 'function') {
+                window.ChatHub.bindControls();
             }
         } catch (error) {
             console.error('[TACTICAL HUD] Failed to position in-game HUD icons:', error);
@@ -542,14 +465,17 @@ const GameRenderer = {
                 menuContent.appendChild(infoIcon);
                 menuContent.appendChild(chatIcon);
             }
+            if (window.ChatHub && typeof window.ChatHub.bindControls === 'function') {
+                window.ChatHub.bindControls();
+            }
         } catch (error) {
             console.error('[TACTICAL HUD] Failed to reset HUD icon placement:', error);
         }
     },
 
     getMatchResultKind: function(winner) {
-        const winnerName = winner?.name || winner?.username || '';
-        const winnerId = Number(winner?.id);
+        const winnerName = winner ? (winner.name || winner.username || '') : '';
+        const winnerId = Number(winner ? winner.id : null);
         const localPlayerId = Number(this.playerOnlineId);
 
         if (this.roomId && Number.isFinite(localPlayerId) && Number.isFinite(winnerId)) {
@@ -596,7 +522,7 @@ const GameRenderer = {
         const playAgainButton = document.getElementById('btn-play-again');
         if (!modal || !title || !message || !button || !playAgainButton) return;
 
-        const winnerName = winner?.name || winner?.username || 'Unknown Pilot';
+        const winnerName = winner ? (winner.name || winner.username || 'Unknown Pilot') : 'Unknown Pilot';
         const resultKind = this.getMatchResultKind(winner);
 
         modal.classList.remove('match-result-victory', 'match-result-defeat');
@@ -615,7 +541,7 @@ const GameRenderer = {
         };
 
         playAgainButton.onclick = async () => {
-            if (window.LocalAiContext?.enabled && typeof window.startLocalAiMatch === 'function') {
+            if (window.LocalAiContext && window.LocalAiContext.enabled && typeof window.startLocalAiMatch === 'function') {
                 const started = await window.startLocalAiMatch();
                 if (started) {
                     modal.classList.add('hidden');
@@ -683,8 +609,8 @@ const GameRenderer = {
             if (Number(aiAction.cell) >= 0) {
                 piece = getBoardPieceAtSpecCell(gameState, aiAction.cell);
             } else {
-                piece = (gameState.game?.pieces || []).find((candidate) =>
-                    candidate.ownerId === Number(window.LocalAiContext?.aiPlayerId || 2) &&
+                piece = getNestedValue(gameState, ['game', 'pieces'], []).find((candidate) =>
+                    candidate.ownerId === Number(window.LocalAiContext ? window.LocalAiContext.aiPlayerId || 2 : 2) &&
                     candidate.type === 'Pyramid' &&
                     candidate.onBoard === false
                 ) || null;
@@ -745,15 +671,15 @@ const GameRenderer = {
 
         if (aiAction.action === 'PLACE') {
             let currentState = gameState;
-            let reservePiece = (currentState.game?.pieces || []).find((candidate) =>
-                candidate.ownerId === Number(window.LocalAiContext?.aiPlayerId || 2) &&
+            let reservePiece = getNestedValue(currentState, ['game', 'pieces'], []).find((candidate) =>
+                candidate.ownerId === Number(window.LocalAiContext ? window.LocalAiContext.aiPlayerId || 2 : 2) &&
                 candidate.type === 'Pyramid' &&
                 candidate.onBoard === false
             ) || null;
 
             if (!reservePiece) return null;
 
-            const targetOrientation = decodeSpecOrientation(aiAction.result?.orientation);
+            const targetOrientation = decodeSpecOrientation(aiAction.result ? aiAction.result.orientation : null);
             let guard = 0;
             while (reservePiece.orientation !== targetOrientation && guard < 4) {
                 const rotationResult = await API.send('makeMoove', {
@@ -768,7 +694,7 @@ const GameRenderer = {
                 guard += 1;
             }
 
-            const destination = specToEngineCell(aiAction.result?.destination);
+            const destination = specToEngineCell(aiAction.result ? aiAction.result.destination : null);
             const result = await API.send('makeMoove', {
                 gameId: this.idOfMyGame,
                 piece: reservePiece.id,
@@ -785,7 +711,7 @@ const GameRenderer = {
     },
 
     maybePlayAi: async function(opponentAction) {
-        if (!window.LocalAiContext?.enabled || this.roomId || window.LocalAiContext.aiBusy) {
+        if (!window.LocalAiContext || !window.LocalAiContext.enabled || this.roomId || window.LocalAiContext.aiBusy) {
             return;
         }
 
@@ -794,7 +720,7 @@ const GameRenderer = {
             return;
         }
 
-        if (Number(currentState.currentPlayer?.id) !== Number(window.LocalAiContext.aiPlayerId)) {
+        if (Number(currentState.currentPlayer ? currentState.currentPlayer.id : null) !== Number(window.LocalAiContext.aiPlayerId)) {
             return;
         }
 
@@ -832,6 +758,8 @@ const GameRenderer = {
     },
 
     render: function(data,rId=null) {
+        this.syncMobileGameLayout();
+
         let gameState = data.gameState ? data.gameState : data;
         this.latestLocalGameState = cloneStateSnapshot(gameState);
         if(rId){this.roomId= rId 
@@ -865,7 +793,13 @@ const GameRenderer = {
         // update player id
         this.currentPlayerId = gameState.currentPlayer.id;
         this.syncBoardOrientation(this.currentPlayerId);
-        if (window.LocalAiContext?.enabled && !this.roomId && Number(gameState.currentPlayer?.id) === Number(window.LocalAiContext.humanPlayerId) && !end) {
+        if (
+            window.LocalAiContext &&
+            window.LocalAiContext.enabled &&
+            !this.roomId &&
+            Number(gameState.currentPlayer ? gameState.currentPlayer.id : null) === Number(window.LocalAiContext.humanPlayerId) &&
+            !end
+        ) {
             window.LocalAiContext.turnStartState = cloneStateSnapshot(gameState);
         }
         if (this.roomId) {
@@ -1145,6 +1079,8 @@ const GameRenderer = {
 
         }
 
+        this.updateMobileReserveMenu(pieceOnReservePlayer1, pieceOnReservePlayer2);
+
         //this.selectedReservePiece = null;
         this.selected = null;
         if (end && winner) {
@@ -1175,7 +1111,7 @@ const GameRenderer = {
                 return;
             }
 
-            const humanAction = window.LocalAiContext?.enabled
+            const humanAction = window.LocalAiContext && window.LocalAiContext.enabled
                 ? (
                     inferOpponentAction(
                         window.LocalAiContext.turnStartState,
@@ -1202,7 +1138,7 @@ const GameRenderer = {
             this.selected = null;
             this.render(result);
 
-            if (window.LocalAiContext?.enabled && humanAction) {
+            if (window.LocalAiContext && window.LocalAiContext.enabled && humanAction) {
                 await this.maybePlayAi(humanAction);
             }
         };
@@ -1461,3 +1397,134 @@ const GameRenderer = {
     
 
 };
+
+function findLocalAiSetupPiece(gameState, ownerId, pieceType) {
+    const board = getNestedValue(gameState, ['game', 'board', 'board'], []);
+    for (let y = 0; y < board.length; y += 1) {
+        const row = board[y] || [];
+        for (let x = 0; x < row.length; x += 1) {
+            const cell = row[x] || null;
+            const piece = cell && cell.piece ? cell.piece : null;
+            if (!piece) continue;
+
+            const type = piece.type || '';
+            const name = piece.name || '';
+            const matchesType = type === pieceType || name.indexOf(pieceType) !== -1;
+            if (Number(piece.ownerId) === Number(ownerId) && matchesType) {
+                return {
+                    piece: piece,
+                    x: x,
+                    y: y,
+                    cell: engineToSpecCell(x, y),
+                };
+            }
+        }
+    }
+    return null;
+}
+
+function buildLocalAiSetupDictionary(gameState) {
+    const unwrappedState = unwrapGameState(gameState);
+    const sphinx = findLocalAiSetupPiece(unwrappedState, 1, 'Sphinx');
+    const pharaoh = findLocalAiSetupPiece(unwrappedState, 1, 'Pharaoh');
+    const scarab = findLocalAiSetupPiece(unwrappedState, 1, 'Scarab');
+
+    if (!sphinx || !pharaoh || !scarab) {
+        console.error('[LOCAL AI] Cannot build setup dictionary from local game state.', {
+            sphinx: !!sphinx,
+            pharaoh: !!pharaoh,
+            scarab: !!scarab,
+        });
+        return null;
+    }
+
+    return {
+        sphinx: sphinx.cell,
+        pharaoh: pharaoh.cell,
+        scarab: {
+            position: scarab.cell,
+            orientation: scarab.piece && scarab.piece.orientation === 'N' ? 0 : 9,
+        },
+    };
+}
+
+function clearLocalAiContext(resetAiService) {
+    window.LocalAiContext = {
+        enabled: false,
+        humanPlayerId: 1,
+        aiPlayerId: 2,
+        aiBusy: false,
+        turnStartState: null,
+    };
+
+    if (resetAiService && window.API && typeof API.sendTo === 'function') {
+        API.sendTo('ai', 'reset').catch(function (error) {
+            console.warn('[LOCAL AI] AI reset failed:', error);
+        });
+    }
+}
+
+async function startLocalAiMatch() {
+    console.log('Local AI Game Clicked');
+
+    if (typeof clearOnlineMatchContext === 'function') {
+        clearOnlineMatchContext();
+    }
+
+    const gameState = await API.send('createGame');
+    if (!gameState) {
+        console.error('[LOCAL AI] Could not create local game.');
+        clearLocalAiContext(false);
+        return false;
+    }
+
+    const unwrappedState = unwrapGameState(gameState);
+    const setupDictionary = buildLocalAiSetupDictionary(unwrappedState);
+    if (!setupDictionary) {
+        clearLocalAiContext(false);
+        return false;
+    }
+
+    const setupResult = await API.sendTo('ai', 'setup', {
+        setupDictionnary: JSON.stringify(setupDictionary),
+        isFirstPlayer: false,
+    });
+
+    if (!setupResult || setupResult.error || setupResult.ok === false) {
+        console.error('[LOCAL AI] AI setup failed:', setupResult);
+        clearLocalAiContext(false);
+        return false;
+    }
+
+    window.LocalAiContext = {
+        enabled: true,
+        humanPlayerId: 1,
+        aiPlayerId: 2,
+        aiBusy: false,
+        turnStartState: cloneStateSnapshot(unwrappedState),
+    };
+
+    GameRenderer.roomId = null;
+    GameRenderer.playerOnlineId = null;
+    GameRenderer.selected = null;
+    GameRenderer.selectedReservePiece = null;
+    GameRenderer.selectedReservePieceRepresentation = null;
+    GameRenderer.render(gameState);
+
+    if (typeof showScreen === 'function') {
+        showScreen('game');
+    }
+
+    return true;
+}
+
+window.GameRenderer = GameRenderer;
+window.LocalAiContext = window.LocalAiContext || {
+    enabled: false,
+    humanPlayerId: 1,
+    aiPlayerId: 2,
+    aiBusy: false,
+    turnStartState: null,
+};
+window.clearLocalAiContext = clearLocalAiContext;
+window.startLocalAiMatch = startLocalAiMatch;

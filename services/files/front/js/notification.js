@@ -137,7 +137,7 @@ function friendNotificationFrom(){
 function readNotificationFrom(username){
 
     if(notif[username]){
-        SocketClient.readNotification(notif[username]?.id);
+        SocketClient.readNotification(notif[username] ? notif[username].id : undefined);
         
         delete notif[username];
     }

@@ -799,6 +799,43 @@ body.is-game-screen .chat-hub.chat-panel-opponent-right {
     animation: none;
 }
 
+/* Safety reset: the in-game Info icon must never inherit timer-card styling. */
+#game-window .settings-icon.in-game-info {
+    position: fixed !important;
+    top: auto !important;
+    bottom: var(--hud-corner-offset, 24px) !important;
+    width: var(--hud-icon-size, 52px) !important;
+    min-width: var(--hud-icon-size, 52px) !important;
+    max-width: var(--hud-icon-size, 52px) !important;
+    height: var(--hud-icon-size, 52px) !important;
+    min-height: var(--hud-icon-size, 52px) !important;
+    max-height: var(--hud-icon-size, 52px) !important;
+    padding: 11px !important;
+    margin: 0 !important;
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 12px !important;
+    background: rgba(0, 5, 10, 0.82) !important;
+    border: 1px solid rgba(0, 229, 255, 0.72) !important;
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.28), inset 0 0 10px rgba(0, 229, 255, 0.08) !important;
+    color: #00e5ff !important;
+    opacity: 1 !important;
+    filter: drop-shadow(0 0 5px rgba(0, 229, 255, 0.4)) !important;
+    animation: none !important;
+}
+
+#game-window .settings-icon.in-game-info.opponent-left {
+    left: var(--hud-corner-offset, 24px) !important;
+    right: auto !important;
+}
+
+#game-window .settings-icon.in-game-info.opponent-right {
+    left: auto !important;
+    right: var(--hud-corner-offset, 24px) !important;
+}
+
 @keyframes activeTimerPulse {
     0%, 100% {
         box-shadow:

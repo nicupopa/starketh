@@ -1,0 +1,24 @@
+﻿:root {
+  --color-starketh-gold: #FFE81F;
+  --color-starketh-cyan: #00e5ff;
+  --color-starketh-red: #ff4757;
+  --color-danger-red: #ff4d4d;
+  --color-bg-glass: rgba(0, 5, 10, 0.88);
+  --color-bg-panel: rgba(0, 5, 10, 0.98);
+  --font-hud: "Courier New", Courier, monospace;
+  --font-display: "Impact", sans-serif;
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --z-panel: 2000;
+  --z-floating-ui: 2500;
+  --bp-phone: 520px;
+  --bp-mobile: 600px;
+  --bp-game-tablet: 720px;
+  --bp-game-wide: 980px;
+}
+
+:root {
+    --hud-corner-offset: 24px;
+    --hud-icon-size: 52px;
+}
+

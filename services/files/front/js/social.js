@@ -1,13 +1,17 @@
 let socialSocket = null;
 
-let urlSocial = `http://startketh.ps8.pns.academy:80/social`;
+function getSocialSocketUrl() {
+    return window.StarkethRuntime && typeof window.StarkethRuntime.socketUrl === 'function'
+        ? window.StarkethRuntime.socketUrl('/social')
+        : '/social';
+}
 
 function connectSocialSocket() {
     if (socialSocket) return;
     const token = window.currentAccessToken;
     if (!token) return;
 
-    socialSocket = io(urlSocial, {
+    socialSocket = io(getSocialSocketUrl(), {
         auth: { token },
         reconnection: true,
         reconnectionAttempts: 5,

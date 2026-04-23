@@ -1,31 +1,32 @@
+const AUTH_BOOT_RENEW_TIMEOUT_MS = 3500;
 
+function resolveAuthApiUrl(path) {
+    return window.StarkethRuntime && typeof window.StarkethRuntime.apiUrl === 'function'
+        ? window.StarkethRuntime.apiUrl(path)
+        : path;
+}
 
-window.currentAccessToken = null;
-window.currentUser = null;
-window.currentAchievements = [];
-window.currentTier = null;
-window.currentTitleId = null;
-window.currentStats = {
-    totalMatches: 0,
-    wins: 0,
-    losses: 0,
-    currentWinStreak: 0,
-    highestWinStreak: 0
-};
-
+async function waitForAuthBackend(timeoutMs = 1200) {
+    if (window.StarkethRuntime && typeof window.StarkethRuntime.ready === 'function') {
+        await window.StarkethRuntime.ready(timeoutMs);
+    }
+}
 
 const Auth = {
-    loginUrl: '/api/auth/login',
-    registerUrl: '/api/auth/register',
-    renewUrl: '/api/auth/renew',
-    logoutUrl: '/api/auth/logout',
-    questionUrl: '/api/auth/get-question',
-    resetUrl: '/api/auth/reset-password',
+    get loginUrl() { return resolveAuthApiUrl('/api/auth/login'); },
+    get registerUrl() { return resolveAuthApiUrl('/api/auth/register'); },
+    get renewUrl() { return resolveAuthApiUrl('/api/auth/renew'); },
+    get logoutUrl() { return resolveAuthApiUrl('/api/auth/logout'); },
+    get questionUrl() { return resolveAuthApiUrl('/api/auth/get-question'); },
+    get resetUrl() { return resolveAuthApiUrl('/api/auth/reset-password'); },
     renewalTimer: null,
 
     init: async function() {
+        // Paint the guest HUD before any native/network session check can stall.
+        this.updateUI();
+
         // try to get a token using the HttpOnly Cookie
-        await this.checkAndRenew();
+        await this.checkAndRenew({ timeoutMs: AUTH_BOOT_RENEW_TIMEOUT_MS });
 
         this.showGame();
     },
@@ -86,6 +87,7 @@ const Auth = {
         const errorMsg = document.getElementById('login-error');
 
         try {
+            await waitForAuthBackend();
             const response = await fetch(this.loginUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -101,7 +103,7 @@ const Auth = {
                 window.currentUser = data.username;
                 window.currentPlayerId = data.playerId;
                 window.currentAchievements = data.achievements || [];
-                window.currentElo = data.elo ?? 1000;
+                window.currentElo = data.elo !== undefined && data.elo !== null ? data.elo : 1000;
                 window.currentTier = data.tier || 'Bronze';
                 window.currentTitleId = data.equippedTitleId || null;
                 window.currentStats = data.stats || {
@@ -135,6 +137,7 @@ const Auth = {
         }
 
         try {
+            await waitForAuthBackend();
             const response = await fetch(this.registerUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -161,6 +164,7 @@ const Auth = {
         if(!username) { errorMsg.innerText = "Enter username"; return; }
 
         try {
+            await waitForAuthBackend();
             const response = await fetch(this.questionUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -198,6 +202,7 @@ const Auth = {
         if(!answer || !newPassword) { errorMsg.innerText = "Fill all fields"; return; }
 
         try {
+            await waitForAuthBackend();
             const response = await fetch(this.resetUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -216,13 +221,30 @@ const Auth = {
         }
     },
 
-    checkAndRenew: async function() {
+    checkAndRenew: async function(options = {}) {
+        const timeoutMs = Number(options.timeoutMs) || 0;
+        const supportsAbort = timeoutMs > 0 && typeof AbortController !== 'undefined';
+        const controller = supportsAbort ? new AbortController() : null;
+        let timeoutId = null;
+
         try {
-            const response = await fetch(this.renewUrl, {
+            await waitForAuthBackend(timeoutMs ? Math.min(1200, timeoutMs) : 1200);
+
+            if (controller) {
+                timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+            }
+
+            const fetchOptions = {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'include'
-            });
+            };
+
+            if (controller) {
+                fetchOptions.signal = controller.signal;
+            }
+
+            const response = await fetch(this.renewUrl, fetchOptions);
 
             if (response.ok) {
                 const data = await response.json();
@@ -230,7 +252,7 @@ const Auth = {
                 window.currentUser = data.username;
                 window.currentPlayerId = data.playerId;
                 window.currentAchievements = data.achievements || [];
-                window.currentElo = data.elo ?? 1000;
+                window.currentElo = data.elo !== undefined && data.elo !== null ? data.elo : 1000;
                 window.currentTier = data.tier || 'Bronze';
                 window.currentTitleId = data.equippedTitleId || null;
                 window.currentStats = data.stats || {
@@ -247,8 +269,16 @@ const Auth = {
                 return false;
             }
         } catch (e) {
+            if (e && e.name === 'AbortError') {
+                console.warn("[AUTH] Session renewal timed out. Continuing as Guest.");
+                return false;
+            }
             console.error("[AUTH] Error checking token:", e);
             return false;
+        } finally {
+            if (timeoutId) {
+                clearTimeout(timeoutId);
+            }
         }
     },
 
@@ -265,6 +295,7 @@ const Auth = {
         if (this.renewalTimer) clearInterval(this.renewalTimer);
 
         // call backend
+        await waitForAuthBackend();
         await fetch(this.logoutUrl, { method: 'POST', credentials: 'include' });
 
         window.currentAccessToken = null;
@@ -313,6 +344,18 @@ const Auth = {
         }
     },
 
+    hideLogin: function(options = {}) {
+        const authScreen = document.getElementById('auth-screen');
+        const gameApp = document.getElementById('game-app');
+
+        if (authScreen) authScreen.style.display = 'none';
+        if (gameApp) gameApp.style.display = 'block';
+
+        if (options.resetHistory !== false) {
+            history.replaceState({ page: 'menu' }, '', window.location.href);
+        }
+    },
+
     showLogin: function(screen = 'login', event) {
         if (event) event.preventDefault();
         this.toggle(screen);
@@ -326,7 +369,7 @@ const Auth = {
 
     cancelLogin: function(event) {
         if (event) event.preventDefault();
-        this.showGame();
+        this.hideLogin();
         if (typeof showScreen === 'function') {
             showScreen('menu');
         }
@@ -384,7 +427,7 @@ const Auth = {
             if (window.currentAccessToken) {
                 const tierColors = { Gold: '#FFE81F', Silver: '#c0c0c0', Bronze: '#cd7f32' };
                 const color = tierColors[tier] || '#cd7f32';
-                const elo = window.currentElo ?? 1000;
+                const elo = window.currentElo !== undefined && window.currentElo !== null ? window.currentElo : 1000;
                 sideRankElement.innerHTML = `<span style="color:${color};font-weight:bold;">${tier}</span> &mdash; ${elo} ELO`;
             } else {
                 sideRankElement.innerText = 'Visitor Protocol';
@@ -422,4 +465,4 @@ const Auth = {
     }
 };
 
-window.onload = function() { Auth.init(); };
+window.Auth = Auth;

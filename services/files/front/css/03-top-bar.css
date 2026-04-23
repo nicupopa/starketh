@@ -1,0 +1,156 @@
+﻿#top-bar {
+    width: 100vw;
+    height: 70px;
+    box-sizing: border-box;
+
+    background: transparent;
+    backdrop-filter: blur(5px);
+
+    border-bottom: 2px solid #FFE81F;
+    box-shadow: 0 5px 15px #f7e30480;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 18px 0 30px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+}
+
+#top-bar .top-bar-right {
+    margin-left: auto;
+    margin-right: 0;
+    width: auto;
+    min-width: 0;
+    justify-content: flex-end;
+}
+
+.logo {
+    font-family: "Impact", sans-serif;
+    font-size: 24px;
+    letter-spacing: 2px;
+    color: #FFE81F;
+    text-transform: uppercase;
+    text-shadow: 0 0 5px rgba(255, 232, 31, 0.5);
+    cursor: pointer;
+}
+
+.top-bar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    background: transparent;
+    padding: 8px 0 8px 24px;
+    border-radius: 4px;
+
+    clip-path: none;
+}
+
+#btn-top-login {
+    --login-hud-rgb: 0, 229, 255;
+    display: none;
+    position: relative;
+    margin: 0;
+    padding: 6px 12px;
+    border: 1px solid #00E5FF;
+    border-radius: 4px;
+    background:
+        linear-gradient(135deg, rgba(0, 229, 255, 0.08), rgba(0, 5, 10, 0.82)),
+        rgba(0, 5, 10, 0.72);
+    color: #00E5FF;
+    font-family: "Courier New", monospace;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    line-height: 1;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 0 8px rgba(var(--login-hud-rgb), 0.24), inset 0 0 8px rgba(var(--login-hud-rgb), 0.08);
+    transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+#btn-top-login:hover,
+#btn-top-login:focus-visible {
+    color: #ffffff;
+    border-color: #7af4ff;
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            rgba(255, 255, 255, 0.08) 0,
+            rgba(255, 255, 255, 0.08) 1px,
+            transparent 1px,
+            transparent 4px
+        ),
+        linear-gradient(135deg, rgba(var(--login-hud-rgb), 0.2), rgba(0, 10, 20, 0.92));
+    box-shadow: 0 0 14px rgba(var(--login-hud-rgb), 0.62), inset 0 0 14px rgba(var(--login-hud-rgb), 0.16);
+    transform: translateY(-1px);
+    outline: none;
+}
+
+#btn-top-login:active {
+    transform: translateY(0);
+}
+
+.nav-text {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 16px;
+    font-weight: bold;
+    color: #00e5ff;
+    text-shadow: 0 0 2px rgba(0, 229, 255, 0.5);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.profile-circle {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    background-color: #333;
+    border: 2px solid #FFE81F;
+    border-radius: 50%;
+
+    box-shadow: 0 0 8px rgba(255, 232, 31, 0.6), inset 0 0 5px rgba(255, 232, 31, 0.3);
+
+    background-size: cover;
+    background-position: center;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.profile-circle.has-notification::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 10px;
+    height: 10px;
+    background: #ff3b30;
+    border: 2px solid #111;
+    border-radius: 50%;
+    transform: translate(35%, -35%);
+    box-shadow: 0 0 8px rgba(255, 59, 48, 0.8);
+}
+
+.profile-circle:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 15px rgba(255, 232, 31, 0.9);
+}
+
+.burger-icon {
+    font-size: 32px;
+    color: #FFE81F;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-shadow: 0 0 5px rgba(255, 232, 31, 0.4);
+}
+
+.burger-icon:hover {
+    color: #fff;
+    text-shadow: 0 0 10px #fff, 0 0 20px #FFE81F;
+    transform: rotate(90deg);
+}
+
+

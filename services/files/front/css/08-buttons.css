@@ -1,0 +1,214 @@
+﻿.btn-blue-outline {
+    background-color: rgba(0, 5, 10, 0.72);
+    color: #00e5ff;
+    border: 1px solid #00e5ff;
+    border-radius: 4px;
+    padding: 6px 10px;
+    min-width: 80px;
+    text-align: center;
+    font-size: 11px;
+    font-family: "Courier New", Courier, monospace;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 5px rgba(0, 229, 255, 0.2), inset 0 0 5px rgba(0, 229, 255, 0.1);
+}
+
+.btn-green-chat {
+    position: relative;
+    background-color: transparent;
+    color: #27ae60;
+    border: 1px solid #27ae60;
+    border-radius: 4px;
+    padding: 6px 10px;
+    min-width: 40px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 5px rgba(39, 174, 96, 0.2), inset 0 0 5px rgba(39, 174, 96, 0.1);
+}
+
+.btn-green-chat.has-notification::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 8px;
+    height: 8px;
+    background: #ff3b30;
+    border: 1px solid #111;
+    border-radius: 50%;
+    transform: translate(35%, -35%);
+    box-shadow: 0 0 8px rgba(255, 59, 48, 0.8);
+}
+
+#btn-open-friends.has-notification::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 8px;
+    height: 8px;
+    background: #ff3b30;
+    border: 1px solid #111;
+    border-radius: 50%;
+    transform: translate(35%, -35%);
+    box-shadow: 0 0 8px rgba(255, 59, 48, 0.8);
+}
+
+
+/* Source: style.css lines 949-1056 */
+.btn-green-chat:hover {
+    background-color: #27ae60;
+    color: black;
+    box-shadow: 0 0 10px rgba(39, 174, 96, 0.8), 0 0 20px rgba(39, 174, 96, 0.4);
+    transform: scale(1.05);
+}
+
+.btn-blue-outline:hover:not(:disabled) {
+    background-color: #00e5ff;
+    color: black;
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.8), 0 0 20px rgba(0, 229, 255, 0.4);
+    transform: scale(1.05);
+}
+
+.btn-blue-outline:disabled {
+    border-color: rgba(255, 255, 255, 0.2);
+    color: rgba(255, 255, 255, 0.2);
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+#btn-top-login,
+#btn-submit-search,
+#friend-search-results .search-result-add-btn {
+    background-color: rgba(0, 5, 10, 0.72) !important;
+    color: #00e5ff !important;
+    border: 1px solid #00e5ff !important;
+    border-radius: 4px !important;
+    padding: 6px 10px !important;
+    min-width: 80px !important;
+    text-align: center !important;
+    font-family: "Courier New", Courier, monospace !important;
+    font-size: 11px !important;
+    font-weight: bold !important;
+    line-height: normal !important;
+    text-transform: uppercase !important;
+    letter-spacing: 1px !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+    box-shadow: 0 0 5px rgba(0, 229, 255, 0.2), inset 0 0 5px rgba(0, 229, 255, 0.1) !important;
+}
+
+#btn-submit-search {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+}
+
+#friend-search-results .search-result-add-btn {
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+}
+
+#btn-top-login:hover,
+#btn-top-login:focus-visible,
+#btn-submit-search:hover:not(:disabled),
+#btn-submit-search:focus-visible:not(:disabled),
+#friend-search-results .search-result-add-btn:hover:not(:disabled),
+#friend-search-results .search-result-add-btn:focus-visible:not(:disabled) {
+    background-color: #00e5ff !important;
+    color: black !important;
+    border-color: #00e5ff !important;
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.8), 0 0 20px rgba(0, 229, 255, 0.4) !important;
+    transform: scale(1.05) !important;
+    outline: none !important;
+}
+
+.btn-red-outline {
+    background-color: rgba(20, 5, 8, 0.72);
+    border: 1px solid #ff4757;
+    color: #ff4757;
+    padding: 6px 10px;
+    min-width: 80px;
+    text-align: center;
+    font-family: "Courier New", Courier, monospace;
+    font-weight: bold;
+    letter-spacing: 1px;
+    font-size: 11px;
+    text-transform: uppercase;
+    transition: all 0.3s;
+    box-shadow: 0 0 5px rgba(255, 71, 87, 0.2);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.btn-red-outline:hover {
+    background-color: #ff4757;
+    color: white;
+    box-shadow: 0 0 10px rgba(255, 71, 87, 0.8);
+    transform: scale(1.05);
+}
+
+.status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.status-dot.online {
+    background-color: #00e5ff;
+    box-shadow: 0 0 8px #00e5ff;
+}
+
+.status-dot.offline {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+
+/* Source: style.css lines 1067-1075 */
+button {
+    padding: 10px 20px;
+    margin: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    border: none;
+    border-radius: 5px;
+}
+
+
+/* Source: style.css lines 2025-2039 */
+.primary-btn {
+    background-color: #27ae60;
+    color: white;
+}
+
+.secondary-btn {
+    background-color: #7f8c8d;
+    color: white;
+}
+
+.danger-btn {
+    background-color: #c0392b;
+    color: white;
+}
+
+
+/* Source: style.css lines 2277-2285 */
+.drawer-logout-btn {
+    margin-top: auto;
+    font-size: 10px;
+    padding: 12px;
+    width: 100%;
+    box-sizing: border-box;
+    display: block;
+}
+
+
