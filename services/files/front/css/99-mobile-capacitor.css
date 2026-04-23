@@ -2932,3 +2932,745 @@ body.is-native #chat-hub {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
 }
+
+/* iOS-only game alignment: center from the safe viewport, not the padded screen box. */
+html.is-native.is-ios,
+html.is-native.is-ios body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+body.is-native.is-ios.mobile-game-layout #game-window {
+    --ios-game-safe-left: env(safe-area-inset-left, 0px);
+    --ios-game-safe-right: env(safe-area-inset-right, 0px);
+    --ios-game-safe-top: env(safe-area-inset-top, 0px);
+    --ios-game-nav-space: calc(var(--starketh-bottom-nav-height) + var(--starketh-bottom-nav-lift));
+    --mobile-play-width: min(
+        var(--mobile-viewport-width),
+        calc(100vw - var(--ios-game-safe-left) - var(--ios-game-safe-right))
+    );
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: auto;
+    left: 0;
+    width: 100%;
+    max-width: 100%;
+    height: calc(100vh - var(--ios-game-nav-space));
+    height: calc(100dvh - var(--ios-game-nav-space));
+    min-height: 0;
+    max-height: calc(100vh - var(--ios-game-nav-space));
+    max-height: calc(100dvh - var(--ios-game-nav-space));
+    margin: 0;
+    padding-top: calc(8px + var(--ios-game-safe-top));
+    padding-right: 0;
+    padding-bottom: 8px;
+    padding-left: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden !important;
+    overflow-y: hidden;
+    box-sizing: border-box;
+}
+
+body.is-native.is-ios.mobile-game-layout #game-arena-wrapper {
+    width: min(100%, var(--mobile-play-width));
+    max-width: min(100%, var(--mobile-play-width));
+    min-width: 0;
+    margin-right: auto;
+    margin-left: auto;
+    padding-right: calc(12px + var(--ios-game-safe-right));
+    padding-left: calc(12px + var(--ios-game-safe-left));
+    justify-items: center;
+    justify-content: center;
+    align-items: center;
+    overflow-x: hidden !important;
+    box-sizing: border-box;
+}
+
+body.is-native.is-ios.mobile-game-layout .arena-center {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    box-sizing: border-box;
+}
+
+body.is-native.is-ios.mobile-game-layout .game-header,
+body.is-native.is-ios.mobile-game-layout #board-container,
+body.is-native.is-ios.mobile-game-layout #command-deck {
+    margin-right: auto;
+    margin-left: auto;
+}
+
+body.is-native.is-ios.mobile-game-layout #board-container {
+    max-width: calc(100vw - var(--ios-game-safe-left) - var(--ios-game-safe-right) - 24px);
+}
+
+body.is-native.is-ios.mobile-game-layout #command-deck {
+    width: min(100%, calc(var(--mobile-play-width) - 32px));
+    max-width: calc(100vw - var(--ios-game-safe-left) - var(--ios-game-safe-right) - 32px);
+    box-sizing: border-box;
+}
+
+@supports (height: 100dvh) {
+    body.is-native.is-ios.mobile-game-layout #game-window {
+        height: calc(100dvh - var(--ios-game-nav-space));
+        max-height: calc(100dvh - var(--ios-game-nav-space));
+    }
+}
+
+#ios-match-comm-bar,
+#btn-ios-match-timer-toggle,
+#ios-match-timer-drawer,
+#ios-match-emote-overlay {
+    display: none;
+}
+
+/* iOS-only in-match controls. Android keeps the existing native layout. */
+body.is-native.is-ios.ios-match-active #mobile-bottom-nav {
+    display: none !important;
+}
+
+body.is-native.is-ios.ios-match-active.mobile-game-layout #game-window {
+    --ios-game-nav-space: 0px;
+    padding-bottom: calc(2px + env(safe-area-inset-bottom, 0px));
+    background: transparent !important;
+    background-color: transparent !important;
+    isolation: isolate;
+    justify-content: flex-end;
+}
+
+body.is-native.is-ios.ios-match-active #space-bg {
+    opacity: 1;
+    visibility: visible;
+}
+
+body.is-native.is-ios.ios-match-active #friends-panel,
+body.is-native.is-ios.ios-match-active #statistics-panel,
+body.is-native.is-ios.ios-match-active #leaderboard-panel,
+body.is-native.is-ios.ios-match-active #achievements-panel,
+body.is-native.is-ios.ios-match-active #side-menu {
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+body.is-native.is-ios.ios-match-active .game-header,
+body.is-native.is-ios.ios-match-active #ios-match-comm-bar,
+body.is-native.is-ios.ios-match-active #game-arena-wrapper {
+    position: relative;
+}
+
+body.is-native.is-ios.ios-match-active .game-header {
+    z-index: 6400;
+    overflow: visible;
+    margin-bottom: 4px;
+    transform: translateY(12px);
+}
+
+body.is-native.is-ios.ios-match-active #ios-match-timer-shell {
+    position: relative;
+    z-index: 6450;
+    width: min(100%, calc(var(--mobile-play-width) - 24px));
+    max-width: calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 24px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: visible;
+}
+
+body.is-native.is-ios.ios-match-active .ios-match-timer-bar {
+    width: 100%;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+}
+
+body.is-native.is-ios.ios-match-active #player-turn {
+    flex: 1 1 auto;
+    min-width: 0;
+    border-right: none;
+}
+
+body.is-native.is-ios.ios-match-active #btn-ios-match-timer-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 44px;
+    width: 44px;
+    min-width: 44px;
+    height: auto;
+    border: 1px solid var(--active-player-color);
+    border-left: none;
+    border-radius: 0;
+    background:
+        linear-gradient(135deg, rgba(var(--active-player-rgb), 0.14), rgba(0, 229, 255, 0.04)),
+        rgba(0, 5, 10, 0.88);
+    color: var(--active-player-color);
+    box-shadow:
+        0 0 12px rgba(var(--active-player-rgb), 0.4),
+        inset 0 0 14px rgba(var(--active-player-rgb), 0.14);
+    text-shadow: 0 0 8px rgba(var(--active-player-rgb), 0.7), 0 0 16px rgba(var(--active-player-rgb), 0.28);
+    cursor: pointer;
+    transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+body.is-native.is-ios.ios-match-active #btn-ios-match-timer-toggle:hover,
+body.is-native.is-ios.ios-match-active #btn-ios-match-timer-toggle:focus-visible {
+    background:
+        linear-gradient(135deg, rgba(var(--active-player-rgb), 0.2), rgba(0, 229, 255, 0.08)),
+        rgba(0, 8, 18, 0.96);
+    box-shadow:
+        0 0 16px rgba(var(--active-player-rgb), 0.52),
+        inset 0 0 18px rgba(var(--active-player-rgb), 0.2);
+    outline: none;
+}
+
+body.is-native.is-ios.ios-match-active .ios-match-timer-toggle-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    line-height: 1;
+    transition: transform 0.24s ease;
+}
+
+body.is-native.is-ios.ios-match-active #ios-match-timer-drawer {
+    display: block;
+    width: 100%;
+    max-height: 0;
+    margin-top: 0;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+    transform: translateY(-8px);
+    transition: max-height 0.26s ease, margin-top 0.26s ease, opacity 0.18s ease, transform 0.26s ease;
+}
+
+body.is-native.is-ios.ios-match-active #ios-match-timer-shell.is-open #ios-match-timer-drawer {
+    max-height: 72px;
+    margin-top: 8px;
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+body.is-native.is-ios.ios-match-active #ios-match-timer-shell.is-open .ios-match-timer-toggle-icon {
+    transform: rotate(180deg);
+}
+
+body.is-native.is-ios.ios-match-active .ios-match-quit-btn {
+    min-width: 124px;
+    padding-inline: 18px;
+}
+
+body.is-native.is-ios.ios-match-active #ios-match-comm-bar {
+    position: relative;
+    z-index: 7000;
+    width: 100%;
+    max-width: 100%;
+    margin: 0 0 0;
+    padding-left: 0;
+    padding-right: 0;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 4px;
+    overflow: visible;
+    box-sizing: border-box;
+    transform: translateY(28px);
+}
+
+body.is-native.is-ios.ios-match-active #ios-match-emote-slot {
+    position: relative;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+}
+
+body.is-native.is-ios.ios-match-active #ios-match-emote-overlay {
+    position: absolute;
+    inset: 0;
+    display: block;
+    z-index: 7600;
+    overflow: visible;
+    pointer-events: none;
+}
+
+body.is-native.is-ios.ios-match-active .ios-match-edge-button {
+    width: 36px;
+    min-width: 36px;
+    max-width: 36px;
+    min-height: 36px;
+    max-height: 36px;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #ffe81f;
+    font-family: inherit;
+    font-size: 0;
+    font-weight: normal;
+    letter-spacing: 0;
+    line-height: 1;
+    text-transform: none;
+    white-space: normal;
+    box-shadow: none;
+    text-shadow: none;
+    cursor: pointer;
+    filter: drop-shadow(0 0 6px rgba(255, 232, 31, 0.5));
+    transition: transform 0.2s ease, color 0.2s ease, filter 0.2s ease;
+    overflow: visible;
+    isolation: isolate;
+}
+
+body.is-native.is-ios.ios-match-active .ios-match-edge-button::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 46px;
+    height: 46px;
+    border: 1px solid rgba(255, 232, 31, 0.62);
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            rgba(255, 255, 255, 0.08) 0,
+            rgba(255, 255, 255, 0.08) 1px,
+            transparent 1px,
+            transparent 5px
+        ),
+        linear-gradient(135deg, rgba(255, 232, 31, 0.12), rgba(32, 22, 0, 0.82)),
+        rgba(0, 5, 10, 0.9);
+    box-shadow:
+        0 0 16px rgba(255, 232, 31, 0.24),
+        inset 0 0 14px rgba(255, 232, 31, 0.14);
+    transform: translateY(-50%);
+    z-index: -1;
+}
+
+body.is-native.is-ios.ios-match-active .ios-match-edge-button::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 38px;
+    height: 38px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transform: translateY(-50%);
+    z-index: -1;
+    pointer-events: none;
+}
+
+body.is-native.is-ios.ios-match-active .ios-match-edge-button svg {
+    width: 24px;
+    height: 24px;
+}
+
+body.is-native.is-ios.ios-match-active .ios-match-edge-button-left svg path {
+    fill: currentColor;
+    stroke: none;
+}
+
+body.is-native.is-ios.ios-match-active .ios-match-edge-button-right svg path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+body.is-native.is-ios.ios-match-active .ios-match-edge-button:hover,
+body.is-native.is-ios.ios-match-active .ios-match-edge-button:focus-visible {
+    transform: translateY(-1px);
+    color: #ffffff;
+    filter: drop-shadow(0 0 12px rgba(255, 232, 31, 0.82));
+    outline: none;
+}
+
+body.is-native.is-ios.ios-match-active .ios-match-edge-button-left {
+    width: calc(36px + env(safe-area-inset-left, 0px) + 4px);
+    min-width: calc(36px + env(safe-area-inset-left, 0px) + 4px);
+    max-width: calc(36px + env(safe-area-inset-left, 0px) + 4px);
+    justify-content: flex-start;
+    padding-left: calc(env(safe-area-inset-left, 0px) + 4px);
+    border-radius: 0;
+}
+
+body.is-native.is-ios.ios-match-active .ios-match-edge-button-left::before {
+    left: -6px;
+    border-left: none;
+    border-radius: 0 12px 12px 0;
+}
+
+body.is-native.is-ios.ios-match-active .ios-match-edge-button-left::after {
+    left: -2px;
+    border-left: none;
+    border-radius: 0 10px 10px 0;
+}
+
+body.is-native.is-ios.ios-match-active .ios-match-edge-button-right {
+    width: calc(36px + env(safe-area-inset-right, 0px) + 4px);
+    min-width: calc(36px + env(safe-area-inset-right, 0px) + 4px);
+    max-width: calc(36px + env(safe-area-inset-right, 0px) + 4px);
+    justify-content: flex-end;
+    padding-right: calc(env(safe-area-inset-right, 0px) + 4px);
+    border-radius: 0;
+}
+
+body.is-native.is-ios.ios-match-active .ios-match-edge-button-right::before {
+    right: -6px;
+    border-right: none;
+    border-radius: 12px 0 0 12px;
+}
+
+body.is-native.is-ios.ios-match-active .ios-match-edge-button-right::after {
+    right: -2px;
+    border-right: none;
+    border-radius: 10px 0 0 10px;
+}
+
+body.is-native.is-ios.ios-match-active #game-window #btn-chat.in-game-chat,
+body.is-native.is-ios.ios-match-active #game-window .settings-icon.in-game-info {
+    display: none !important;
+}
+
+body.is-native.is-ios.ios-match-active.mobile-game-layout #command-deck {
+    order: 3;
+}
+
+body.is-native.is-ios.ios-match-active.mobile-game-layout .mobile-reserve-controls {
+    order: 4;
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    z-index: 30;
+    width: min(240px, calc(var(--mobile-play-width) - 48px));
+    margin: 2px auto 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transform: none;
+    overflow: visible;
+}
+
+body.is-native.is-ios.ios-match-active.mobile-game-layout .btn-mobile-reserve {
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    min-height: 42px;
+    padding: 0 16px;
+    writing-mode: horizontal-tb;
+    text-orientation: mixed;
+    letter-spacing: 1.2px;
+}
+
+body.is-native.is-ios.ios-match-active.mobile-game-layout .mobile-reserve-menu {
+    position: absolute;
+    top: auto;
+    bottom: calc(100% + 8px);
+    right: auto;
+    left: 50%;
+    width: min(220px, calc(100vw - 44px));
+    margin-top: 0;
+    z-index: 90;
+    transform: translateX(-50%);
+    overflow: visible;
+}
+
+body.is-native.is-ios.ios-match-active .emote-tray {
+    position: relative;
+    overflow: visible;
+}
+
+body.is-native.is-ios.ios-match-active #ios-match-emote-slot .emote-tray {
+    z-index: 7050;
+    padding: 7px 10px;
+    gap: 6px;
+    max-width: 100%;
+    margin: 0;
+    border-radius: 14px;
+}
+
+body.is-native.is-ios.ios-match-active #ios-match-emote-slot .emote-button {
+    width: 34px;
+    height: 34px;
+    font-size: 18px;
+    border-radius: 8px;
+}
+
+body.is-native.is-ios.ios-match-active #game-arena-wrapper {
+    row-gap: 2px;
+}
+
+body.is-native.is-ios #chat-hub {
+    transform: translateX(calc(-100% - env(safe-area-inset-left, 0px)));
+    transition: transform 0.3s ease-out;
+    will-change: transform;
+}
+
+body.is-native.is-ios.ios-match-active #chat-hub {
+    top: 0;
+    right: auto;
+    bottom: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100vh;
+    min-height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
+    padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+}
+
+body.is-native.is-ios #chat-hub.open {
+    transform: translateX(0);
+    animation: none !important;
+}
+
+body.is-native.is-ios #chat-hub.closing {
+    transform: translateX(calc(-100% - env(safe-area-inset-left, 0px)));
+    animation: none !important;
+}
+
+body.is-native.is-ios.chat-keyboard-open #chat-hub {
+    transform: translateX(0);
+    animation: none !important;
+}
+
+body.is-native.is-ios #settings-screen {
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    right: auto;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    width: min(392px, calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 16px));
+    height: auto;
+    min-height: 0;
+    max-width: calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 16px);
+    max-height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 16px);
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 16px);
+    padding-top: 16px;
+    padding-right: 16px;
+    padding-bottom: 18px;
+    padding-left: 16px;
+    border: 1px solid rgba(0, 229, 255, 0.72);
+    border-radius: 14px;
+    transform: translateX(calc(100vw + 40px));
+    transition: transform 0.3s ease-out;
+    will-change: transform;
+}
+
+body.is-native.is-ios #settings-screen.open {
+    transform: translateX(-50%);
+}
+
+body.is-native.is-ios #settings-screen.closing {
+    transform: translateX(calc(100vw + 40px));
+}
+
+body.is-native.is-ios #settings-screen > .mobile-overlay-close,
+body.is-native.is-ios.rules-open #settings-screen > .mobile-overlay-close {
+    position: absolute !important;
+    top: 8px !important;
+    right: 8px !important;
+    left: auto !important;
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+}
+
+body.is-native.is-ios #settings-screen h1 {
+    max-width: calc(100% - 52px);
+    margin: 0 52px 12px 0;
+}
+
+body.is-native.is-ios.ios-match-active .quick-chat-floating-emote {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% - 6px);
+    z-index: 7650;
+    width: 72px;
+    height: 72px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 18px;
+    font-size: 46px;
+    line-height: 1;
+    pointer-events: none;
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            rgba(255, 255, 255, 0.08) 0,
+            rgba(255, 255, 255, 0.08) 1px,
+            transparent 1px,
+            transparent 5px
+        ),
+        rgba(0, 5, 10, 0.94);
+    transform: translateX(-50%) scale(0.76);
+    animation: iosQuickChatEmotePop 1.45s ease-out forwards;
+}
+
+body.is-native.is-ios.ios-match-active .quick-chat-floating-emote--local {
+    border: 1px solid rgba(0, 229, 255, 0.86);
+    box-shadow: 0 0 18px rgba(0, 229, 255, 0.7), 0 0 34px rgba(0, 229, 255, 0.28), inset 0 0 16px rgba(0, 229, 255, 0.18);
+    filter: drop-shadow(0 0 14px rgba(0, 229, 255, 0.8));
+}
+
+body.is-native.is-ios.ios-match-active .quick-chat-floating-emote--remote {
+    border: 1px solid rgba(255, 232, 31, 0.92);
+    box-shadow: 0 0 18px rgba(255, 232, 31, 0.68), 0 0 34px rgba(255, 77, 77, 0.24), inset 0 0 16px rgba(255, 232, 31, 0.18);
+    filter: drop-shadow(0 0 14px rgba(255, 232, 31, 0.72));
+}
+
+@keyframes iosQuickChatEmotePop {
+    0% {
+        opacity: 0;
+        transform: translateX(-50%) translateY(14px) scale(0.58);
+    }
+
+    16% {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0) scale(1.08);
+    }
+
+    72% {
+        opacity: 0.92;
+        transform: translateX(-50%) translateY(-18px) scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-34px) scale(1.04);
+    }
+}
+
+#dynamic-island-ring {
+    display: none;
+}
+
+body.is-native.is-ios #dynamic-island-ring {
+    position: fixed;
+    top: 8px;
+    left: 50%;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 142px;
+    height: 44px;
+    transform: translateX(-50%);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+}
+
+body.is-native.is-ios #dynamic-island-ring[aria-hidden="true"] {
+    opacity: 0;
+    visibility: hidden;
+}
+
+body.is-native.is-ios.ios-match-active #dynamic-island-ring[aria-hidden="false"] {
+    opacity: 1;
+    visibility: visible;
+}
+
+body.is-native.is-ios #dynamic-island-ring svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter:
+        drop-shadow(0 0 12px rgba(0, 0, 0, 0.24))
+        drop-shadow(0 0 10px rgba(255, 255, 255, 0.12))
+        drop-shadow(0 0 18px rgba(255, 255, 255, 0.06));
+}
+
+body.is-native.is-ios #dynamic-island-ring .dynamic-island-ring-track,
+body.is-native.is-ios #dynamic-island-ring .dynamic-island-ring-progress {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+}
+
+body.is-native.is-ios #dynamic-island-ring .dynamic-island-ring-track {
+    stroke: rgba(255, 255, 255, 0.07);
+    stroke-width: 2.2;
+}
+
+body.is-native.is-ios #dynamic-island-ring .dynamic-island-ring-progress {
+    stroke: var(--dynamic-island-ring-color, #ffe81f);
+    stroke-width: 2.55;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 0;
+    stroke-dashoffset: 0;
+    opacity: 0.6;
+    transition: stroke 0.18s ease, stroke-dashoffset 0.24s linear;
+    filter:
+        drop-shadow(0 0 10px rgba(255, 255, 255, 0.3))
+        drop-shadow(0 0 22px rgba(255, 255, 255, 0.18))
+        drop-shadow(0 0 36px rgba(255, 255, 255, 0.1));
+}
+
+body.is-native.is-ios #modal-quit {
+    padding: calc(18px + env(safe-area-inset-top, 0px)) 16px calc(18px + env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
+}
+
+body.is-native.is-ios #modal-quit .modal-content {
+    width: min(90vw, 350px);
+    max-width: 350px;
+    max-height: min(80dvh, 520px);
+    min-width: 0;
+    padding: 22px 18px 18px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+body.is-native.is-ios #modal-quit .modal-content::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+}
+
+body.is-native.is-ios #modal-quit .warning-text {
+    margin: 0 0 12px;
+    font-size: clamp(16px, 4.8vw, 19px);
+    letter-spacing: 1.6px;
+}
+
+body.is-native.is-ios #modal-quit p {
+    margin: 0;
+    font-size: clamp(11px, 3.4vw, 12px);
+    line-height: 1.5;
+}
+
+body.is-native.is-ios #modal-quit .modal-buttons {
+    width: 100%;
+    margin-top: 18px;
+    gap: 10px;
+}
+
+body.is-native.is-ios #modal-quit #btn-confirm-quit,
+body.is-native.is-ios #modal-quit #btn-cancel-quit {
+    flex: 1 1 132px;
+    min-width: 0;
+    max-width: 100%;
+    padding: 10px 12px;
+    font-size: 11px;
+    text-align: center;
+}
