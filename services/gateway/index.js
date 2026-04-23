@@ -28,7 +28,9 @@ const DEFAULT_ALLOWED_ORIGINS = [
     'http://10.0.2.2',
     'http://10.0.2.2:80',
     'https://10.0.2.2',
-    'https://10.0.2.2:443'
+    'https://10.0.2.2:443',
+    'http://startketh.ps8.pns.academy',
+    'http://startketh.ps8.pns.academy:80'
 ];
 const EXTRA_ALLOWED_ORIGINS = (process.env.CORS_ALLOWED_ORIGINS || '')
     .split(',')
